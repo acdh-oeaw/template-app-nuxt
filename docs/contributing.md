@@ -162,7 +162,10 @@ later. The base template continues to use localized routes.
 5. Update the [Playwright fixtures and tests](../e2e/) to visit `/` and `/imprint`.
    Replace the redirect and locale-switch tests with assertions for the chosen language and
    unprefixed URLs. Keep coverage for imprint success and errors, the canonical URL, and the
-   sitemap. Refresh visual baselines after removing the switcher.
+   sitemap. With only one configured locale, remove the now-unused `@ts-expect-error` in
+   the [Playwright i18n fixture](../e2e/lib/fixtures/i18n.ts). Refresh visual baselines after
+   removing the switcher. When testing the home page's canonical and `og:url` values,
+   account for Nuxt i18n serializing the site origin without the final `/`.
 
 Verify with `pnpm run types:check`, `pnpm run build`, and `pnpm run test:e2e`. Check that
 `/` and `/imprint` render the chosen language regardless of browser language, that the
