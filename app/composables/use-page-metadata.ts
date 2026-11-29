@@ -1,3 +1,7 @@
+import type { MaybeRef } from "vue";
+
+import { useHead } from "#app";
+
 interface UsePageMetadataParams {
 	title: MaybeRef<string>;
 	description?: MaybeRef<string>;

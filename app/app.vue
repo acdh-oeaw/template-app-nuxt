@@ -1,3 +1,8 @@
+<script lang="ts" setup>
+import TailwindIndicator from "@/components/tailwind-indicator.vue";
+import { NuxtLayout, NuxtLoadingIndicator, NuxtPage, NuxtRouteAnnouncer } from "#components";
+</script>
+
 <template>
 	<NuxtLayout>
 		<NuxtPage />

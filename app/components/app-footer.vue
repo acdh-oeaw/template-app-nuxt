@@ -1,5 +1,10 @@
 <script lang="ts" setup>
+import { computed } from "vue";
+
+import ColorSchemeSwitcher from "@/components/color-scheme-switcher.vue";
+import { useTranslations } from "@/composables/use-translations.ts";
 import type { NuxtLinkProps } from "#app";
+import { NuxtLinkLocale } from "#components";
 
 const t = useTranslations();
 

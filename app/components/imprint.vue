@@ -1,4 +1,9 @@
 <script lang="ts" setup>
+import { computed, watch } from "vue";
+
+import { useLocale } from "@/composables/use-locale.ts";
+import { createError, showError, useFetch } from "#app";
+
 const locale = useLocale();
 const url = computed(() => `/api/imprint/${locale.value}`);
 const imprint = await useFetch(url, {

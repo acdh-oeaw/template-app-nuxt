@@ -1,4 +1,8 @@
 <script lang="ts" setup>
+import Centered from "@/components/ui/centered.vue";
+import { useTranslations } from "@/composables/use-translations.ts";
+import { NuxtErrorBoundary } from "#components";
+
 const t = useTranslations();
 </script>
 

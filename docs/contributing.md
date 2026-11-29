@@ -64,6 +64,10 @@ run a development server on <http://localhost:3000>:
 pnpm run dev
 ```
 
+Import Vue APIs from `vue`, Nuxt app APIs from `#app`, and server helpers from `nuxt/server`.
+Import template-owned components and composables by path. For module APIs exposed by Nuxt, use
+explicit imports from `#imports` or `#components`.
+
 ## how to test
 
 generate a production build and run end-to-end tests with:
@@ -152,7 +156,7 @@ later. The base template continues to use localized routes.
 2. In [Nuxt config](../nuxt.config.ts), set `i18n.strategy` to `"no_prefix"` and
    `i18n.detectBrowserLanguage` to `false`. Keep the existing `defaultLocale`, `locales`,
    and `langDir` settings. [Nuxt i18n routing strategies](https://i18n.nuxtjs.org/docs/guide/)
-3. Remove `<LocaleSwitcher />` from [the header](../app/components/app-header.vue). Keep
+3. Remove `<LocaleSwitcher />` and its import from [the header](../app/components/app-header.vue). Keep
    passing the active locale to integrations such as the imprint service. The localized Open Graph
    image is an asset and can keep its locale in the URL.
 4. Include `/` in the sitemap. The template's [route collector](../build/site-metadata.ts)

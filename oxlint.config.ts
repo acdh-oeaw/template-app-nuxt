@@ -1,18 +1,8 @@
-import { existsSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 
-import { defineConfig, type OxlintGlobals } from "oxlint";
+import { defineConfig } from "oxlint";
 
 const projectRoot = import.meta.dirname;
-const globalsFile = path.join(projectRoot, ".nuxt/oxlint-globals.json");
-
-function loadNuxtGlobals(): OxlintGlobals {
-	if (!existsSync(globalsFile)) {
-		throw new Error("Missing generated Nuxt globals. Run `nuxt prepare` before linting.");
-	}
-
-	return JSON.parse(readFileSync(globalsFile, { encoding: "utf8" })) as OxlintGlobals;
-}
 
 const config = defineConfig({
 	categories: {
@@ -25,7 +15,6 @@ const config = defineConfig({
 		esnext: true,
 		node: true,
 	},
-	globals: loadNuxtGlobals(),
 	ignorePatterns: ["content/**", "public/**"],
 	jsPlugins: [
 		{ name: "better-tailwindcss", specifier: "eslint-plugin-better-tailwindcss" },

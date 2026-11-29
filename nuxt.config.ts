@@ -2,12 +2,12 @@ import { fileURLToPath } from "node:url";
 
 import { assert, isNonEmptyString } from "@acdh-oeaw/lib";
 import tailwindcss from "@tailwindcss/vite";
+import { defineNuxtConfig } from "nuxt/config";
 import { toStandardJsonSchema } from "@valibot/to-json-schema";
 import * as v from "valibot";
 
 import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
 import siteMetadata from "./build/site-metadata.ts";
-import oxlintGlobals from "./modules/oxlint-globals.ts";
 
 const baseUrl = process.env.NUXT_PUBLIC_APP_BASE_URL;
 
@@ -62,7 +62,7 @@ export default defineNuxtConfig({
 		dataValue: "ui-color-scheme",
 	},
 	compatibilityDate: "2026-05-01",
-	components: [{ extensions: [".vue"], path: "components", pathPrefix: false }],
+	components: { dirs: [] },
 	css: [
 		"@fontsource-variable/inter/standard.css",
 		"@fontsource-variable/inter/standard-italic.css",
@@ -97,10 +97,10 @@ export default defineNuxtConfig({
 		strategy: "prefix",
 	},
 	imports: {
-		dirs: ["@/config/"],
+		autoImport: false,
+		scan: false,
 	},
 	modules: [
-		oxlintGlobals,
 		"@nuxt/fonts",
 		"@nuxt/hints",
 		"@nuxt/icon",

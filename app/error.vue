@@ -1,4 +1,12 @@
 <script lang="ts" setup>
+import { computed } from "vue";
+
+import MainContent from "@/components/main-content.vue";
+import PageTitle from "@/components/ui/page-title.vue";
+import { useTranslations } from "@/composables/use-translations.ts";
+import { clearError, useHead, useSeoMeta } from "#app";
+import { useLocalePath } from "#imports";
+
 const { error } = defineProps<{
 	error:
 		| Error

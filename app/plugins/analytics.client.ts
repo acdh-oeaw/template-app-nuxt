@@ -1,5 +1,8 @@
 import { isNonEmptyString } from "@acdh-oeaw/lib";
 
+import { defineNuxtPlugin, useRuntimeConfig } from "#app";
+import { useScriptMatomoAnalytics } from "#imports";
+
 export default defineNuxtPlugin({
 	setup() {
 		const env = useRuntimeConfig();

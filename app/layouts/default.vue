@@ -2,6 +2,17 @@
 import { createUrl, isNonEmptyString, removeTrailingSlash } from "@acdh-oeaw/lib";
 import inter from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
 import type { WebSite, WithContext } from "schema-dts";
+import { computed } from "vue";
+
+import AppFooter from "@/components/app-footer.vue";
+import AppHeader from "@/components/app-header.vue";
+import ErrorBoundary from "@/components/error-boundary.vue";
+import SkipLink from "@/components/skip-link.vue";
+import { useLocale } from "@/composables/use-locale.ts";
+import { useTranslations } from "@/composables/use-translations.ts";
+import { safeJsonLdReplacer } from "@/utils/safe-json-ld-replacer.ts";
+import { useAppConfig, useHead, useRuntimeConfig } from "#app";
+import { useLocaleHead } from "#imports";
 
 const env = useRuntimeConfig();
 const { site } = useAppConfig();

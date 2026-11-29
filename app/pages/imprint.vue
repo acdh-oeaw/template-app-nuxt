@@ -1,4 +1,10 @@
 <script lang="ts" setup>
+import Imprint from "@/components/imprint.vue";
+import MainContent from "@/components/main-content.vue";
+import PageTitle from "@/components/ui/page-title.vue";
+import { usePageMetadata } from "@/composables/use-page-metadata.ts";
+import { useTranslations } from "@/composables/use-translations.ts";
+
 const t = useTranslations();
 
 usePageMetadata({
