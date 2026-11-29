@@ -1,13 +1,10 @@
 import { defineEventHandler } from "nuxt/server";
-import { createI18n } from "vue-i18n";
 
-import de from "~/i18n/messages/de.json";
-import en from "~/i18n/messages/en.json";
+import { defaultLocale } from "@/config/i18n.config";
 
-const locale = "en";
-const messages = { de, en } as const;
+import { createServerI18n } from "../utils/server-i18n";
 
-const { t } = createI18n({ legacy: false, locale, messages }).global;
+const { t } = createServerI18n(defaultLocale);
 
 const manifest = {
 	name: t("Manifest.name"),

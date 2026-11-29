@@ -1,27 +1,10 @@
 <script lang="ts" setup>
-import { createUrl, createUrlSearchParams } from "@acdh-oeaw/lib";
-
-const env = useRuntimeConfig();
-
 const locale = useLocale();
-
-const url = computed(() => {
-	return String(
-		createUrl({
-			baseUrl: env.public.app.imprintServiceBaseUrl,
-			pathname: `/${env.public.app.serviceId}`,
-			searchParams: createUrlSearchParams({
-				locale: locale.value,
-				redmine: env.public.app.imprintCustomConfig,
-			}),
-		}),
-	);
-});
-
+const url = computed(() => `/api/imprint/${locale.value}`);
 const imprint = await useFetch(url, {
 	responseType: "text",
 	onRequestError() {
-		throw createError({ statusCode: 502 });
+		throw createError({ statusCode: 502, statusMessage: "Failed to load imprint" });
 	},
 });
 

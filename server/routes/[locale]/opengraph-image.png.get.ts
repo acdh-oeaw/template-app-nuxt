@@ -5,13 +5,10 @@ import { defineEventHandler, getRouterParam } from "nuxt/server";
 import satori from "satori";
 import sharp from "sharp";
 import * as v from "valibot";
-import { createI18n } from "vue-i18n";
 
 import { locales } from "@/config/i18n.config";
-import de from "~/i18n/messages/de.json";
-import en from "~/i18n/messages/en.json";
 
-const messages = { de, en } as const;
+import { createServerI18n } from "../../utils/server-i18n";
 
 const width = 1200;
 const height = 630;
@@ -27,11 +24,7 @@ async function createImages() {
 	const images = new Map<string, Buffer>();
 
 	for (const locale of locales) {
-		const { t } = createI18n({
-			legacy: false,
-			locale,
-			messages,
-		}).global;
+		const { t } = createServerI18n(locale);
 
 		const title = t("DefaultLayout.meta.title");
 		const description = t("DefaultLayout.meta.description");

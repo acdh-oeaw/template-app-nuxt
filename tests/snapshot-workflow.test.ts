@@ -6,6 +6,14 @@ import { delimiter, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+const expectedFailure = {
+	"failed-workflow": /Snapshot workflow failed/,
+	"failed-download": /Command failed: gh run download/,
+	"empty-artifact": /snapshot artifact contains no PNG files/,
+	"dirty-checkout": /Commit or stash local changes first/,
+	"edited-during-run": /Commit or stash local changes first/,
+};
+
 const script = fileURLToPath(new URL("../scripts/update-snapshots-ci.ts", import.meta.url));
 
 for (const scenario of [
@@ -38,6 +46,7 @@ for (const scenario of [
 				"-c",
 				"user.email=test@example.com",
 				"commit",
+				"--no-gpg-sign",
 				"-m",
 				"Initial baseline",
 			);
@@ -93,6 +102,7 @@ else if (args[1] === "download" && process.env.TEST_SCENARIO !== "empty-artifact
 				assert.match(commands, /\["run","watch","42","--exit-status"\]/);
 			} else {
 				assert.notEqual(result.status, 0);
+				assert.match(result.stderr, expectedFailure[scenario]);
 				assert.equal(await readFile(join(cwd, "e2e/snapshots/old.png"), "utf8"), "old baseline");
 				if (scenario === "dirty-checkout") {
 					await assert.rejects(readFile(join(directory, "commands.jsonl")));

@@ -37,26 +37,12 @@ test.describe("app", () => {
 		const response = await request.get("/sitemap.xml");
 		const body = await response.body();
 
-		// TODO: use toMatchSnapshot
-		expect(body.toString()).toContain(
-			[
-				'<?xml version="1.0" encoding="UTF-8"?>',
-				'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-			].join("\n"),
+		expect(response.ok()).toBe(true);
+		const actual = Array.from(body.toString().matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
+		const expected = locales.flatMap((locale) =>
+			["", "/imprint"].map((path) => String(createUrl({ baseUrl, pathname: `/${locale}${path}` }))),
 		);
-
-		for (const locale of locales) {
-			for (const url of ["", "/imprint"]) {
-				const loc = String(
-					createUrl({
-						baseUrl,
-						pathname: ["/", locale, url].join(""),
-					}),
-				);
-
-				expect(body.toString()).toContain(`<loc>${loc}</loc>`);
-			}
-		}
+		expect(actual).toStrictEqual(expected.toSorted((a, b) => a.localeCompare(b)));
 	});
 
 	test("should serve a webmanifest", async ({ createI18n, request }) => {

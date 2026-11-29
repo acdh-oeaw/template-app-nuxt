@@ -1,8 +1,10 @@
 import { createUrl } from "@acdh-oeaw/lib";
-import { defineEventHandler, useRuntimeConfig } from "nuxt/server";
+import { defineEventHandler } from "nuxt/server";
+
+import site from "#site-metadata";
 
 export default defineEventHandler((event) => {
-	const { baseUrl, bots } = useRuntimeConfig().public.app;
+	const { baseUrl, bots } = site;
 	const lines = ["User-Agent: *", "Allow: /", `Host: ${baseUrl}`];
 
 	if (bots === "enabled") {

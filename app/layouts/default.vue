@@ -4,6 +4,7 @@ import inter from "@fontsource-variable/inter/files/inter-latin-standard-normal.
 import type { WebSite, WithContext } from "schema-dts";
 
 const env = useRuntimeConfig();
+const { site } = useAppConfig();
 
 const locale = useLocale();
 const t = useTranslations();
@@ -53,7 +54,7 @@ useHead({
 				property: "og:image",
 				content: String(
 					createUrl({
-						baseUrl: env.public.app.baseUrl,
+						baseUrl: site.baseUrl,
 						pathname: withBasePath(`/${locale.value}/opengraph-image.png`),
 					}),
 				),

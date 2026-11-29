@@ -6,6 +6,7 @@ import { toStandardJsonSchema } from "@valibot/to-json-schema";
 import * as v from "valibot";
 
 import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
+import siteMetadata from "./build/site-metadata.ts";
 import oxlintGlobals from "./modules/oxlint-globals.ts";
 
 const baseUrl = process.env.NUXT_PUBLIC_APP_BASE_URL;
@@ -40,6 +41,9 @@ function schema<TSchema extends v.GenericSchema>(schema: TSchema, defaultValue?:
 const env = process.env;
 
 const urlSchema = v.pipe(v.string(), v.url());
+const bots = v.parse(v.picklist(["disabled", "enabled"]), env.NUXT_PUBLIC_APP_BOTS || "disabled");
+v.parse(urlSchema, baseUrl);
+
 const optionalUrlSchema = v.union([v.literal(""), urlSchema]);
 const toggleSchema = v.picklist(["disabled", "enabled"]);
 const optionalIdSchema = v.pipe(v.string(), v.regex(/^(?:[1-9]\d*)?$/));
@@ -71,9 +75,6 @@ export default defineNuxtConfig({
 		defaults: {
 			useAsyncData: {
 				deep: false,
-			},
-			useFetch: {
-				timeout: 250,
 			},
 		},
 		inlineRouteRules: true,
@@ -109,6 +110,12 @@ export default defineNuxtConfig({
 		"@nuxtjs/color-mode",
 		"@nuxtjs/i18n",
 		"@vueuse/nuxt",
+		siteMetadata({
+			baseUrl,
+			bots,
+			// Return concrete localized paths for dynamic pages when the app has indexable content.
+			dynamicSitemapPaths: () => [],
+		}),
 	],
 	nitro: {
 		compressPublicAssets: true,
@@ -128,8 +135,6 @@ export default defineNuxtConfig({
 	runtimeConfig: {
 		public: {
 			app: {
-				baseUrl: schema(urlSchema, env.NUXT_PUBLIC_APP_BASE_URL),
-				bots: schema(toggleSchema, env.NUXT_PUBLIC_APP_BOTS || "disabled"),
 				googleSiteVerification: schema(
 					v.string(),
 					env.NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION ?? "",
