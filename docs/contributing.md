@@ -1,64 +1,72 @@
-# development documentation
+# Development documentation
 
-## prerequisites
+## Prerequisites
 
-- [node.js 26.x](https://nodejs.org/en/download)
+- [Node.js 26.x](https://nodejs.org/en/download)
 - [pnpm 12.x](https://pnpm.io/installation)
 
 > [!TIP]
 >
-> you can use `pnpm` to install the required node.js version with `pnpm runtime set node 26`
+> You can use `pnpm` to install the required Node.js version with `pnpm runtime set node 26`
 
-## environment variables
+## Environment variables
 
-set required environment variables in `.env.local`:
+Set required environment variables in `.env.local`:
 
 ```bash
 cp .env.local.example .env.local
 ```
 
-| environment variable                     | required | default    | description                              |
+| Environment variable                     | Required | Default    | Description                              |
 | ---------------------------------------- | -------- | ---------- | ---------------------------------------- |
-| NUXT_PUBLIC_APP_BASE_URL                 | true     |            | deployment base url                      |
-| NUXT_PUBLIC_APP_BOTS                     | false    | "disabled" | indexing by web crawlers                 |
-| NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION | false    |            | google search console property           |
-| NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG    | false    | "disabled" | enable Redmine-backed imprint settings   |
-| NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL | true     |            | acdh imprint service base url            |
-| NUXT_PUBLIC_APP_MATOMO_BASE_URL          | false    |            | acdh matomo analytics base url           |
-| NUXT_PUBLIC_APP_MATOMO_ID                | false    |            | acdh matomo analytics id                 |
-| NUXT_PUBLIC_APP_SERVICE_ID               | false    |            | acdh service id for the imprint endpoint |
+| NUXT_PUBLIC_APP_BASE_URL                 | true     |            | Deployment base URL                      |
+| NUXT_PUBLIC_APP_BOTS                     | false    | "disabled" | Indexing by web crawlers                 |
+| NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION | false    |            | Google Search Console property           |
+| NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG    | false    | "disabled" | Enable Redmine-backed imprint settings   |
+| NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL | true     |            | ACDH imprint service base URL            |
+| NUXT_PUBLIC_APP_MATOMO_BASE_URL          | false    |            | ACDH Matomo analytics base URL           |
+| NUXT_PUBLIC_APP_MATOMO_ID                | false    |            | ACDH Matomo analytics ID                 |
+| NUXT_PUBLIC_APP_SERVICE_ID               | true     |            | ACDH service ID for the imprint endpoint |
 
-also, set environment variables required by [validation](../.github/workflows/validate.yaml) and
-[deployment](../.github/workflows/build-deploy.yaml) github actions. use
+Also, set environment variables required by [validation](../.github/workflows/validate.yaml) and
+[deployment](../.github/workflows/build-deploy.yaml) GitHub Actions. Use
 ["variables"](https://github.com/acdh-oeaw/template-app-nuxt/settings/variables/actions) for every
 environment variable prefixed with `NUXT_PUBLIC_`, and
 ["secrets"](https://github.com/acdh-oeaw/template-app-nuxt/settings/secrets/actions) for all others.
 
-Each ACDH deployment environment gets its own build. Set `NUXT_PUBLIC_APP_BASE_URL` and
-`NUXT_PUBLIC_APP_BOTS` before building. Changing either setting requires a rebuild so that page
-metadata, `robots.txt`, and the sitemap use the same deployment settings.
+Each ACDH deployment environment gets its own build. Supply the settings above in
+`.env.local`, in the build environment, or as Docker build arguments. The
+[Valibot schema](../config/environment.ts) validates them when Nuxt loads its configuration.
+Changing these settings requires a rebuild. App code reads the public values through
+`useAppConfig()`.
+[Nuxt App Config](https://nuxt.com/docs/4.x/directory-structure/app/app-config)
 
-The remaining application settings are declared as
-[runtime config schemas](https://nuxt.com/docs/4.x/guide/going-further/runtime-config) in
-[`nuxt.config.ts`](../nuxt.config.ts). Nuxt generates types from them, and validates the runtime
-config at build time and when the server starts, so invalid or missing settings fail early.
-Environment variables present at build time are embedded as defaults and can be overridden at
-runtime. Read settings with `useRuntimeConfig()` (in Nitro handlers, import it from
-`nuxt/server`).
+The site, imprint service, and Matomo URLs must use HTTP or HTTPS when supplied. The
+Matomo ID must be a positive integer when supplied. Analytics is disabled when its URL
+or ID is empty. Set the service ID to the Redmine service issue number. Use `1`
+with custom config disabled for the generic disclosure.
 
-Nuxt validates types, enums, and required keys; URL formats and ID patterns in the schemas are not
-enforced. Empty Matomo and service IDs are allowed; analytics is disabled when its URL or ID is
-empty. Use a service ID of `1` with custom config disabled for the generic disclosure.
+### Private runtime settings
 
-## local development
+The template defines no application secrets. When adding one, declare it under `runtimeConfig`
+outside `public` and supply the matching `NUXT_*` variable when the container starts. For example,
+declare `runtimeConfig.apiToken` and supply `NUXT_API_TOKEN`. Keep secret values out of app config
+and Docker build arguments.
 
-install dependencies:
+Declare a required schema for each required runtime setting. Nuxt checks required values,
+types, and enums at startup. If a setting also needs a refinement such as a nonempty token,
+reuse its Valibot schema to validate the resolved value in a server startup plugin.
+[Nuxt Runtime Config validation](https://nuxt.com/docs/4.x/guide/going-further/runtime-config#validating-with-a-schema)
+
+## Local development
+
+Install dependencies:
 
 ```bash
 pnpm install
 ```
 
-run a development server on <http://localhost:3000>:
+Run a development server on <http://localhost:3000>:
 
 ```bash
 pnpm run dev
@@ -68,23 +76,22 @@ Import Vue APIs from `vue`, Nuxt app APIs from `#app`, and server helpers from `
 Import template-owned components and composables by path. For module APIs exposed by Nuxt, use
 explicit imports from `#imports` or `#components`.
 
-## how to test
+## How to test
 
-generate a production build and run end-to-end tests with:
+Generate a production build and run end-to-end tests with:
 
 ```bash
 pnpm run build
 pnpm run test:e2e
 ```
 
-`pnpm test` tests the CI snapshot update script. The e2e server starts the built output directly
-and removes `NUXT_PUBLIC_APP_*` runtime overrides, so it tests the embedded build defaults used by
-Docker. To exercise analytics locally, set a Matomo URL and ID before both building and testing;
+`pnpm test` tests the CI snapshot update script. The E2E server starts the built output directly
+and exercises the application settings embedded at build time. To exercise analytics locally, set a Matomo URL and ID before both building and testing;
 the browser test intercepts tracking requests. CI supplies test defaults when analytics settings
 are absent, so the analytics regression is always exercised.
 
-visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
-ordinary runs never create or update baselines. with Docker Engine (or Docker Desktop) and Docker
+Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
+Ordinary runs never create or update baselines. With Docker Engine (or Docker Desktop) and Docker
 Compose v2 installed, use:
 
 ```bash
@@ -93,37 +100,38 @@ pnpm run test:e2e:update-snapshots
 pnpm run test:e2e:update-snapshots --project chromium
 ```
 
-the snapshot command updates changed and missing visual baselines in `e2e/snapshots`. the Docker
+The snapshot command runs tests tagged `@visual` and updates changed and missing baselines in
+`e2e/snapshots`. The Docker
 command accepts other Playwright options as well. x86-64 emulation on ARM hosts can make runs slower.
 
-the test Compose configuration lives in [`e2e/docker/compose.yaml`](../e2e/docker/compose.yaml),
-alongside the test Dockerfile and runner script. app service configurations can live separately;
+The test Compose configuration lives in [`e2e/docker/compose.yaml`](../e2e/docker/compose.yaml),
+alongside the test Dockerfile and runner script. App service configurations can live separately;
 the test commands select their Compose file explicitly.
 
-the source is mounted read-only and copied into a temporary container directory, including local
-`.env` files. dependencies and build output stay isolated. snapshots, `playwright-report`, and
-`test-results` are written back to the checkout. the container is removed after the run. the wrapper
+The source is mounted read-only and copied into a temporary container directory, including local
+`.env` files. Dependencies and build output stay isolated. Snapshots, `playwright-report`, and
+`test-results` are written back to the checkout. The container is removed after the run. The wrapper
 uses the current user's UID/GID; `DOCKER_UID` and `DOCKER_GID` can override them.
 
-use the same imprint and analytics settings as CI in `.env.local` or the shell environment. shell
-values are forwarded to the container. the container sets the base URL to `http://localhost:3000`
+Use the same imprint and analytics settings as CI in `.env.local` or the shell environment. Shell
+values are forwarded to the container. The container sets the base URL to `http://localhost:3000`
 and disables bots and custom imprints to match validation. GitHub validation uses the ACDH
 imprint service by default with service ID `1` to request the generic imprint.
 
-open the saved HTML report with `pnpm exec playwright show-report playwright-report/html`.
+Open the saved HTML report with `pnpm exec playwright show-report playwright-report/html`.
 
-for an authoritative run on GitHub Actions, install and authenticate the GitHub CLI, commit all
+For an authoritative run on GitHub Actions, install and authenticate the GitHub CLI, commit all
 changes, and push the current branch to `origin`, then run:
 
 ```bash
 pnpm run test:e2e:update-snapshots:ci
 ```
 
-this dispatches the validation workflow with snapshot updates enabled, waits for it to succeed, and
-replaces local baselines with its snapshot artifact. it requires a clean checkout and checks that
-`origin` matches HEAD. failed runs, missing downloads, empty artifacts, and local changes during the
-run leave existing baselines intact. review and commit downloaded changes. the workflow must first
-be present on the repository's default branch for GitHub to allow manual dispatch. snapshot artifacts
+This dispatches the validation workflow with snapshot updates enabled, waits for it to succeed, and
+replaces local baselines with its snapshot artifact. It requires a clean checkout and checks that
+`origin` matches HEAD. Failed runs, missing downloads, empty artifacts, and local changes during the
+run leave existing baselines intact. Review and commit downloaded changes. The workflow must first
+be present on the repository's default branch for GitHub to allow manual dispatch. Snapshot artifacts
 are retained for seven days; manual snapshot runs do not deploy the app.
 
 Docker images receive exact node.js and pnpm versions resolved from the ranges in `package.json`'s
@@ -132,8 +140,8 @@ the running `node` and `pnpm`, which pnpm keeps in sync with `devEngines`. Playw
 installed version. `NODE_VERSION`, `PNPM_VERSION`, and `PLAYWRIGHT_VERSION` environment variables
 can override the test image versions.
 
-production image builds receive `NODE_VERSION` and `PNPM_VERSION` automatically in the deployment
-workflow. direct `docker build` calls must pass those two build arguments explicitly. for example:
+Production image builds receive `NODE_VERSION` and `PNPM_VERSION` automatically in the deployment
+workflow. Direct `docker build` calls must pass those two build arguments explicitly. For example:
 
 ```bash
 docker build \
@@ -141,6 +149,7 @@ docker build \
   --build-arg PNPM_VERSION="$(pnpm --version)" \
   --build-arg NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000 \
   --build-arg NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at \
+  --build-arg NUXT_PUBLIC_APP_SERVICE_ID=1 \
   .
 ```
 
@@ -159,7 +168,7 @@ later. The base template continues to use localized routes.
 3. Remove `<LocaleSwitcher />` and its import from [the header](../app/components/app-header.vue). Keep
    passing the active locale to integrations such as the imprint service. The localized Open Graph
    image is an asset and can keep its locale in the URL.
-4. Include `/` in the sitemap. The template's [route collector](../build/site-metadata.ts)
+4. Include `/` in the sitemap. The template's [route collector](../config/site-metadata.ts)
    skips `/` because it serves as a locale redirect in the base template. In a single-locale
    app, allow the concrete home route through the collector and preserve `/` when trimming
    trailing slashes. Supply unprefixed pathnames for any dynamic sitemap entries.
@@ -175,7 +184,7 @@ Verify with `pnpm run types:check`, `pnpm run build`, and `pnpm run test:e2e`. C
 `/` and `/imprint` render the chosen language regardless of browser language, that the
 canonical links and sitemap use unprefixed URLs, and that the advertised Open Graph image loads.
 
-## sitemap
+## Sitemap
 
 The sitemap includes concrete localized Nuxt page routes. To include dynamic pages, configure
 `dynamicSitemapPaths` in [Nuxt config](../nuxt.config.ts). Return concrete localized pathnames
@@ -186,9 +195,9 @@ as the public routes and include each language version that should be indexed.
 ## Optional integrations
 
 Follow the [integration recipes](./integrations.md) to add CMS-backed static pages, an OpenAPI
-client with Vue Query, or Typesense search to an existing app.
+client with Vue Query, Typesense search, or Vitest with Nuxt Test Utils to an existing app.
 
-## how to deploy
+## How to deploy
 
 Configure the GitHub environment before the first deployment. Pushes to `main` use
 `production`. A manually dispatched build from `develop` uses `development`.
@@ -197,47 +206,44 @@ Configure the GitHub environment before the first deployment. Pushes to `main` u
   `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=enabled` if the project uses Redmine imprint settings.
 - Set `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID` to enable analytics.
 
-- ask a sysadmin to create a new acdh kubernetes project.
-- create a new namespace in that project via [rancher](https://rancher.acdh-dev.oeaw.ac.at), and set
-  the `KUBE_NAMESPACE` github variable to that namespace.
-- adjust the [`app_name`](../.github/workflows/build-deploy.yaml#L36), which will be the name of the
+- Ask a sysadmin to create a new ACDH Kubernetes project.
+- Create a new namespace in that project via [Rancher](https://rancher.acdh-dev.oeaw.ac.at), and set
+  the `KUBE_NAMESPACE` GitHub variable to that namespace.
+- Adjust the [`app_name`](../.github/workflows/build-deploy.yaml#L36), which will be the name of the
   deployment in the above namespace.
-- optionally set the `PUBLIC_URL` github variable to the application's public url (e.g.
-  "https://my-app.acdh-dev.oeaw.ac.at"), and set the `KUBE_INGRESS_BASE_DOMAIN` to the public url's
+- Optionally set the `PUBLIC_URL` GitHub variable to the application's public URL (e.g.
+  "https://my-app.acdh-dev.oeaw.ac.at"), and set the `KUBE_INGRESS_BASE_DOMAIN` to the public URL's
   base domain (e.g. "acdh-dev.oeaw.ac.at").
-- when deploying to a production domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at"), set
+- When deploying to a production domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at"), set
   `HELM_UPGRADE_EXTRA_ARGS` to
   `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'` for "acdh.oeaw.ac.at"
   domains, or to `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'` for
-  any other non-oeaw domains, and ensure `KUBE_INGRESS_BASE_DOMAIN` is set correctly.
-- create a service issue in the acdh [redmine](https://redmine.acdh.oeaw.ac.at) issue tracker, and
-  set the `SERVICE_ID` github variable to the issue number. this should match the
-  `NUXT_PUBLIC_APP_SERVICE_ID` variable in your `.env.local` file.
-- ensure required build args (prefixed with `NUXT_PUBLIC_`) are referenced in both the
+  any other non-OEAW domains, and ensure `KUBE_INGRESS_BASE_DOMAIN` is set correctly.
+- Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at) issue tracker, and
+  set the required `SERVICE_ID` GitHub variable to the issue number. The workflow passes this value
+  to the image build and uses it to label the deployed pods. Use the same value for
+  `NUXT_PUBLIC_APP_SERVICE_ID` in your `.env.local` file.
+- Ensure required build args (prefixed with `NUXT_PUBLIC_`) are referenced in both the
   [`Dockerfile`](../Dockerfile), as well as the [validation](../.github/workflows/validate.yaml) and
   [deployment](../.github/workflows/build-deploy.yaml) pipelines, and set as
-  [github variables](https://github.com/acdh-oeaw/template-app-nuxt/settings/variables/actions).
-- ensure required runtime environment variables are referenced in the
+  [GitHub variables](https://github.com/acdh-oeaw/template-app-nuxt/settings/variables/actions).
+- Ensure required runtime environment variables are referenced in the
   [validation](../.github/workflows/validate.yaml) and
   [deployment](../.github/workflows/build-deploy.yaml) pipelines, and set as
-  [github secrets](https://github.com/acdh-oeaw/template-app-nuxt/settings/secrets/actions). github
+  [GitHub secrets](https://github.com/acdh-oeaw/template-app-nuxt/settings/secrets/actions). GitHub
   secrets need to be prefixed with `K8S_SECRET_` to be automatically copied to the runtime
-  environment. in case you need secrets in the docker build context, you can
+  environment. In case you need secrets in the Docker build context, you can
   [mount a secret in the Dockerfile](https://docs.docker.com/build/building/secrets/).
 - the `NUXT_PUBLIC_APP_BOTS` variable defaults to "disabled", which signals to web crawlers that the
   website should not be indexed. Responses set an `x-robots-tag: noindex, nofollow` header.
   `robots.txt` allows all crawlers to fetch pages so they can see that header. For production
   domains outside `acdh-dev.oeaw.ac.at`, set this variable to "enabled".
-- to enable runtime override of public `runtimeConfig` build values through runtime env vars note
-  the
-  [naming conventions](https://nuxt.com/docs/guide/going-further/runtime-config#environment-variables).
-
 - ensure both the github repository, and the
   [package registry](https://github.com/orgs/acdh-oeaw/packages/container/my-app/settings) is set to
   public.
 
-if everything is set up correctly, every git push to the `main` branch will create a new deployment
+If everything is set up correctly, every Git push to the `main` branch will create a new deployment
 if the validation pipeline passes.
 
-you can reference the [template repository](https://github.com/acdh-oeaw/template-app-nuxt) for a
+You can reference the [template repository](https://github.com/acdh-oeaw/template-app-nuxt) for a
 working setup.

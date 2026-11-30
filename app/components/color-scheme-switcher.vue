@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { useTranslations } from "@/composables/use-translations.ts";
+import { useTranslations } from "#/app/composables/use-translations.ts";
 import { ClientOnly } from "#components";
 import { useColorMode } from "#imports";
 

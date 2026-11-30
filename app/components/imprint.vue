@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, watch } from "vue";
 
-import { useLocale } from "@/composables/use-locale.ts";
+import { useLocale } from "#/app/composables/use-locale.ts";
 import { createError, showError, useFetch } from "#app";
 
 const locale = useLocale();

@@ -1,33 +1,29 @@
 <script lang="ts" setup>
-import { createUrl, isNonEmptyString, removeTrailingSlash } from "@acdh-oeaw/lib";
+import { createUrl, isNonEmptyString } from "@acdh-oeaw/lib";
 import inter from "@fontsource-variable/inter/files/inter-latin-standard-normal.woff2?url";
 import type { WebSite, WithContext } from "schema-dts";
 import { computed } from "vue";
 
-import AppFooter from "@/components/app-footer.vue";
-import AppHeader from "@/components/app-header.vue";
-import ErrorBoundary from "@/components/error-boundary.vue";
-import SkipLink from "@/components/skip-link.vue";
-import { useLocale } from "@/composables/use-locale.ts";
-import { useTranslations } from "@/composables/use-translations.ts";
-import { safeJsonLdReplacer } from "@/utils/safe-json-ld-replacer.ts";
+import AppFooter from "#/app/components/app-footer.vue";
+import AppHeader from "#/app/components/app-header.vue";
+import ErrorBoundary from "#/app/components/error-boundary.vue";
+import SkipLink from "#/app/components/skip-link.vue";
+import { useLocale } from "#/app/composables/use-locale.ts";
+import { useTranslations } from "#/app/composables/use-translations.ts";
+import { safeJsonLdReplacer } from "#/app/utils/safe-json-ld-replacer.ts";
 import { useAppConfig, useHead, useRuntimeConfig } from "#app";
 import { useLocaleHead } from "#imports";
 
 const env = useRuntimeConfig();
-const { site } = useAppConfig();
+const { app, site } = useAppConfig();
 
 const locale = useLocale();
 const t = useTranslations();
 
-const basePath = removeTrailingSlash(env.app.baseURL);
+const basePath = env.app.baseURL.replace(/\/$/, "");
 
 function withBasePath(pathname: string) {
-	if (basePath.length !== 0) {
-		return `${basePath}${pathname}`;
-	}
-
-	return pathname;
+	return `${basePath}${pathname}`;
 }
 
 const i18nHead = useLocaleHead();
@@ -76,10 +72,10 @@ useHead({
 			...(i18nHead.value.meta ?? []),
 		];
 
-		if (isNonEmptyString(env.public.app.googleSiteVerification)) {
+		if (isNonEmptyString(app.googleSiteVerification)) {
 			meta.push({
 				name: "google-site-verification",
-				content: env.public.app.googleSiteVerification,
+				content: app.googleSiteVerification,
 			});
 		}
 

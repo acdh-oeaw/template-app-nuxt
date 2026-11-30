@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 
-import MainContent from "@/components/main-content.vue";
-import PageTitle from "@/components/ui/page-title.vue";
-import { useTranslations } from "@/composables/use-translations.ts";
+import MainContent from "#/app/components/main-content.vue";
+import PageTitle from "#/app/components/ui/page-title.vue";
+import { useTranslations } from "#/app/composables/use-translations.ts";
 import { clearError, useHead, useSeoMeta } from "#app";
 import { useLocalePath } from "#imports";
 

@@ -1,12 +1,12 @@
-# app template
+# App template
 
-template repository for nuxt apps.
+Template repository for Nuxt apps.
 
-## development
+## Development
 
-see [documentation](./docs/contributing.md).
+See [documentation](./docs/contributing.md).
 
-## license
+## License
 
 The software is licensed under the [MIT License](./license). Logos included in this repository are
 excluded from the MIT License; all rights remain with their respective owners.

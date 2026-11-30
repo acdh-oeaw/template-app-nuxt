@@ -1,8 +1,8 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 
-import LocaleSwitcher from "@/components/locale-switcher.vue";
-import { useTranslations } from "@/composables/use-translations.ts";
+import LocaleSwitcher from "#/app/components/locale-switcher.vue";
+import { useTranslations } from "#/app/composables/use-translations.ts";
 import type { NuxtLinkProps } from "#app";
 import { NuxtLinkLocale } from "#components";
 

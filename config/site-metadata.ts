@@ -1,9 +1,9 @@
 import { join } from "node:path";
 
-import { addTemplate, defineNuxtModule } from "@nuxt/kit";
+import { addPrerenderRoutes, addTemplate, defineNuxtModule } from "@nuxt/kit";
 import type { NuxtPage } from "nuxt/schema";
 
-import { files, locales } from "../app/config/i18n.config.ts";
+import { files, locales } from "#/app/config/i18n.config.ts";
 
 interface Options {
 	baseUrl: string;
@@ -24,7 +24,12 @@ export default function siteMetadata({ baseUrl, bots, dynamicSitemapPaths }: Opt
 	return defineNuxtModule({
 		setup(_, nuxt) {
 			const site = { baseUrl, bots };
-			nuxt.options.appConfig.site = site;
+			addPrerenderRoutes([
+				"/manifest.webmanifest",
+				"/robots.txt",
+				"/sitemap.xml",
+				...locales.map((locale) => `/${locale}/opengraph-image.png`),
+			]);
 
 			let resolvedPages: NuxtPage[] = [];
 			nuxt.hook("pages:resolved", (pages) => {
@@ -74,14 +79,6 @@ export default function siteMetadata({ baseUrl, bots, dynamicSitemapPaths }: Opt
 
 			nuxt.options.alias["#site-metadata"] = metadata.dst;
 			nuxt.options.alias["#site-translations"] = translations.dst;
-
-			nuxt.hook("nitro:config", (config) => {
-				if (config.static) {
-					config.prerender ??= {};
-					config.prerender.routes ??= [];
-					config.prerender.routes.push(...locales.map((locale) => `/api/imprint/${locale}`));
-				}
-			});
 		},
 	});
 }

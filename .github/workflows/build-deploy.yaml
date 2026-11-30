@@ -55,12 +55,16 @@ jobs:
           SERVICE_ID: ${{ vars.SERVICE_ID }}
         run: |
           missing=0
-          for name in KUBE_NAMESPACE KUBE_INGRESS_BASE_DOMAIN IMPRINT_SERVICE_BASE_URL SERVICE_ID; do
+          for name in KUBE_NAMESPACE KUBE_INGRESS_BASE_DOMAIN IMPRINT_SERVICE_BASE_URL; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing deployment variable: $name"
               missing=1
             fi
           done
+          if [[ ! "$SERVICE_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::SERVICE_ID must be set to a positive Redmine issue number"
+            missing=1
+          fi
           if [ "$missing" -ne 0 ]; then
             exit 1
           fi

@@ -1,7 +1,7 @@
 import { includes } from "@acdh-oeaw/lib";
 import type { LocaleObject } from "@nuxtjs/i18n";
 
-import type en from "~/i18n/messages/en.json";
+import type en from "#/i18n/messages/en.json";
 
 export const files = [
 	{ code: "de", language: "de", file: "de.json" },

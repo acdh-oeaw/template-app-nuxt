@@ -1,5 +1,5 @@
-import { locales } from "@/config/i18n.config";
-import { expect, test } from "~/e2e/lib/test";
+import { locales } from "#/app/config/i18n.config.ts";
+import { expect, test } from "#/e2e/lib/test.ts";
 
 test.describe("imprint page", () => {
 	const imprintUrl = "**/api/imprint/*";
@@ -112,7 +112,7 @@ test.describe("imprint page", () => {
 		}
 	});
 
-	test.describe("should not have visible changes", () => {
+	test.describe("should not have visible changes", { tag: "@visual" }, () => {
 		test.use({ colorScheme: "light" });
 
 		test("in light mode", async ({ createImprintPage }) => {
@@ -125,7 +125,7 @@ test.describe("imprint page", () => {
 		});
 	});
 
-	test.describe("should not have visible changes", () => {
+	test.describe("should not have visible changes", { tag: "@visual" }, () => {
 		test.use({ colorScheme: "dark" });
 
 		test("in dark mode", async ({ createImprintPage }) => {

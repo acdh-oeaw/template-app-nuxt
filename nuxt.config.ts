@@ -1,82 +1,35 @@
-import { fileURLToPath } from "node:url";
-
-import { assert, isNonEmptyString } from "@acdh-oeaw/lib";
+import { createResolver } from "@nuxt/kit";
 import tailwindcss from "@tailwindcss/vite";
 import { defineNuxtConfig } from "nuxt/config";
-import { toStandardJsonSchema } from "@valibot/to-json-schema";
-import * as v from "valibot";
 
-import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
-import siteMetadata from "./build/site-metadata.ts";
+import { defaultLocale, files } from "#/app/config/i18n.config.ts";
+import { app, site } from "#/config/environment.ts";
+import imprintPrerender from "#/config/imprint-prerender.ts";
+import siteMetadata from "#/config/site-metadata.ts";
 
-const baseUrl = process.env.NUXT_PUBLIC_APP_BASE_URL;
-
-assert(
-	isNonEmptyString(baseUrl),
-	"Missing `NUXT_PUBLIC_APP_BASE_URL` environment variable.\nYou may have forgotten to `cp .env.local.example .env.local`.",
-);
-
-/**
- * Runtime config schemas, validated by Nuxt at build time and on server start.
- *
- * Environment variables present at build time are embedded as defaults, and can be overridden at
- * runtime with the same `NUXT_PUBLIC_APP_*` environment variables. Settings without a default are
- * required.
- *
- * Note that Nuxt only validates types, enums, and required keys, using the schema's JSON Schema
- * representation. Refinements like `v.url()`, `v.regex()`, `v.minLength()` or `v.minValue()` are
- * not enforced, and only serve as documentation.
- *
- * @see https://nuxt.com/docs/4.x/guide/going-further/runtime-config
- */
-function schema<TSchema extends v.GenericSchema>(schema: TSchema, defaultValue?: string) {
-	if (defaultValue == null) {
-		return toStandardJsonSchema(schema);
-	}
-
-	/** Build-time environment variables are validated by Nuxt, like runtime ones. */
-	return toStandardJsonSchema(v.optional(schema, defaultValue as v.InferInput<TSchema>));
-}
-
-const env = process.env;
-
-const urlSchema = v.pipe(v.string(), v.url());
-const bots = v.parse(v.picklist(["disabled", "enabled"]), env.NUXT_PUBLIC_APP_BOTS || "disabled");
-v.parse(urlSchema, baseUrl);
-
-const optionalUrlSchema = v.union([v.literal(""), urlSchema]);
-const toggleSchema = v.picklist(["disabled", "enabled"]);
-const optionalIdSchema = v.pipe(v.string(), v.regex(/^(?:[1-9]\d*)?$/));
+// oxlint-disable-next-line typescript/unbound-method
+const { resolve: fromRoot } = createResolver(import.meta.url);
 
 export default defineNuxtConfig({
-	alias: {
-		"@": fileURLToPath(new URL("./app/", import.meta.url)),
-		"~": fileURLToPath(new URL("./", import.meta.url)),
-	},
-	app: {
-		layoutTransition: false,
-		pageTransition: false,
+	appConfig: {
+		app,
+		site: { baseUrl: site.baseUrl },
 	},
 	colorMode: {
 		classSuffix: "",
 		dataValue: "ui-color-scheme",
 	},
-	compatibilityDate: "2026-05-01",
+	compatibilityDate: "2026-11-11",
 	components: { dirs: [] },
 	css: [
 		"@fontsource-variable/inter/standard.css",
 		"@fontsource-variable/inter/standard-italic.css",
-		"@/styles/index.css",
+		fromRoot("./app/styles/index.css"),
 	],
 	devtools: {
 		enabled: true,
 	},
 	experimental: {
-		defaults: {
-			useAsyncData: {
-				deep: false,
-			},
-		},
 		inlineRouteRules: true,
 		staticRoutes: true,
 	},
@@ -84,7 +37,7 @@ export default defineNuxtConfig({
 		compatibilityVersion: 5,
 	},
 	i18n: {
-		baseUrl,
+		baseUrl: site.baseUrl,
 		defaultLocale,
 		detectBrowserLanguage: {
 			redirectOn: "root",
@@ -106,65 +59,29 @@ export default defineNuxtConfig({
 		"@nuxt/icon",
 		"@nuxt/image",
 		"@nuxt/scripts",
-		"@nuxt/test-utils",
 		"@nuxtjs/color-mode",
 		"@nuxtjs/i18n",
 		"@vueuse/nuxt",
+		imprintPrerender,
 		siteMetadata({
-			baseUrl,
-			bots,
+			...site,
 			// Return concrete localized paths for dynamic pages when the app has indexable content.
 			dynamicSitemapPaths: () => [],
 		}),
 	],
 	nitro: {
-		compressPublicAssets: true,
-		prerender: {
-			routes: [
-				"/manifest.webmanifest",
-				"/robots.txt",
-				"/sitemap.xml",
-				...locales.map((locale) => `/${locale}/opengraph-image.png`),
-			],
-		},
+		// Traefik handles response compression at the ingress.
+		compressPublicAssets: false,
 	},
 	routeRules:
-		env.NUXT_PUBLIC_APP_BOTS === "enabled"
+		site.bots === "enabled"
 			? {}
 			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
-	runtimeConfig: {
-		public: {
-			app: {
-				googleSiteVerification: schema(
-					v.string(),
-					env.NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION ?? "",
-				),
-				imprintCustomConfig: schema(
-					toggleSchema,
-					env.NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG || "disabled",
-				),
-				imprintServiceBaseUrl: schema(
-					urlSchema,
-					env.NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL || undefined,
-				),
-				matomoBaseUrl: schema(optionalUrlSchema, env.NUXT_PUBLIC_APP_MATOMO_BASE_URL ?? ""),
-				matomoId: schema(optionalIdSchema, env.NUXT_PUBLIC_APP_MATOMO_ID ?? ""),
-				serviceId: schema(optionalIdSchema, env.NUXT_PUBLIC_APP_SERVICE_ID ?? ""),
-			},
-		},
-	},
 	typescript: {
 		shim: false,
 		strict: true,
 		typeCheck: "dev",
-		// https://github.com/nuxt/nuxt/issues/14816#issuecomment-1484918081
 		tsConfig: {
-			compilerOptions: {
-				paths: {
-					"@/*": ["./app/*"],
-					"~/*": ["./*"],
-				},
-			},
 			include: [
 				"../*.config.ts",
 				"../i18n/*.config.ts",
@@ -176,9 +93,6 @@ export default defineNuxtConfig({
 		},
 	},
 	vite: {
-		build: {
-			cssMinify: "lightningcss",
-		},
 		plugins: [tailwindcss()],
 	},
 });

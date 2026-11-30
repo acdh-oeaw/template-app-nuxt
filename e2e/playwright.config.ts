@@ -1,20 +1,17 @@
+import { existsSync } from "node:fs";
 import { join } from "node:path";
+import { loadEnvFile } from "node:process";
 
-import { config as dotenv } from "@dotenvx/dotenvx";
 import { defineConfig, devices } from "@playwright/test";
 import isCI from "is-in-ci";
 
-/**
- * Reading `.env` files here instead of using `dotenvx run` so environment variables are available
- * to the vs code plugin as well.
- */
-dotenv({
-	path: [".env.test.local", ".env.local", ".env.test", ".env"].map((filePath) =>
-		join(import.meta.dirname, "..", filePath),
-	),
-	ignore: ["MISSING_ENV_FILE"],
-	quiet: true,
-});
+// Load env files here so the VS Code Playwright extension also picks them up.
+for (const fileName of [".env.test.local", ".env.local", ".env.test", ".env"]) {
+	const filePath = join(import.meta.dirname, "..", fileName);
+	if (existsSync(filePath)) {
+		loadEnvFile(filePath);
+	}
+}
 
 const port = Number(process.env.PORT) || 3000;
 const baseUrl = `http://localhost:${String(port)}`;

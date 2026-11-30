@@ -4,7 +4,6 @@
 		"jobs": [
 			{
 				"name": "oxlint",
-				"glob": "**/*.{js,ts,vue}",
 				"run": "pnpm exec oxlint --fix --no-error-on-unmatched-pattern {staged_files}",
 				"stage_fixed": true
 			},

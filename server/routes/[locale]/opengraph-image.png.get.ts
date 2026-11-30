@@ -6,9 +6,8 @@ import satori from "satori";
 import sharp from "sharp";
 import * as v from "valibot";
 
-import { locales } from "@/config/i18n.config";
-
-import { createServerI18n } from "../../utils/server-i18n";
+import { locales } from "#/app/config/i18n.config.ts";
+import { createServerI18n } from "#/server/utils/server-i18n.ts";
 
 const width = 1200;
 const height = 630;

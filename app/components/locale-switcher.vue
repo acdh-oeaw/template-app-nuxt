@@ -1,9 +1,9 @@
 <script lang="ts" setup>
 import { computed } from "vue";
 
-import { useLocale } from "@/composables/use-locale.ts";
-import { useTranslations } from "@/composables/use-translations.ts";
-import { type Locale, locales } from "@/config/i18n.config.ts";
+import { useLocale } from "#/app/composables/use-locale.ts";
+import { useTranslations } from "#/app/composables/use-translations.ts";
+import { type Locale, locales } from "#/app/config/i18n.config.ts";
 import { useRoute } from "#app";
 import { NuxtLink } from "#components";
 import { useSwitchLocalePath } from "#imports";

@@ -1,8 +1,7 @@
 import { defineEventHandler } from "nuxt/server";
 
-import { defaultLocale } from "@/config/i18n.config";
-
-import { createServerI18n } from "../utils/server-i18n";
+import { defaultLocale } from "#/app/config/i18n.config.ts";
+import { createServerI18n } from "#/server/utils/server-i18n.ts";
 
 const { t } = createServerI18n(defaultLocale);
 

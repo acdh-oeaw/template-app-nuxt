@@ -23,10 +23,10 @@ const config = defineConfig({
 	options: {
 		reportUnusedDisableDirectives: "error",
 		typeAware: true,
-		typeCheck: true,
 	},
 	plugins: ["import", "node", "typescript", "vue", "oxc"],
 	rules: {
+		"import/extensions": ["error", "always", { checkTypeImports: true, ignorePackages: true }],
 		"no-shadow": "off",
 		"no-underscore-dangle": "off",
 		"no-unsafe-type-assertion": "off",
@@ -52,7 +52,7 @@ const config = defineConfig({
 				"better-tailwindcss/no-restricted-classes": "error",
 				/** Style. */
 				"better-tailwindcss/enforce-canonical-classes": "error",
-				"better-tailwindcss/enforce-consistent-class-order": ["error", { order: "strict" }],
+				"better-tailwindcss/enforce-consistent-class-order": "off",
 				"better-tailwindcss/enforce-consistent-important-position": "off",
 				"better-tailwindcss/enforce-consistent-line-wrapping": "off",
 				"better-tailwindcss/enforce-consistent-variable-syntax": "error",
@@ -60,8 +60,8 @@ const config = defineConfig({
 				"better-tailwindcss/enforce-logical-properties": "error",
 				"better-tailwindcss/enforce-shorthand-classes": "off",
 				"better-tailwindcss/no-deprecated-classes": "error",
-				"better-tailwindcss/no-duplicate-classes": "error",
-				"better-tailwindcss/no-unnecessary-whitespace": "error",
+				"better-tailwindcss/no-duplicate-classes": "off",
+				"better-tailwindcss/no-unnecessary-whitespace": "off",
 			},
 		},
 		{

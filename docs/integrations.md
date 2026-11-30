@@ -35,16 +35,21 @@ build trigger, and retire the build credential.
 ### Nuxt Studio for Git-backed editorial pages
 
 Choose Nuxt Studio when editors want browser-based editing and the project can store its pages
-as Markdown in the app repository. Studio uses Nuxt Content for collections and rendering.
+as Markdown in the app repository. Studio requires Nuxt Content.
 Its production editor publishes to Git, which fits the ACDH workflow that validates and
 deploys changes pushed to `main`. Public pages can be prerendered while the Docker deployment
 keeps the Nitro routes required for Studio authentication. A static-only host cannot run those
 routes. [Nuxt Studio setup](https://nuxt.studio/setup)
 
-1. Add `@nuxt/content` and `nuxt-studio` to the app. Define a page collection for the
-   editorial files, add one Markdown page, and render it with `queryCollection` and
-   `ContentRenderer`. Match the app's existing locale and route conventions.
-   [Nuxt Content page collections](https://content.nuxt.com/docs/collections/define)
+1. Add `@nuxt/content` and `nuxt-studio` to the app. Define a page collection and add one
+   Markdown page. For public pages, call `queryCollection(event, ...)` in a Nitro handler
+   and return the published document for the requested locale and slug. Use `useFetch`
+   in the page to load the document and render it with `ContentRenderer`. Keep public
+   navigation and search queries on the server or generate their data at build time.
+   A browser-side Nuxt Content query loads SQLite WASM and a collection dump, even on
+   sites that prerender their public pages.
+   [Server-side queries](https://content.nuxt.com/docs/utils/query-collection#server-side-usage) ·
+   [Browser database](https://content.nuxt.com/docs/advanced/database)
 2. Use the published page paths for prerendering and the sitemap. Git is the content source,
    so the build reads the files from the checked-out revision.
 3. Configure Studio's Git repository, target branch, and OAuth callback for the deployed
@@ -52,9 +57,18 @@ routes. [Nuxt Studio setup](https://nuxt.studio/setup)
    branch in the Docker deployment. Decide with the project team whether editors can publish
    straight to the deployment branch or whether content changes must go through review.
    [Nuxt Studio Git providers](https://nuxt.studio/git-providers)
+4. If editors need live draft previews, use a separate authenticated preview route.
+   Keep browser-side content queries for draft preview on that route. The public handler
+   reads the deployed revision and reflects edits after publishing and redeploying.
+   Verify that Studio can preview unsaved edits
+   on the chosen route before relying on that workflow.
+   [Studio draft storage](https://content.nuxt.com/blog/studio-module-alpha)
 
-Verify locally that an editor can update a Markdown page. In the deployed app, verify editor
-login, a publish to the intended branch, and that CI delivers the edited page. Check whether
+In a fresh, signed-out browser session, check the Network panel on a direct visit and during
+client-side navigation between editorial pages. Exercise any public navigation or search that
+uses editorial content. Confirm that these flows request neither SQLite WASM nor the SQL
+collection dump. Verify locally that an editor can update a Markdown page. In the deployed
+app, verify editor login, a publish to the intended branch, and that CI delivers the edited page. Check whether
 non-editors are denied access and whether branch protection supports the chosen workflow. To
 remove Studio, remove its module and OAuth configuration. The published Markdown can stay in
 Git and continue to render through Nuxt Content.
@@ -193,3 +207,53 @@ when restarting the container.
 Verify with a small test collection covering a known hit, a filter, pagination, and a deleted
 record. Test a Typesense outage and confirm search credentials stay server-side. To remove search,
 remove the page, endpoint, and index job. Revoke their keys when they are no longer used.
+
+## Vitest and Nuxt Test Utils
+
+Add this when the app needs component or composable tests that exercise Nuxt auto-imports,
+plugins, or injections. Keep the existing Node snapshot-workflow tests and Playwright
+browser tests in their respective runners. [Nuxt testing guide](https://nuxt.com/docs/4.x/getting-started/testing)
+
+Install the runtime testing dependencies.
+
+```sh
+pnpm add -D vitest @nuxt/test-utils @vue/test-utils happy-dom
+```
+
+Create `vitest.config.ts` at the app root. The include pattern keeps these tests separate
+from the Node and Playwright suites.
+
+```ts
+import { defineVitestProject } from "@nuxt/test-utils/config";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+	test: {
+		projects: [
+			await defineVitestProject({
+				test: {
+					name: "nuxt",
+					include: ["tests/nuxt/**/*.test.ts"],
+					environment: "nuxt",
+				},
+			}),
+		],
+	},
+});
+```
+
+Add `"test:nuxt": "vitest run"` to `package.json`. Nuxt Test Utils loads `.env.test` by
+default. For local runs, use the public test defaults in `.env.local.example` as a starting
+point for `.env.test`, or supply the required variables in the shell. In CI, run
+`pnpm run test:nuxt` in the validation job that already supplies the template's test
+environment variables. The Nuxt DevTools integration is optional. Add
+`@nuxt/test-utils/module` to `nuxt.config.ts` if you want it.
+
+Start with a test in `tests/nuxt/` that uses `mountSuspended` from
+`@nuxt/test-utils/runtime` to mount a component that depends on Nuxt, then assert behavior
+visible to the user. Run `pnpm run test:nuxt` and `pnpm run types:check`. Run `pnpm test`
+to confirm the existing Node suite still works.
+
+To remove the integration, remove the Nuxt runtime tests, Vitest config, package script,
+and CI step. Remove the optional DevTools module entry if present and uninstall any of
+the test dependencies that other suites do not use.

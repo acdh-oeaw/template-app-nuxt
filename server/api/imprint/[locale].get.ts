@@ -1,7 +1,7 @@
 import { createUrl, createUrlSearchParams } from "@acdh-oeaw/lib";
-import { createError, defineEventHandler, getRouterParam, useRuntimeConfig } from "nuxt/server";
+import { createError, defineEventHandler, getRouterParam, useAppConfig } from "nuxt/server";
 
-import { isValidLocale } from "@/config/i18n.config";
+import { isValidLocale } from "#/app/config/i18n.config.ts";
 
 export default defineEventHandler(async (event) => {
 	const locale = getRouterParam(event, "locale");
@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 		throw createError({ statusCode: 404 });
 	}
 
-	const { imprintServiceBaseUrl, imprintCustomConfig, serviceId } = useRuntimeConfig().public.app;
+	const { imprintServiceBaseUrl, imprintCustomConfig, serviceId } = useAppConfig().app;
 	const url = createUrl({
 		baseUrl: imprintServiceBaseUrl,
 		pathname: `/${serviceId}`,

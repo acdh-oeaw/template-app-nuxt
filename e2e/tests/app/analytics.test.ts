@@ -1,7 +1,7 @@
 import { createUrl, isNonEmptyString } from "@acdh-oeaw/lib";
 
-import { defaultLocale } from "@/config/i18n.config";
-import { expect, test } from "~/e2e/lib/test";
+import { defaultLocale } from "#/app/config/i18n.config.ts";
+import { expect, test } from "#/e2e/lib/test.ts";
 
 test.describe("analytics service", () => {
 	// oxlint-disable-next-line playwright/no-skipped-test

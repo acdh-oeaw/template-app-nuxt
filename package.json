@@ -1,9 +1,12 @@
 {
-	"$schema": "https://www.schemastore.org/package",
+	"$schema": "https://www.schemastore.org/package.json",
 	"name": "@acdh-oeaw/app",
 	"private": true,
 	"license": "MIT",
 	"type": "module",
+	"imports": {
+		"#/*": "./*"
+	},
 	"scripts": {
 		"analyze": "nuxt analyze --dotenv ./.env.local",
 		"build": "nuxt build --dotenv ./.env.local",
@@ -15,31 +18,29 @@
 		"lint:check": "oxlint",
 		"lint:fix": "oxlint --fix",
 		"postinstall": "nuxt prepare --dotenv ./.env.local",
-		"preinstall": "npx only-allow pnpm",
 		"start": "nuxt preview --dotenv ./.env.local",
 		"styles:check": "stylelint \"./**/*.@(css|vue)\" --cache --ignore-path ./.gitignore",
 		"styles:fix": "stylelint \"./**/*.@(css|vue)\" --cache --fix --ignore-path ./.gitignore",
 		"test": "node --test tests/*.test.ts",
 		"test:e2e": "playwright test --config ./e2e/playwright.config.ts",
-		"test:e2e:docker": "node scripts/test-e2e-docker.ts",
+		"test:e2e:docker": "node ./scripts/test-e2e-docker.ts",
 		"test:e2e:install": "playwright install --with-deps",
-		"test:e2e:update-snapshots": "pnpm run test:e2e:docker --update-snapshots=changed --grep 'should not have visible changes'",
-		"test:e2e:update-snapshots:ci": "node scripts/update-snapshots-ci.ts",
+		"test:e2e:update-snapshots": "pnpm run test:e2e:docker --update-snapshots=changed --grep @visual",
+		"test:e2e:update-snapshots:ci": "node ./scripts/update-snapshots-ci.ts",
 		"types:check": "nuxt typecheck --dotenv ./.env.local"
 	},
 	"dependencies": {
 		"@acdh-oeaw/lib": "^0.3.7",
 		"@fontsource-variable/inter": "^5.3.0",
-		"@iconify-json/lucide": "^1.2.160",
+		"@iconify-json/lucide": "^1.2.161",
 		"@iconify-json/simple-icons": "^1.2.104",
-		"@lucide/vue": "^1.81.0",
+		"@lucide/vue": "^1.83.0",
 		"@nuxt/fonts": "^1.2.1",
 		"@nuxt/icon": "^2.6.3",
 		"@nuxt/image": "^2.2.1",
 		"@nuxt/scripts": "^2.0.0-beta.17",
 		"@nuxtjs/color-mode": "^4.1.0",
 		"@nuxtjs/i18n": "^10.7.0",
-		"@valibot/to-json-schema": "^1.8.0",
 		"@vueuse/core": "^15.1.0",
 		"@vueuse/nuxt": "^15.1.0",
 		"nitro": "3.0.261103-rc",
@@ -50,16 +51,14 @@
 		"valibot": "^1.5.0",
 		"vue": "^3.5.46",
 		"vue-i18n": "^11.4.24",
-		"vue-router": "^5.5.2"
+		"vue-router": "^5.5.3"
 	},
 	"devDependencies": {
 		"@acdh-oeaw/stylelint-config": "^4.0.0",
 		"@acdh-oeaw/tsconfig": "^1.5.1",
-		"@dotenvx/dotenvx": "^2.38.2",
-		"@nuxt/devtools": "^4.2.1",
+		"@nuxt/devtools": "^4.2.2",
 		"@nuxt/hints": "^1.1.6",
 		"@nuxt/kit": "^4.7.0",
-		"@nuxt/test-utils": "^4.4.0",
 		"@playwright/test": "^1.65.1",
 		"@tailwindcss/typography": "^0.5.20",
 		"@tailwindcss/vite": "^4.3.5",
@@ -70,11 +69,9 @@
 		"eslint-plugin-playwright": "^2.12.2",
 		"is-in-ci": "^2.0.0",
 		"lefthook": "^2.2.4",
-		"npm-run-all2": "^9.1.0",
 		"oxfmt": "^0.80.0",
 		"oxlint": "^1.95.0",
-		"oxlint-tsgolint": "^7.0.2008",
-		"postcss": "^8.5.33",
+		"oxlint-tsgolint": "^7.0.2009",
 		"schema-dts": "^2.1.0",
 		"stylelint": "^18.1.0",
 		"tailwindcss": "^4.3.5",
@@ -83,32 +80,13 @@
 		"vite": "^8.4.0",
 		"vue-tsc": "^3.3.14"
 	},
-	"browserslist": {
-		"development": [
-			"last 1 chrome version",
-			"last 1 firefox version",
-			"last 1 safari version"
-		],
-		"production": [
-			">=0.75%",
-			"not dead",
-			"not op_mini all"
-		]
-	},
-	"stylelint": {
-		"extends": "@acdh-oeaw/stylelint-config",
-		"rules": {
-			"at-rule-prelude-no-invalid": [
-				true,
-				{
-					"ignoreAtRules": [
-						"apply",
-						"media"
-					]
-				}
-			]
-		}
-	},
+	"browserslist": [
+		"chrome >= 111",
+		"edge >= 111",
+		"firefox >= 128",
+		"safari >= 16.4",
+		"ios_saf >= 16.4"
+	],
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
