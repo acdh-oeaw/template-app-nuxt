@@ -1,21 +1,24 @@
 {
 	"pre-commit": {
 		"parallel": false,
-		"commands": {
-			"oxlint": {
+		"jobs": [
+			{
+				"name": "oxlint",
 				"glob": "**/*.{js,ts,vue}",
 				"run": "pnpm exec oxlint --fix --no-error-on-unmatched-pattern {staged_files}",
 				"stage_fixed": true
 			},
-			"stylelint": {
+			{
+				"name": "stylelint",
 				"glob": "**/*.{css,vue}",
 				"run": "pnpm exec stylelint --cache --fix {staged_files}",
 				"stage_fixed": true
 			},
-			"oxfmt": {
+			{
+				"name": "oxfmt",
 				"run": "pnpm exec oxfmt --no-error-on-unmatched-pattern --write {staged_files}",
 				"stage_fixed": true
 			}
-		}
+		]
 	}
 }
