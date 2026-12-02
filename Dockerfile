@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Versions are supplied from package.json by scripts/docker-versions.ts.
+# Exact versions resolved from the `devEngines` ranges in package.json.
 ARG NODE_VERSION
 ARG PNPM_VERSION
 

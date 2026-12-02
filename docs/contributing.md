@@ -116,21 +116,19 @@ run leave existing baselines intact. review and commit downloaded changes. the w
 be present on the repository's default branch for GitHub to allow manual dispatch. snapshot artifacts
 are retained for seven days; manual snapshot runs do not deploy the app.
 
-Docker versions are resolved automatically by [`scripts/docker-versions.ts`](../scripts/docker-versions.ts).
-Node and pnpm use the exact minimum versions from `package.json`'s `devEngines` fields; Playwright
-uses its resolved version from `pnpm-lock.yaml`. inspect them with `pnpm run docker:versions`.
-Both Dockerfiles declare their version arguments at the top and have no duplicated version defaults.
-The local wrapper supplies all arguments automatically; `NODE_VERSION`, `PNPM_VERSION`, and
-`PLAYWRIGHT_VERSION` environment variables can override the test image versions.
+Docker images receive exact node.js and pnpm versions resolved from the ranges in `package.json`'s
+`devEngines` fields. in ci, `pnpm/setup` resolves them; locally, the e2e wrapper uses the versions of
+the running `node` and `pnpm`, which pnpm keeps in sync with `devEngines`. Playwright uses its
+installed version. `NODE_VERSION`, `PNPM_VERSION`, and `PLAYWRIGHT_VERSION` environment variables
+can override the test image versions.
 
 production image builds receive `NODE_VERSION` and `PNPM_VERSION` automatically in the deployment
 workflow. direct `docker build` calls must pass those two build arguments explicitly. for example:
 
 ```bash
-docker_versions=$(node scripts/docker-versions.ts)
 docker build \
-  --build-arg NODE_VERSION="$(printf '%s' "$docker_versions" | jq -r .NODE_VERSION)" \
-  --build-arg PNPM_VERSION="$(printf '%s' "$docker_versions" | jq -r .PNPM_VERSION)" \
+  --build-arg NODE_VERSION="$(node -p process.versions.node)" \
+  --build-arg PNPM_VERSION="$(pnpm --version)" \
   --build-arg NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000 \
   --build-arg NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at \
   .

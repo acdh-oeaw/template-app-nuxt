@@ -71,14 +71,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # resolves the version ranges in `devEngines` to exact versions, the same way as the validate workflow.
       - name: Install pnpm and node.js
+        id: setup
         uses: pnpm/setup@v3
         with:
+          cache: true
           install: false
 
-      - name: Resolve Docker versions
+      - name: Get pnpm and node.js versions
         id: versions
-        run: node scripts/docker-versions.ts --github-output >> "$GITHUB_OUTPUT"
+        env:
+          NODE_VERSION: "${{ steps.setup.outputs.runtime-version }}"
+        run: |
+          echo "node=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
+          echo "pnpm=$(pnpm --version)" >> "$GITHUB_OUTPUT"
 
       - name: Set up docker buildx
         uses: docker/setup-buildx-action@v4
@@ -107,8 +114,8 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            NODE_VERSION=${{ steps.versions.outputs.NODE_VERSION }}
-            PNPM_VERSION=${{ steps.versions.outputs.PNPM_VERSION }}
+            "NODE_VERSION=${{ steps.versions.outputs.node }}"
+            "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
             "NUXT_PUBLIC_APP_BASE_URL=${{ needs.vars.outputs.public_url }}"
             "NUXT_PUBLIC_APP_BOTS=${{ vars.NUXT_PUBLIC_APP_BOTS }}"
             "NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION=${{ vars.NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION }}"
