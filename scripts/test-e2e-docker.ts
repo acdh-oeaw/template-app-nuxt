@@ -1,10 +1,21 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-import { getDockerVersions, projectRoot } from "./docker-versions.ts";
+const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
-const versions = getDockerVersions();
+function exec(command: string, args: Array<string>): string {
+	return execFileSync(command, args, { cwd: projectRoot, encoding: "utf8" }).trim();
+}
+
+/** Use the node.js and pnpm versions resolved from the `devEngines` ranges, like in ci. */
+const versions = {
+	NODE_VERSION: process.versions.node,
+	PNPM_VERSION: exec("pnpm", ["--version"]),
+	/** Prints "Version x.y.z". */
+	PLAYWRIGHT_VERSION: exec("pnpm", ["exec", "playwright", "--version"]).replace(/^Version /, ""),
+};
 for (const directory of ["e2e/snapshots", "playwright-report", "test-results"]) {
 	mkdirSync(join(projectRoot, directory), { recursive: true });
 }

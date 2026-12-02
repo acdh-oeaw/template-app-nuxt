@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-# Supplied from package.json and pnpm-lock.yaml by scripts/docker-versions.ts.
+# Supplied by scripts/test-e2e-docker.ts.
 ARG NODE_VERSION
 ARG PNPM_VERSION
 ARG PLAYWRIGHT_VERSION

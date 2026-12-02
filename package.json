@@ -10,7 +10,6 @@
 		"build:static": "nuxt generate --dotenv ./.env.local",
 		"clean": "nuxt cleanup",
 		"dev": "nuxt dev --dotenv ./.env.local",
-		"docker:versions": "node scripts/docker-versions.ts",
 		"format:check": "oxfmt --check",
 		"format:fix": "oxfmt --write",
 		"lint:check": "oxlint",
