@@ -7,7 +7,7 @@ importers:
     configDependencies: {}
     packageManagerDependencies:
       pnpm:
-        specifier: ^12.23.0
+        specifier: ^12
         version: 12.23.0
 
 packages:
@@ -235,7 +235,7 @@ importers:
         specifier: 3.0.261103-rc
         version: 3.0.261103-rc
       node:
-        specifier: runtime:^26.13.1
+        specifier: runtime:^26
         version: runtime:26.13.1
       nuxt:
         specifier: ^4.7.0

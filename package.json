@@ -112,19 +112,19 @@
 	"devEngines": {
 		"packageManager": {
 			"name": "pnpm",
-			"version": "^12.23.0",
+			"version": "^12",
 			"onFail": "download"
 		},
 		"runtime": {
 			"name": "node",
-			"version": "^26.13.1",
+			"version": "^26",
 			"onFail": "download"
 		}
 	},
 	"engines": {
 		"runtime": {
 			"name": "node",
-			"version": "^26.13.1",
+			"version": "^26",
 			"onFail": "download"
 		}
 	}
