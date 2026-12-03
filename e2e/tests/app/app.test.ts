@@ -17,8 +17,28 @@ test.describe("app", () => {
 			const body = await response.body();
 
 			expect(body.toString()).toStrictEqual(
-				["User-Agent: *", "Disallow: /", `Host: ${baseUrl}`].join("\n"),
+				[
+					"User-Agent: Googlebot",
+					"User-Agent: Bingbot",
+					"User-Agent: Applebot",
+					"User-Agent: DuckDuckBot",
+					"User-Agent: YandexBot",
+					"Allow: /",
+					"",
+					"User-Agent: *",
+					"Disallow: /",
+					"",
+					`Host: ${baseUrl}`,
+				].join("\n"),
 			);
+		});
+
+		test("should set x-robots-tag header which disallows indexing", async ({ request }) => {
+			for (const pathname of ["/", "/de", "/favicon.ico", "/unknown"]) {
+				const response = await request.get(pathname);
+
+				expect(response.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+			}
 		});
 	} else {
 		test("should serve a robots.txt", async ({ request }) => {

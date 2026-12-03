@@ -121,6 +121,10 @@ export default defineNuxtConfig({
 			],
 		},
 	},
+	routeRules:
+		env.NUXT_PUBLIC_APP_BOTS === "enabled"
+			? {}
+			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
 	runtimeConfig: {
 		public: {
 			app: {
