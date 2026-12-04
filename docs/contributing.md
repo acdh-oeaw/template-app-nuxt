@@ -164,10 +164,9 @@ docker build \
   environment. in case you need secrets in the docker build context, you can
   [mount a secret in the Dockerfile](https://docs.docker.com/build/building/secrets/).
 - the `NUXT_PUBLIC_APP_BOTS` variable defaults to "disabled", which signals to web crawlers that the
-  website should not be indexed: every response sets an `x-robots-tag: noindex, nofollow` header, and
-  `robots.txt` disallows crawling for all user agents except major search engine crawlers, which
-  need to fetch pages to see the `noindex` header. when deploying to a production domain (i.e. a domain not ending in
-  "acdh-dev.oeaw.ac.at") this should be set to "enabled".
+  website should not be indexed. Responses set an `x-robots-tag: noindex, nofollow` header.
+  `robots.txt` allows all crawlers to fetch pages so they can see that header. For production
+  domains outside `acdh-dev.oeaw.ac.at`, set this variable to "enabled".
 - to enable runtime override of public `runtimeConfig` build values through runtime env vars note
   the
   [naming conventions](https://nuxt.com/docs/guide/going-further/runtime-config#environment-variables).

@@ -9,50 +9,27 @@ assert(
 );
 
 const baseUrl = process.env.NUXT_PUBLIC_APP_BASE_URL;
+const botsEnabled = process.env.NUXT_PUBLIC_APP_BOTS === "enabled";
+const robotsLines = ["User-Agent: *", "Allow: /", `Host: ${baseUrl}`];
+
+if (botsEnabled) {
+	robotsLines.push(`Sitemap: ${String(createUrl({ baseUrl, pathname: "sitemap.xml" }))}`);
+}
 
 test.describe("app", () => {
-	if (process.env.NUXT_PUBLIC_APP_BOTS !== "enabled") {
-		test("should serve a robots.txt which disallows search engine bots", async ({ request }) => {
-			const response = await request.get("/robots.txt");
-			const body = await response.body();
+	test("should allow all crawlers in robots.txt", async ({ request }) => {
+		const response = await request.get("/robots.txt");
 
-			expect(body.toString()).toStrictEqual(
-				[
-					"User-Agent: Googlebot",
-					"User-Agent: Bingbot",
-					"User-Agent: Applebot",
-					"User-Agent: DuckDuckBot",
-					"User-Agent: YandexBot",
-					"Allow: /",
-					"",
-					"User-Agent: *",
-					"Disallow: /",
-					"",
-					`Host: ${baseUrl}`,
-				].join("\n"),
-			);
-		});
+		expect(await response.text()).toBe(robotsLines.join("\n"));
+	});
 
+	if (!botsEnabled) {
 		test("should set x-robots-tag header which disallows indexing", async ({ request }) => {
 			for (const pathname of ["/", "/de", "/favicon.ico", "/unknown"]) {
 				const response = await request.get(pathname);
 
 				expect(response.headers()["x-robots-tag"]).toBe("noindex, nofollow");
 			}
-		});
-	} else {
-		test("should serve a robots.txt", async ({ request }) => {
-			const response = await request.get("/robots.txt");
-			const body = await response.body();
-
-			expect(body.toString()).toStrictEqual(
-				[
-					"User-Agent: *",
-					"Allow: /",
-					`Host: ${baseUrl}`,
-					`Sitemap: ${String(createUrl({ baseUrl, pathname: "sitemap.xml" }))}`,
-				].join("\n"),
-			);
 		});
 	}
 
