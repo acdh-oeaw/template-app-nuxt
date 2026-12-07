@@ -1,71 +1,24 @@
-## .gitignore ##
+*
 
-# dependencies
-node_modules/
-.pnpm-store/
+!app/
+!config/
+!i18n/
+!patches/
+!public/
+!server/
 
-# logs
-*.log
+# `tailwindcss` v4 skips paths listed in `.gitignore` (e.g. `.nuxt/`) when scanning for class names.
+!.gitignore
+!nuxt.config.ts
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
 
-# non-public environment variables
-.env.local
-.env.*.local
-
-# caches
-.stylelintcache
-*.tsbuildinfo
-
-# vercel
-.vercel
-
-# misc
-.DS_Store
-.idea/
-
-# nuxt.js
-dist
-.data/
-.nuxt/
-.nitro/
-.output/
-
-# playwright
-/blob-report/
-/playwright/.cache/
-/playwright-report/
-/test-results/
-
-
-## .dockerignore ##
-
-# git
-.git/
-.gitattributes
-# must be allowed because `tailwindcss` v4 will use `.gitignore` to determine which
-# files and folders can be skipped by the compiler.
-# .gitignore
-
-# github
-.github/
-
-# vscode settings
-.vscode/
-
-# environment variables
-.env
-.env.*
-
-# tests
-playwright.config.ts
-/e2e/
-/test/
-/tests/
-
-# misc
-.editorconfig
-/docs/
-/readme.md
-/.agents/
-/.codex/
-/.devcontainer/
-/.aws/
+**/.DS_Store
+**/.env
+**/.env.*
+**/*.log
+**/*.pem
+**/*.test.ts
+**/*.tsbuildinfo

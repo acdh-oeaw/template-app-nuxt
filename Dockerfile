@@ -23,21 +23,11 @@ USER node
 
 ENV CI=true
 
-# Keep the fetched store in a layer so an imported CI cache can support offline installs.
-COPY --chown=node:node pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
 RUN pnpm fetch
 
-COPY --chown=node:node package.json ./
-# Nuxt build prepares the app after the source and deployment settings are present.
-# Skip only the project postinstall so approved dependency scripts still run.
-RUN cp package.json /tmp/app-package.json \
-    && node --input-type=module -e 'import fs from "node:fs"; const manifest = JSON.parse(fs.readFileSync("package.json", "utf8")); delete manifest.scripts.postinstall; fs.writeFileSync("package.json", JSON.stringify(manifest));' \
-    && pnpm install --frozen-lockfile --offline \
-    && mv /tmp/app-package.json package.json
-
 COPY --chown=node:node ./ ./
-
-ENV NODE_ENV=production
 
 ARG NUXT_PUBLIC_APP_BASE_URL
 ARG NUXT_PUBLIC_APP_BOTS
@@ -47,6 +37,10 @@ ARG NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL
 ARG NUXT_PUBLIC_APP_MATOMO_BASE_URL
 ARG NUXT_PUBLIC_APP_MATOMO_ID
 ARG NUXT_PUBLIC_APP_SERVICE_ID
+
+RUN pnpm install --frozen-lockfile --offline --no-runtime
+
+ENV NODE_ENV=production
 
 # to mount secrets which need to be available at build time
 # @see https://docs.docker.com/build/building/secrets/

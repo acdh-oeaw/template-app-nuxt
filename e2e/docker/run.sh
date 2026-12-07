@@ -23,6 +23,6 @@ tar -C /source \
 
 cd "$workdir"
 ln -s /snapshots e2e/snapshots
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --no-runtime
 pnpm run build
 exec pnpm run test:e2e --output=/test-results/artifacts "$@"
