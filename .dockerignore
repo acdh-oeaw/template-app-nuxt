@@ -59,6 +59,13 @@ dist
 playwright.config.ts
 /e2e/
 /test/
+/tests/
 
 # misc
 .editorconfig
+/docs/
+/readme.md
+/.agents/
+/.codex/
+/.devcontainer/
+/.aws/
