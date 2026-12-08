@@ -52,7 +52,7 @@ assert(
  * representation. Refinements like `v.url()`, `v.regex()`, `v.minLength()` or `v.minValue()` are
  * not enforced, and only serve as documentation.
  *
- * @see https://nuxt.com/docs/4.x/guide/going-further/runtime-config
+ * @see {@link https://nuxt.com/docs/4.x/guide/going-further/runtime-config}
  */
 function schema<TSchema extends v.GenericSchema>(schema: TSchema, defaultValue?: string) {
 	if (defaultValue == null) {

@@ -24,7 +24,7 @@ export default defineNuxtModule({
 			appImports = context;
 		});
 
-		/** @see https://github.com/nuxt/eslint/blob/main/packages/module/src/modules/config/addons/globals.ts */
+		/** @see {@link https://github.com/nuxt/eslint/blob/main/packages/module/src/modules/config/addons/globals.ts} */
 		nuxt.hook("app:templatesGenerated", async () => {
 			const imports = [
 				...((await appImports?.getImports()) ?? []),
