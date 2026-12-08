@@ -83,18 +83,6 @@
 		"vite": "^8.4.0",
 		"vue-tsc": "^3.3.14"
 	},
-	"browserslist": {
-		"development": [
-			"last 1 chrome version",
-			"last 1 firefox version",
-			"last 1 safari version"
-		],
-		"production": [
-			">=0.75%",
-			"not dead",
-			"not op_mini all"
-		]
-	},
 	"stylelint": {
 		"extends": "@acdh-oeaw/stylelint-config",
 		"rules": {

@@ -8,6 +8,32 @@ import * as v from "valibot";
 import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
 import oxlintGlobals from "./modules/oxlint-globals.ts";
 
+/**
+ * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
+ *
+ * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://tailwindcss.com/docs/compatibility}
+ */
+const browserTargets = {
+	chrome: "111",
+	edge: "111",
+	firefox: "128",
+	safari: "16.4",
+	ios: "16.4",
+};
+
+const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
+	return `${browser}${version}`;
+});
+
+/** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
+const lightningcssTargets = Object.fromEntries(
+	Object.entries(browserTargets).map(([browser, version]) => {
+		const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
+		return [browser === "ios" ? "ios_saf" : browser, (major << 16) | (minor << 8) | patch];
+	}),
+);
+
 const baseUrl = process.env.NUXT_PUBLIC_APP_BASE_URL;
 
 assert(
@@ -26,7 +52,7 @@ assert(
  * representation. Refinements like `v.url()`, `v.regex()`, `v.minLength()` or `v.minValue()` are
  * not enforced, and only serve as documentation.
  *
- * @see https://nuxt.com/docs/4.x/guide/going-further/runtime-config
+ * @see {@link https://nuxt.com/docs/4.x/guide/going-further/runtime-config}
  */
 function schema<TSchema extends v.GenericSchema>(schema: TSchema, defaultValue?: string) {
 	if (defaultValue == null) {
@@ -173,6 +199,13 @@ export default defineNuxtConfig({
 	vite: {
 		build: {
 			cssMinify: "lightningcss",
+			target: buildTarget,
+		},
+		css: {
+			lightningcss: {
+				targets: lightningcssTargets,
+			},
+			transformer: "lightningcss",
 		},
 		plugins: [tailwindcss()],
 	},
