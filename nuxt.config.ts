@@ -9,17 +9,18 @@ import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
 import oxlintGlobals from "./modules/oxlint-globals.ts";
 
 /**
- * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
+ * Supported browsers. Baseline widely available on 2026-12-08, and firefox 128 for tailwind v4.
  *
  * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://web.dev/baseline}
  * @see {@link https://tailwindcss.com/docs/compatibility}
  */
 const browserTargets = {
-	chrome: "111",
-	edge: "111",
+	chrome: "125",
+	edge: "125",
 	firefox: "128",
-	safari: "16.4",
-	ios: "16.4",
+	safari: "17.5",
+	ios: "17.5",
 };
 
 const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
