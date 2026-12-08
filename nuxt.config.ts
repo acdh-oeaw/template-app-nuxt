@@ -9,17 +9,19 @@ import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
 import oxlintGlobals from "./modules/oxlint-globals.ts";
 
 /**
- * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
+ * Supported browsers. Minimum versions with support for the `popover` attribute, and firefox 128
+ * for tailwind v4.
  *
  * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover#browser_compatibility}
  * @see {@link https://tailwindcss.com/docs/compatibility}
  */
 const browserTargets = {
-	chrome: "111",
-	edge: "111",
+	chrome: "114",
+	edge: "114",
 	firefox: "128",
-	safari: "16.4",
-	ios: "16.4",
+	safari: "17",
+	ios: "17",
 };
 
 const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
