@@ -9,12 +9,8 @@ import { defaultLocale, files, locales } from "./app/config/i18n.config.ts";
 import oxlintGlobals from "./modules/oxlint-globals.ts";
 
 /**
- * Supported browsers, used as transpile target for javascript (oxc) and css (lightning css).
+ * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
  *
- * Based on vite's default "baseline-widely-available" target (a snapshot that only changes with
- * vite releases), with firefox raised to 128, the minimum supported by tailwind css v4.
- *
- * @see https://vite.dev/config/build-options#build-target
  * @see https://tailwindcss.com/docs/compatibility
  */
 const browserTargets = {
@@ -25,12 +21,11 @@ const browserTargets = {
 	ios: "16.4",
 };
 
-/** Vite build target, e.g. `safari16.4`. Also used for css minification via `build.cssTarget`. */
 const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
 	return `${browser}${version}`;
 });
 
-/** Lightning css targets, with versions encoded as `(major << 16) | (minor << 8) | patch`. */
+/** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
 const lightningcssTargets = Object.fromEntries(
 	Object.entries(browserTargets).map(([browser, version]) => {
 		const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
