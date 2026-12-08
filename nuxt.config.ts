@@ -11,8 +11,8 @@ import oxlintGlobals from "./modules/oxlint-globals.ts";
 /**
  * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
  *
- * @see https://vite.dev/config/build-options#build-target
- * @see https://tailwindcss.com/docs/compatibility
+ * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://tailwindcss.com/docs/compatibility}
  */
 const browserTargets = {
 	chrome: "111",
