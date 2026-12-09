@@ -3,6 +3,8 @@ import pino from "pino";
 
 const logger = pino();
 
+const healthCheckPaths = new Set(["/api/health/live", "/api/health/ready"]);
+
 function serializeRequest(request: Request) {
 	const url = new URL(request.url);
 
@@ -31,6 +33,11 @@ export default definePlugin((nitroApp) => {
 	});
 
 	nitroApp.hooks.hook("response", (response, event) => {
+		/** Skip successful health checks to avoid log noise from kubernetes probes. */
+		if (healthCheckPaths.has(new URL(event.req.url).pathname) && response.status < 400) {
+			return;
+		}
+
 		const startTime = startTimes.get(event);
 
 		logger.info({
