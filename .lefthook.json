@@ -1,4 +1,5 @@
 {
+	"$schema": "./node_modules/lefthook/schema.json",
 	"pre-commit": {
 		"parallel": false,
 		"jobs": [
@@ -10,7 +11,7 @@
 			{
 				"name": "stylelint",
 				"glob": "**/*.{css,vue}",
-				"run": "pnpm exec stylelint --cache --fix {staged_files}",
+				"run": "pnpm exec stylelint --allow-empty-input --fix {staged_files}",
 				"stage_fixed": true
 			},
 			{
