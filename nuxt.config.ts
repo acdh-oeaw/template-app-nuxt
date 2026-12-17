@@ -7,6 +7,32 @@ import { app, site } from "#/config/environment.ts";
 import imprintPrerender from "#/config/imprint-prerender.ts";
 import siteMetadata from "#/config/site-metadata.ts";
 
+/**
+ * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
+ *
+ * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://tailwindcss.com/docs/compatibility}
+ */
+const browserTargets = {
+	chrome: "111",
+	edge: "111",
+	firefox: "128",
+	safari: "16.4",
+	ios: "16.4",
+};
+
+const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
+	return `${browser}${version}`;
+});
+
+/** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
+const lightningcssTargets = Object.fromEntries(
+	Object.entries(browserTargets).map(([browser, version]) => {
+		const [major = 0, minor = 0, patch = 0] = version.split(".").map(Number);
+		return [browser === "ios" ? "ios_saf" : browser, (major << 16) | (minor << 8) | patch];
+	}),
+);
+
 // oxlint-disable-next-line typescript/unbound-method
 const { resolve: fromRoot } = createResolver(import.meta.url);
 
@@ -74,9 +100,7 @@ export default defineNuxtConfig({
 		compressPublicAssets: false,
 	},
 	routeRules:
-		site.bots === "enabled"
-			? {}
-			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
+		site.bots === "enabled" ? {} : { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
 	typescript: {
 		shim: false,
 		strict: true,
@@ -93,6 +117,16 @@ export default defineNuxtConfig({
 		},
 	},
 	vite: {
+		build: {
+			cssMinify: "lightningcss",
+			target: buildTarget,
+		},
+		css: {
+			lightningcss: {
+				targets: lightningcssTargets,
+			},
+			transformer: "lightningcss",
+		},
 		plugins: [tailwindcss()],
 	},
 });

@@ -72,7 +72,7 @@ async function createImages() {
 												fontSize: 48,
 												textAlign: "center",
 												textWrap: "balance",
-												/** @see https://github.com/vercel/satori/issues/498 */
+												/** @see {@link https://github.com/vercel/satori/issues/498} */
 												wordBreak: "break-word",
 											},
 											children: title,
@@ -87,7 +87,7 @@ async function createImages() {
 												fontSize: 24,
 												textAlign: "center",
 												textWrap: "balance",
-												/** @see https://github.com/vercel/satori/issues/498 */
+												/** @see {@link https://github.com/vercel/satori/issues/498} */
 												wordBreak: "break-word",
 											},
 											children: description,
