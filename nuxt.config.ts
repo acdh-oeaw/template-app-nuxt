@@ -58,11 +58,6 @@ export default defineNuxtConfig({
 	},
 	experimental: {
 		inlineRouteRules: true,
-		/**
-		 * The default layout wraps pages in an error boundary. Let errors thrown during server
-		 * rendering reach `error.vue`, so e.g. a 404 page responds with a 404 status code.
-		 */
-		ssrErrorBoundary: false,
 	},
 	i18n: {
 		baseUrl: site.baseUrl,
