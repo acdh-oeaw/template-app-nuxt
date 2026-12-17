@@ -21,7 +21,7 @@ const url = computed(() => {
 const imprint = await useFetch(url, {
 	responseType: "text",
 	onRequestError() {
-		throw createError({ statusCode: 502 });
+		throw createError({ status: 502 });
 	},
 });
 
@@ -31,8 +31,8 @@ watch(
 		if (error != null) {
 			showError({
 				fatal: true,
-				statusCode: error.statusCode ?? 502,
-				statusMessage: "Failed to load imprint",
+				status: error.status ?? 502,
+				statusText: "Failed to load imprint",
 			});
 		}
 	},

@@ -52,7 +52,7 @@ assert(
  * representation. Refinements like `v.url()`, `v.regex()`, `v.minLength()` or `v.minValue()` are
  * not enforced, and only serve as documentation.
  *
- * @see {@link https://nuxt.com/docs/4.x/guide/going-further/runtime-config}
+ * @see {@link https://nuxt.com/docs/5.x/guide/going-further/runtime-config}
  */
 function schema<TSchema extends v.GenericSchema>(schema: TSchema, defaultValue?: string) {
 	if (defaultValue == null) {
@@ -103,10 +103,11 @@ export default defineNuxtConfig({
 			},
 		},
 		inlineRouteRules: true,
-		staticRoutes: true,
-	},
-	future: {
-		compatibilityVersion: 5,
+		/**
+		 * The default layout wraps pages in an error boundary. Let errors thrown during server
+		 * rendering reach `error.vue`, so e.g. a 404 page responds with a 404 status code.
+		 */
+		ssrErrorBoundary: false,
 	},
 	i18n: {
 		baseUrl,

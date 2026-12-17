@@ -4,8 +4,8 @@ const { error } = defineProps<{
 		| Error
 		| {
 				url: string;
-				statusCode: number;
-				statusMessage: string;
+				status: number;
+				statusText: string;
 				message: string;
 				description: string;
 		  };
@@ -16,7 +16,7 @@ const t = useTranslations();
 const localePath = useLocalePath();
 
 const isNotFoundPage = computed(() => {
-	return "statusCode" in error && error.statusCode === 404;
+	return "status" in error && error.status === 404;
 });
 
 /** `error.vue` is _not_ wrapped in default layout out of the box. */
@@ -49,7 +49,7 @@ function onReset() {
 		<template v-else>
 			<PageTitle>{{ t("ErrorPage.title") }}</PageTitle>
 			<div class="flex items-center gap-4">
-				<span>{{ "statusCode" in error ? error.statusCode : 500 }}</span>
+				<span>{{ "status" in error ? error.status : 500 }}</span>
 				<span>{{ error.message }}</span>
 			</div>
 			<div>

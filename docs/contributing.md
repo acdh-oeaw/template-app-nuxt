@@ -34,7 +34,7 @@ environment variable prefixed with `NUXT_PUBLIC_`, and
 ["secrets"](https://github.com/acdh-oeaw/template-app-nuxt/settings/secrets/actions) for all others.
 
 Application runtime settings are declared as
-[runtime config schemas](https://nuxt.com/docs/4.x/guide/going-further/runtime-config) in
+[runtime config schemas](https://nuxt.com/docs/5.x/guide/going-further/runtime-config) in
 [`nuxt.config.ts`](../nuxt.config.ts). Nuxt generates types from them, and validates the runtime
 config at build time and when the server starts, so invalid or missing settings fail early.
 Environment variables present at build time are embedded as defaults and can be overridden at
