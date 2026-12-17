@@ -8,6 +8,9 @@ on:
   workflow_call:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   env:
     name: Generate environment variables
@@ -15,22 +18,25 @@ jobs:
     steps:
       - name: Derive environment from git ref
         id: environment
+        # pass github context values via env instead of interpolating `${{ }}` into the script.
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             ENVIRONMENT="production"
             APP_NAME_SUFFIX=""
-          elif [ "${{ github.ref }}" = "refs/heads/develop" ]; then
+          elif [ "$GITHUB_REF" = "refs/heads/develop" ]; then
             ENVIRONMENT="development"
             APP_NAME_SUFFIX="-development"
-          elif [ "${{github.event_name}}" = "pull_request" ]; then
-            ENVIRONMENT="pr/${{ github.event.pull_request.number }}"
-            APP_NAME_SUFFIX="-pr-${{ github.event.pull_request.number }}"
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            ENVIRONMENT="pr/$PR_NUMBER"
+            APP_NAME_SUFFIX="-pr-$PR_NUMBER"
           else
             exit 1
           fi
 
-          echo "ENVIRONMENT=$ENVIRONMENT" >> $GITHUB_OUTPUT
-          echo "APP_NAME_SUFFIX=$APP_NAME_SUFFIX" >> $GITHUB_OUTPUT
+          echo "ENVIRONMENT=$ENVIRONMENT" >> "$GITHUB_OUTPUT"
+          echo "APP_NAME_SUFFIX=$APP_NAME_SUFFIX" >> "$GITHUB_OUTPUT"
     outputs:
       environment: "${{ steps.environment.outputs.ENVIRONMENT }}"
       app_name: "frontend${{ steps.environment.outputs.APP_NAME_SUFFIX }}"
