@@ -41,24 +41,24 @@ export default function siteMetadata({ baseUrl, bots, dynamicSitemapPaths }: Opt
 				write: true,
 				async getContents() {
 					const origin = new URL(baseUrl).origin;
-					const paths = [
-						...new Set([...collectPaths(resolvedPages), ...(await dynamicSitemapPaths())]),
-					].sort();
-					for (const path of paths) {
+					const paths = new Set<string>();
+					for (const path of [...collectPaths(resolvedPages), ...(await dynamicSitemapPaths())]) {
 						const url = new URL(path, baseUrl);
+						/** `URL` percent-encodes non-ASCII characters, e.g. `/de/über-uns`. */
 						if (
 							!path.startsWith("/") ||
 							path.startsWith("//") ||
 							path.includes(":") ||
 							url.origin !== origin ||
-							url.pathname !== path ||
+							decodeURI(url.pathname) !== decodeURI(path) ||
 							url.search ||
 							url.hash
 						) {
 							throw new Error(`Expected a concrete sitemap pathname, got ${path}`);
 						}
+						paths.add(url.pathname);
 					}
-					return `export default { ...${JSON.stringify(site)}, paths: ${JSON.stringify(paths)} as string[] };`;
+					return `export default { ...${JSON.stringify(site)}, paths: ${JSON.stringify([...paths].sort())} as string[] };`;
 				},
 			});
 

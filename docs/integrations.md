@@ -4,6 +4,11 @@ Use these recipes to extend an existing app. Start with one real page or endpoin
 app's current locale and route conventions, and review the deployment configuration for each
 environment.
 
+The [`.dockerignore`](../.dockerignore) file excludes everything from the Docker build context
+except an explicit allowlist. When an integration adds a top-level file or folder the build
+needs, such as `content/`, `content.config.ts`, `shared/`, or a build script, add it to the
+allowlist. Otherwise local builds succeed while the Docker image is missing it.
+
 ## CMS-backed static pages
 
 Use this for editorial pages such as About, Help, or an exhibition introduction. Choose the CMS
@@ -42,7 +47,7 @@ keeps the Nitro routes required for Studio authentication. A static-only host ca
 routes. [Nuxt Studio setup](https://nuxt.studio/setup)
 
 1. Add `@nuxt/content` and `nuxt-studio` to the app. Define a page collection and add one
-   Markdown page. For public pages, call `queryCollection(event, ...)` in a Nitro handler
+   Markdown page. Allow `content/` and `content.config.ts` in [`.dockerignore`](../.dockerignore). For public pages, call `queryCollection(event, ...)` in a Nitro handler
    and return the published document for the requested locale and slug. Use `useFetch`
    in the page to load the document and render it with `ContentRenderer`. Keep public
    navigation and search queries on the server or generate their data at build time.
