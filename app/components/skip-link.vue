@@ -1,4 +1,7 @@
 <script lang="ts" setup>
+import { useRoute } from "#app";
+import { NuxtLink } from "#components";
+
 const { targetId } = defineProps<{
 	targetId: string;
 }>();

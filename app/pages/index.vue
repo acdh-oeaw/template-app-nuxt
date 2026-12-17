@@ -1,4 +1,9 @@
 <script lang="ts" setup>
+import MainContent from "#/app/components/main-content.vue";
+import PageTitle from "#/app/components/ui/page-title.vue";
+import { usePageMetadata } from "#/app/composables/use-page-metadata.ts";
+import { useTranslations } from "#/app/composables/use-translations.ts";
+
 const t = useTranslations();
 
 usePageMetadata({

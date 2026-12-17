@@ -1,12 +1,8 @@
-import { createUrl } from "@acdh-oeaw/lib";
-
-import { locales } from "@/config/i18n.config";
-import { expect, test } from "~/e2e/lib/test";
+import { locales } from "#/app/config/i18n.config.ts";
+import { expect, test } from "#/e2e/lib/test.ts";
 
 test.describe("imprint page", () => {
-	const imprintServiceUrl = String(
-		createUrl({ baseUrl: process.env.NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL!, pathname: "/**" }),
-	);
+	const imprintUrl = "**/api/imprint/*";
 
 	for (const { status, title } of [
 		{ status: 404, title: "NotFoundPage.title" },
@@ -18,7 +14,7 @@ test.describe("imprint page", () => {
 			const { indexPage, i18n } = await createIndexPage("en");
 			const { page } = indexPage;
 
-			await page.route(imprintServiceUrl, (route) => {
+			await page.route(imprintUrl, (route) => {
 				return route.fulfill({ status, body: "Upstream service error" });
 			});
 			await indexPage.goto();
@@ -37,7 +33,7 @@ test.describe("imprint page", () => {
 		const { indexPage, i18n } = await createIndexPage("en");
 		const { page } = indexPage;
 
-		await page.route(imprintServiceUrl, (route) => {
+		await page.route(imprintUrl, (route) => {
 			return route.abort("connectionrefused");
 		});
 		await indexPage.goto();
@@ -57,7 +53,7 @@ test.describe("imprint page", () => {
 		const { indexPage, i18n } = await createIndexPage("en");
 		const { page } = indexPage;
 
-		await page.route(imprintServiceUrl, (route) => {
+		await page.route(imprintUrl, (route) => {
 			return route.fulfill({ status: 200, body: "<p>Legal disclosure</p>" });
 		});
 		await indexPage.goto();
@@ -67,7 +63,7 @@ test.describe("imprint page", () => {
 		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 		await expect(page.getByRole("main")).toContainText("Legal disclosure");
 
-		await page.route(imprintServiceUrl, (route) => {
+		await page.route(imprintUrl, (route) => {
 			return route.fulfill({ status: 503, body: "Upstream service error" });
 		});
 		await page
@@ -116,7 +112,7 @@ test.describe("imprint page", () => {
 		}
 	});
 
-	test.describe("should not have visible changes", () => {
+	test.describe("should not have visible changes", { tag: "@visual" }, () => {
 		test.use({ colorScheme: "light" });
 
 		test("in light mode", async ({ createImprintPage }) => {
@@ -129,7 +125,7 @@ test.describe("imprint page", () => {
 		});
 	});
 
-	test.describe("should not have visible changes", () => {
+	test.describe("should not have visible changes", { tag: "@visual" }, () => {
 		test.use({ colorScheme: "dark" });
 
 		test("in dark mode", async ({ createImprintPage }) => {

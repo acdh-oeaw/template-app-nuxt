@@ -1,9 +1,11 @@
 import { isNonEmptyString } from "@acdh-oeaw/lib";
 
+import { defineNuxtPlugin, useAppConfig } from "#app";
+import { useScriptMatomoAnalytics } from "#imports";
+
 export default defineNuxtPlugin({
 	setup() {
-		const env = useRuntimeConfig();
-		const { matomoBaseUrl, matomoId } = env.public.app;
+		const { matomoBaseUrl, matomoId } = useAppConfig().app;
 
 		if (!isNonEmptyString(matomoBaseUrl) || !isNonEmptyString(matomoId)) {
 			return;
