@@ -1,0 +1,38 @@
+---
+name: template-setup
+description: Initialize a new ACDH app created from the Nuxt application template. Use when asked to set up or name a fresh template copy.
+---
+
+# Set up an ACDH Nuxt app
+
+Start at the repository root. A fresh copy uses `@acdh-oeaw/app` in `package.json`.
+Check for existing branding and deployment configuration before replacing defaults.
+
+1. Gather the missing app details in one round. Ask for the package or repository name,
+   supported locales and default locale, and the app title and description in each locale.
+   Use any details already supplied. Production and development URLs, Kubernetes namespaces,
+   the Redmine service ID, and analytics settings can wait until they are available.
+2. Update the package name, README title and description, and the locale catalogs in
+   `i18n/messages/`. Update the site and manifest metadata and any starter-page copy that
+   still names the template. Replace logos and icons when the project supplies branding.
+   Keep the translation catalog even for a single-locale app. For one language with
+   unprefixed URLs, follow the [single-locale checklist](../../../docs/contributing.md#single-locale-apps),
+   including its sitemap and Playwright changes.
+3. Follow the [local development and deployment guide](../../../docs/contributing.md)
+   for configuration. Create `.env.local` from `.env.local.example` if it is missing.
+   Use the template's local imprint defaults until a Redmine service ID is available.
+   Record any missing GitHub environment settings in the handoff. Production URL and
+   crawler policy are build inputs. Keep changes to remote settings within the user's
+   requested scope and have operators enter secrets through their usual secret store.
+4. Apply optional integrations only when requested. Use the
+   [integration recipes](../../../docs/integrations.md) for editorial pages, OpenAPI with
+   Vue Query, or Typesense. Apps can add these integrations after setup.
+5. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
+   `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
+   [Docker E2E workflow](../../../docs/contributing.md#how-to-test) to verify the production
+   build and browser tests. If running Playwright directly, build the app first and choose
+   an unused `PORT`, because the local runner can reuse a server already listening there.
+   If branding or routing changes affect screenshots, regenerate them using the documented
+   snapshot workflow and review the changes before accepting them.
+
+Summarize the app changes, checks run, and any settings still needed before first deployment.

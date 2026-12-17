@@ -9,8 +9,8 @@ function exec(command: string, args: Array<string>): string {
 	return execFileSync(command, args, { cwd: projectRoot, encoding: "utf8" }).trim();
 }
 
-/** Use the node.js and pnpm versions resolved from the `devEngines` ranges, like in ci. */
-const versions = {
+/** Use the node.js and pnpm versions resolved from the `devEngines` ranges, like in CI. */
+const buildArgs = {
 	NODE_VERSION: process.versions.node,
 	PNPM_VERSION: exec("pnpm", ["--version"]),
 	/** Prints "Version x.y.z". */
@@ -38,7 +38,7 @@ const result = spawnSync(
 		env: {
 			...process.env,
 			...Object.fromEntries(
-				Object.entries(versions).map(([key, value]) => [key, process.env[key] ?? value]),
+				Object.entries(buildArgs).map(([key, value]) => [key, process.env[key] ?? value]),
 			),
 			DOCKER_UID: process.env.DOCKER_UID ?? String(process.getuid?.() ?? 1000),
 			DOCKER_GID: process.env.DOCKER_GID ?? String(process.getgid?.() ?? 1000),

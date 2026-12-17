@@ -21,10 +21,9 @@ WORKDIR /app
 
 USER node
 
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# COPY --chown=node:node ./patches ./patches
-
 ENV CI=true
+
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 RUN pnpm fetch
 
@@ -39,7 +38,7 @@ ARG NUXT_PUBLIC_APP_MATOMO_BASE_URL
 ARG NUXT_PUBLIC_APP_MATOMO_ID
 ARG NUXT_PUBLIC_APP_SERVICE_ID
 
-RUN pnpm install --frozen-lockfile --offline
+RUN pnpm install --frozen-lockfile --offline --no-runtime
 
 ENV NODE_ENV=production
 

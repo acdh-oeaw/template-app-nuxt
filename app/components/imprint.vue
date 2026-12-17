@@ -1,27 +1,15 @@
 <script lang="ts" setup>
-import { createUrl, createUrlSearchParams } from "@acdh-oeaw/lib";
+import { computed, watch } from "vue";
 
-const env = useRuntimeConfig();
+import { useLocale } from "#/app/composables/use-locale.ts";
+import { createError, showError, useFetch } from "#app";
 
 const locale = useLocale();
-
-const url = computed(() => {
-	return String(
-		createUrl({
-			baseUrl: env.public.app.imprintServiceBaseUrl,
-			pathname: `/${env.public.app.serviceId}`,
-			searchParams: createUrlSearchParams({
-				locale: locale.value,
-				redmine: env.public.app.imprintCustomConfig,
-			}),
-		}),
-	);
-});
-
+const url = computed(() => `/api/imprint/${locale.value}`);
 const imprint = await useFetch(url, {
 	responseType: "text",
 	onRequestError() {
-		throw createError({ status: 502 });
+		throw createError({ status: 502, statusText: "Failed to load imprint" });
 	},
 });
 
