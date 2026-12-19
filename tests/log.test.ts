@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { test } from "node:test";
 
-import { createLogger, logError, serializeRequest } from "../server/utils/log.ts";
+import { createLogger, logError } from "../server/utils/log.ts";
+import { serializeRequest } from "../server/utils/sanitize.ts";
 
-void test("logs request context without credentials or raw error details", () => {
+void test("logs request context without credentials", () => {
 	let output = "";
 	const log = createLogger({
 		write(line: string) {
@@ -15,7 +18,7 @@ void test("logs request context without credentials or raw error details", () =>
 	assert.deepEqual(serializeRequest(request), { method: "GET", url: "/path" });
 	logError(
 		log,
-		Object.assign(new TypeError("sensitive", { cause: new Error("sensitive") }), {
+		Object.assign(new TypeError("Failed to load", { cause: new Error("Timed out") }), {
 			headers,
 			status: 503,
 			token: "sensitive",
@@ -23,7 +26,8 @@ void test("logs request context without credentials or raw error details", () =>
 		request,
 	);
 	assert.doesNotMatch(output, /sensitive/);
-	assert.match(output, /"type":"TypeError"/);
+	assert.match(output, /"type":"TypeError","message":"Failed to load"/);
+	assert.match(output, /"type":"Error","message":"Timed out"/);
 	assert.match(output, /"statusCode":503/);
 	assert.match(output, /"url":"\/path"/);
 	output = "";
@@ -32,7 +36,7 @@ void test("logs request context without credentials or raw error details", () =>
 	assert.match(output, /Redacted/);
 });
 
-void test("parent and child loggers suppress implicit error messages and preserve explicit ones", () => {
+void test("parent and child loggers log errors with explicit messages", () => {
 	const lines: Array<string> = [];
 	const parent = createLogger({
 		write(line: string) {
@@ -40,7 +44,7 @@ void test("parent and child loggers suppress implicit error messages and preserv
 		},
 	});
 	const child = parent.child({ requestId: "abc", token: "sensitive" });
-	const err = new TypeError("sensitive");
+	const err = new TypeError("Failed to load");
 
 	for (const log of [parent, child]) {
 		log.error(err);
@@ -51,7 +55,7 @@ void test("parent and child loggers suppress implicit error messages and preserv
 	assert.equal(lines.length, 8);
 	for (const [index, line] of lines.entries()) {
 		assert.doesNotMatch(line, /sensitive/);
-		assert.match(line, /"type":"TypeError"/);
+		assert.match(line, /"type":"TypeError","message":"Failed to load"/);
 		if (index >= 4) {
 			assert.match(line, /"requestId":"abc"/);
 			assert.match(line, /"token":"\[Redacted\]"/);
@@ -168,4 +172,102 @@ void test("redacts common credential key variants without reading their values",
 	assert.doesNotMatch(output, /sensitive/);
 	assert.match(output, /"requestId":"abc"/);
 	assert.equal(output.match(/\[Redacted\]/g)?.length, 6);
+});
+
+/** Logs an error, and returns how it is serialized. */
+function serialize(err: unknown): Record<string, unknown> {
+	let output = "";
+	createLogger({
+		write(line) {
+			output += line;
+		},
+	}).error({ err });
+	return (JSON.parse(output) as { err: Record<string, unknown> }).err;
+}
+
+void test("keeps error details, causes and aggregated errors", () => {
+	class DbError extends Error {
+		code = "ECONNREFUSED";
+		dbPassword = "sensitive";
+	}
+	const inner = new DbError("Connection refused");
+	const err = serialize(new AggregateError([inner], "All failed", { cause: inner }));
+	assert.equal(err.type, "AggregateError");
+	assert.equal(err.message, "All failed");
+	assert.match(String(err.stack), /log\.test\.ts/);
+	for (const value of [err.cause, (err.errors as Array<unknown>)[0]]) {
+		assert.ok(typeof value === "object" && value !== null);
+		assert.partialDeepStrictEqual(value, {
+			type: "DbError",
+			message: "Connection refused",
+			code: "ECONNREFUSED",
+			dbPassword: "[Redacted]",
+		});
+	}
+
+	const circular = new Error("Circular");
+	circular.cause = circular;
+	assert.equal(serialize(circular).cause, "[Circular]");
+});
+
+void test("redacts prefixed names, and credentials in urls", () => {
+	let output = "";
+	const log = createLogger({
+		write(line) {
+			output += line;
+		},
+	});
+	log.info(
+		{
+			dbPassword: "sensitive",
+			sessionToken: "sensitive",
+			"x-auth-token": "sensitive",
+			privateKey: "sensitive",
+			url: "https://user:sensitive@example.org/a?token=sensitive#sensitive",
+			path: "/b?token=sensitive",
+			err: new Error('GET "https://example.org/c?token=sensitive" failed'),
+			author: "Ada",
+			question: "Why? Because.",
+		},
+		"See postgres://user:sensitive@db/app",
+	);
+	assert.doesNotMatch(output, /sensitive/);
+	const record = JSON.parse(output) as Record<string, unknown>;
+	assert.partialDeepStrictEqual(record, {
+		url: "https://example.org/a",
+		path: "/b",
+		err: { message: 'GET "https://example.org/c" failed' },
+		author: "Ada",
+		question: "Why? Because.",
+		msg: "See postgres://db/app",
+	});
+});
+
+void test("stops writing when stdout is closed", { timeout: 10_000 }, async () => {
+	const script = `
+		import { logger } from ${JSON.stringify(new URL("../server/utils/log.ts", import.meta.url).href)};
+		let count = 0;
+		process.on("uncaughtException", (error) => {
+			count++;
+			if (count < 100) logger.error(error);
+		});
+		const interval = setInterval(() => logger.info("line"), 10);
+		setTimeout(() => {
+			clearInterval(interval);
+			process.stderr.write(String(count));
+		}, 500);
+	`;
+	const child = spawn(process.execPath, ["--input-type=module", "--eval", script], {
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+	let errors = "";
+	child.stderr.on("data", (chunk: Buffer) => {
+		errors += chunk.toString();
+	});
+	child.stdout.once("data", () => {
+		child.stdout.destroy();
+	});
+	const [code] = (await once(child, "close")) as [number | null];
+	assert.equal(code, 0);
+	assert.equal(errors, "0");
 });
