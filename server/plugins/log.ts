@@ -1,21 +1,8 @@
 import { definePlugin } from "nitro";
-import pino from "pino";
 
-const logger = pino();
+import { logError, logger, serializeRequest } from "../utils/log.ts";
 
 const healthCheckPaths = new Set(["/api/health/live", "/api/health/ready"]);
-
-function serializeRequest(request: Request) {
-	const url = new URL(request.url);
-
-	return { method: request.method, url: url.pathname + url.search };
-}
-
-function getStatusCode(error: Error): number {
-	const status = "status" in error ? error.status : undefined;
-
-	return typeof status === "number" ? status : 500;
-}
 
 /**
  * Logs requests and errors with Nitro runtime hooks, which only rely on web `Request` and
@@ -48,14 +35,6 @@ export default definePlugin((nitroApp) => {
 	});
 
 	nitroApp.hooks.hook("error", (error, { event }) => {
-		/** Client errors, e.g. 404s, are already logged as responses. */
-		if (getStatusCode(error) < 500) {
-			return;
-		}
-
-		logger.error({
-			err: error,
-			req: event == null ? undefined : serializeRequest(event.req),
-		});
+		logError(logger, error, event?.req);
 	});
 });
