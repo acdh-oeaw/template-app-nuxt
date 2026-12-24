@@ -20,7 +20,14 @@ ingress:
   enabled: true
   path: "/"
   className: "traefik"
+  # when deployed to a path on `www.oeaw.ac.at`, arz does tls, so disable it here, and remove the
+  # `kube-system-redirect-https@kubernetescrd` middleware below:
+  # tls:
+  #   enabled: false
   annotations:
+    # required when deployed to a custom domain, i.e. not to `*.acdh.oeaw.ac.at`,
+    # `*.acdh-dev.oeaw.ac.at`, or a path on `www.oeaw.ac.at`:
+    # cert-manager.io/cluster-issuer: "letsencrypt-prod"
     traefik.ingress.kubernetes.io/router.middlewares: kube-system-redirect-https@kubernetescrd,kube-system-compress@kubernetescrd
 livenessProbe:
   path: "/api/health/live"
