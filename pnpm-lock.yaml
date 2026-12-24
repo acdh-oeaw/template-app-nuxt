@@ -220,8 +220,8 @@ importers:
         specifier: ^4.2.0
         version: 4.2.0(@nuxt/schema@5.0.0-alpha.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.68.8)(vite@8.4.5))
       '@nuxtjs/i18n':
-        specifier: ^10.8.0
-        version: 10.8.0(@nuxt/schema@5.0.0-alpha.1)(@oxc-project/types@0.153.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.5)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))
+        specifier: npm:@nuxtjs/i18n-edge@10.8.0-29967394.8973d7d
+        version: '@nuxtjs/i18n-edge@10.8.0-29967394.8973d7d(@nuxt/schema@5.0.0-alpha.1)(@oxc-project/types@0.153.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.5)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))'
       '@vueuse/core':
         specifier: ^15.1.0
         version: 15.1.0(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))
@@ -1471,8 +1471,8 @@ packages:
   '@nuxtjs/color-mode@4.2.0':
     resolution: {integrity: sha512-qKu/AkVM3+44ty9ieylsvSN6soeJRV/l7LXXXVjrq6NkPFQGhNnTU4K/h0/bGkd1VsiP42ZpWYfKXrNyCGcmaA==}
 
-  '@nuxtjs/i18n@10.8.0':
-    resolution: {integrity: sha512-2IsiUfu3P38pttPakDj5uwOosTFiax7ttXb8z6ufymejvCAvfTGGVqi5dluJng02KVHmFfuuPJyD3vDk16MLeQ==}
+  '@nuxtjs/i18n-edge@10.8.0-29967394.8973d7d':
+    resolution: {integrity: sha512-YYdCU/67QiTFpX+Fr6by1UnRYdhuFqO3XKErylAQ+EM4kZd139IuaZ+1b2kT1FmQYevfjOct5uc5wv2jDrg/7w==}
     engines: {node: '>=20.11.1'}
 
   '@oxc-parser/binding-android-arm-eabi@0.159.0':
@@ -6876,7 +6876,7 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@nuxtjs/i18n@10.8.0(@nuxt/schema@5.0.0-alpha.1)(@oxc-project/types@0.153.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.5)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))':
+  '@nuxtjs/i18n-edge@10.8.0-29967394.8973d7d(@nuxt/schema@5.0.0-alpha.1)(@oxc-project/types@0.153.0)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(jiti@2.7.0)(rolldown@1.5.1)(rollup@4.68.8)(supports-color@10.2.2)(vite@8.4.5)(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2))':
     dependencies:
       '@intlify/core': 11.4.25
       '@intlify/h3': 1.0.0
@@ -6891,7 +6891,6 @@ snapshots:
       confbox: 0.3.2
       cookie-es: 3.1.1
       defu: 6.1.7
-      devalue: 6.0.4
       h3: 1.15.11
       knitwork: 1.3.0
       magic-string: 1.5.3

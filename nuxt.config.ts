@@ -4,7 +4,6 @@ import { defineNuxtConfig } from "nuxt/config";
 
 import { defaultLocale, files } from "#/app/config/i18n.config.ts";
 import { app, site } from "#/config/environment.ts";
-import i18nNitroResolve from "#/config/i18n-nitro-resolve.ts";
 import imprintPrerender from "#/config/imprint-prerender.ts";
 import siteMetadata from "#/config/site-metadata.ts";
 
@@ -85,7 +84,6 @@ export default defineNuxtConfig({
 		"@nuxt/scripts",
 		"@nuxtjs/color-mode",
 		"@nuxtjs/i18n",
-		i18nNitroResolve,
 		"@vueuse/nuxt",
 		imprintPrerender,
 		siteMetadata({
