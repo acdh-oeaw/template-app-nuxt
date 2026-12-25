@@ -87,8 +87,8 @@ pnpm run test:e2e
 
 `pnpm test` tests the CI snapshot update script. The E2E server starts the built output directly
 and exercises the application settings embedded at build time. To exercise analytics locally, set a Matomo URL and ID before both building and testing;
-the browser test intercepts tracking requests. CI supplies test defaults when analytics settings
-are absent, so the analytics regression is always exercised.
+the browser test intercepts tracking requests. In CI, the analytics test is skipped until
+the `NUXT_PUBLIC_APP_MATOMO_ID` GitHub variable is set.
 
 Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
 Ordinary runs never create or update baselines. With Docker Engine (or Docker Desktop) and Docker

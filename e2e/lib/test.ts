@@ -34,7 +34,7 @@ export const test = base.extend<Fixtures>({
 				// 	return route.fulfill({ status: 200, body: "" });
 				// });
 
-				const trackingUrl = String(createUrl({ baseUrl: baseUrl, pathname: "/matomo.php?**" }));
+				const trackingUrl = String(createUrl({ baseUrl: baseUrl, pathname: "/matomo.php**" }));
 
 				await context.route(trackingUrl, (route) => {
 					return route.fulfill({ status: 204, body: "" });
