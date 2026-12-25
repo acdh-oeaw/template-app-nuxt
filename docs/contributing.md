@@ -17,6 +17,8 @@ Set required environment variables in `.env.local`:
 cp .env.local.example .env.local
 ```
 
+Set `NUXT_PUBLIC_APP_SERVICE_ID` to the Redmine service issue number before installing dependencies.
+
 | Environment variable                     | Required | Default    | Description                              |
 | ---------------------------------------- | -------- | ---------- | ---------------------------------------- |
 | NUXT_PUBLIC_APP_BASE_URL                 | true     |            | Deployment base URL                      |
@@ -43,8 +45,8 @@ Changing these settings requires a rebuild. App code reads the public values thr
 
 The site, imprint service, and Matomo URLs must use HTTP or HTTPS when supplied. The
 Matomo ID must be a positive integer when supplied. Analytics is disabled when its URL
-or ID is empty. Set the service ID to the Redmine service issue number. Use `1`
-with custom config disabled for the generic disclosure.
+or ID is empty. The service ID is required and must be the Redmine service
+issue number.
 
 ### Private runtime settings
 
@@ -149,7 +151,7 @@ docker build \
   --build-arg PNPM_VERSION="$(pnpm --version)" \
   --build-arg NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000 \
   --build-arg NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at \
-  --build-arg NUXT_PUBLIC_APP_SERVICE_ID=1 \
+  --build-arg NUXT_PUBLIC_APP_SERVICE_ID="<service-id>" \
   .
 ```
 
