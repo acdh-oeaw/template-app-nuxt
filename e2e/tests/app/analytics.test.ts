@@ -6,7 +6,7 @@ import { expect, test } from "#/e2e/lib/test.ts";
 
 /**
  * Matomo sends long requests as `POST`, with the parameters in the body instead of the query
- * string.
+ * string. Playwright does not expose the body of beacon requests in WebKit.
  */
 function getTrackingParams(request: Request): URLSearchParams {
 	const { searchParams } = new URL(request.url());
