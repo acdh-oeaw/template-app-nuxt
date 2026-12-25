@@ -26,6 +26,7 @@ const result = v.safeParse(schema, {
 	NUXT_PUBLIC_APP_BOTS: process.env.NUXT_PUBLIC_APP_BOTS || undefined,
 	NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG:
 		process.env.NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG || undefined,
+	NUXT_PUBLIC_APP_SERVICE_ID: process.env.NUXT_PUBLIC_APP_SERVICE_ID || undefined,
 });
 if (!result.success) {
 	const issues = result.issues.map((issue) => `${v.getDotPath(issue)}: ${issue.message}`);
