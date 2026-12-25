@@ -6,7 +6,6 @@ import { computed } from "vue";
 
 import AppFooter from "#/app/components/app-footer.vue";
 import AppHeader from "#/app/components/app-header.vue";
-import ErrorBoundary from "#/app/components/error-boundary.vue";
 import SkipLink from "#/app/components/skip-link.vue";
 import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
@@ -101,9 +100,7 @@ useHead({
 		</SkipLink>
 
 		<AppHeader />
-		<ErrorBoundary>
-			<slot />
-		</ErrorBoundary>
+		<slot />
 		<AppFooter />
 	</div>
 </template>

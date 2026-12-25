@@ -217,7 +217,7 @@ remove the page, endpoint, and index job. Revoke their keys when they are no lon
 
 Add this when the app needs component or composable tests that exercise Nuxt auto-imports,
 plugins, or injections. Keep the existing Node snapshot-workflow tests and Playwright
-browser tests in their respective runners. [Nuxt testing guide](https://nuxt.com/docs/4.x/getting-started/testing)
+browser tests in their respective runners. [Nuxt testing guide](https://nuxt.com/docs/5.x/getting-started/testing)
 
 Install the runtime testing dependencies.
 
