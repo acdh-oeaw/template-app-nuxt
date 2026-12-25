@@ -11,16 +11,6 @@ lockfile:
 
 minimumReleaseAge: 1440
 
-minimumReleaseAgeExclude:
-  - "@nuxt/kit@5.0.0-alpha.1"
-  - "@nuxt/nitro-compat@5.0.0-alpha.1"
-  - "@nuxt/nitro-server@5.0.0-alpha.1"
-  - "@nuxt/schema@5.0.0-alpha.1"
-  - "@nuxt/vite-builder@5.0.0-alpha.1"
-  - "@nuxt/vite-server@5.0.0-alpha.1"
-  - "@nuxtjs/i18n-edge@10.8.0-29967394.8973d7d"
-  - nuxt@5.0.0-alpha.1
-
 saveTypes: true
 
 shellEmulator: true
