@@ -220,8 +220,9 @@ Configure the GitHub environment before the first deployment. Pushes to `main` u
   domains, or to `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'` for
   any other non-OEAW domains, and ensure `KUBE_INGRESS_BASE_DOMAIN` is set correctly.
 - Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at) issue tracker, and
-  set the required `SERVICE_ID` GitHub variable to the issue number. The workflow passes this value
-  to the image build and uses it to label the deployed pods. Use the same value for
+  set the required `SERVICE_ID` GitHub repository variable to the issue number. Validation fails
+  until it is set. The deployment workflow passes this value to the image build and uses it to label
+  the deployed pods. Use the same value for
   `NUXT_PUBLIC_APP_SERVICE_ID` in your `.env.local` file.
 - Ensure required build args (prefixed with `NUXT_PUBLIC_`) are referenced in both the
   [`Dockerfile`](../Dockerfile), as well as the [validation](../.github/workflows/validate.yaml) and
