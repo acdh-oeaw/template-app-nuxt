@@ -21,8 +21,9 @@ services:
       NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: disabled
       NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION:
       NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL:
-      NUXT_PUBLIC_APP_MATOMO_BASE_URL:
-      NUXT_PUBLIC_APP_MATOMO_ID:
+      NUXT_PUBLIC_APP_MATOMO_BASE_URL: ${NUXT_PUBLIC_APP_MATOMO_BASE_URL:-https://matomo.acdh.oeaw.ac.at}
+      # Not a real site. The tests intercept tracking requests.
+      NUXT_PUBLIC_APP_MATOMO_ID: "999999999"
       NUXT_PUBLIC_APP_SERVICE_ID:
     volumes:
       - ../..:/source:ro
