@@ -17,6 +17,8 @@ Set required environment variables in `.env.local`:
 cp .env.local.example .env.local
 ```
 
+Set `NUXT_PUBLIC_APP_SERVICE_ID` to the Redmine service issue number before installing dependencies.
+
 | Environment variable                     | Required | Default    | Description                              |
 | ---------------------------------------- | -------- | ---------- | ---------------------------------------- |
 | NUXT_PUBLIC_APP_BASE_URL                 | true     |            | Deployment base URL                      |
@@ -43,8 +45,8 @@ Changing these settings requires a rebuild. App code reads the public values thr
 
 The site, imprint service, and Matomo URLs must use HTTP or HTTPS when supplied. The
 Matomo ID must be a positive integer when supplied. Analytics is disabled when its URL
-or ID is empty. Set the service ID to the Redmine service issue number. Use `1`
-with custom config disabled for the generic disclosure.
+or ID is empty. The service ID is required and must be the Redmine service
+issue number.
 
 ### Private runtime settings
 
@@ -87,8 +89,8 @@ pnpm run test:e2e
 
 `pnpm test` tests the CI snapshot update script. The E2E server starts the built output directly
 and exercises the application settings embedded at build time. To exercise analytics locally, set a Matomo URL and ID before both building and testing;
-the browser test intercepts tracking requests. CI supplies test defaults when analytics settings
-are absent, so the analytics regression is always exercised.
+the browser test intercepts tracking requests. In CI, the analytics test is skipped until
+the `NUXT_PUBLIC_APP_MATOMO_ID` GitHub variable is set.
 
 Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
 Ordinary runs never create or update baselines. With Docker Engine (or Docker Desktop) and Docker
@@ -149,7 +151,7 @@ docker build \
   --build-arg PNPM_VERSION="$(pnpm --version)" \
   --build-arg NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000 \
   --build-arg NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at \
-  --build-arg NUXT_PUBLIC_APP_SERVICE_ID=1 \
+  --build-arg NUXT_PUBLIC_APP_SERVICE_ID="<service-id>" \
   .
 ```
 
@@ -220,8 +222,9 @@ Configure the GitHub environment before the first deployment. Pushes to `main` u
   domains, or to `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'` for
   any other non-OEAW domains, and ensure `KUBE_INGRESS_BASE_DOMAIN` is set correctly.
 - Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at) issue tracker, and
-  set the required `SERVICE_ID` GitHub variable to the issue number. The workflow passes this value
-  to the image build and uses it to label the deployed pods. Use the same value for
+  set the required `SERVICE_ID` GitHub repository variable to the issue number. Validation fails
+  until it is set. The deployment workflow passes this value to the image build and uses it to label
+  the deployed pods. Use the same value for
   `NUXT_PUBLIC_APP_SERVICE_ID` in your `.env.local` file.
 - Ensure required build args (prefixed with `NUXT_PUBLIC_`) are referenced in both the
   [`Dockerfile`](../Dockerfile), as well as the [validation](../.github/workflows/validate.yaml) and
