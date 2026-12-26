@@ -1,9 +1,10 @@
 import { defineConfig } from "oxlint";
 
-import { base } from "./config/oxlint/base.ts";
-import { playwright } from "./config/oxlint/playwright.ts";
-import { settings as tailwindcssSettings, tailwindcss } from "./config/oxlint/tailwindcss.ts";
-import { vue } from "./config/oxlint/vue.ts";
+import { base } from "#/config/oxlint/base.ts";
+import { playwright } from "#/config/oxlint/playwright.ts";
+import { regexp } from "#/config/oxlint/regexp.ts";
+import { tailwindcss, settings as tailwindcssSettings } from "#/config/oxlint/tailwindcss.ts";
+import { vue } from "#/config/oxlint/vue.ts";
 
 /**
  * Every rule is configured explicitly in `config/oxlint`, so no rule is enabled by its category.
@@ -19,7 +20,7 @@ const config = defineConfig({
 		style: "off",
 		suspicious: "off",
 	},
-	extends: [base, playwright, tailwindcss, vue],
+	extends: [base, playwright, regexp, tailwindcss, vue],
 	env: {
 		browser: true,
 		builtin: true,
@@ -34,6 +35,29 @@ const config = defineConfig({
 	settings: {
 		...tailwindcssSettings,
 	},
+	overrides: [
+		{
+			/** Nuxt and tooling load these files by their default export. */
+			files: ["*.config.ts", "app/plugins/**", "config/**", "i18n/**", "server/**"],
+			rules: {
+				"import/no-default-export": "off",
+			},
+		},
+		{
+			files: ["config/environment.ts", "e2e/**", "scripts/**", "tests/**"],
+			rules: {
+				"node/no-process-env": "off",
+			},
+		},
+		{
+			/** Tests and scripts run steps in sequence on purpose, and match short, throwaway patterns. */
+			files: ["e2e/**", "scripts/**", "tests/**"],
+			rules: {
+				"no-await-in-loop": "off",
+				"prefer-named-capture-group": "off",
+			},
+		},
+	],
 });
 
 export default config;

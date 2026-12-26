@@ -15,12 +15,12 @@ function getTrackingParams(request: Request): URLSearchParams {
 
 test.describe("analytics service", () => {
 	// oxlint-disable-next-line playwright/no-skipped-test
-	test.skip(() => {
-		return (
+	test.skip(
+		() =>
 			!isNonEmptyString(process.env.NUXT_PUBLIC_APP_MATOMO_BASE_URL) ||
-			!isNonEmptyString(process.env.NUXT_PUBLIC_APP_MATOMO_ID?.trim())
-		);
-	}, "Analytics service disabled.");
+			!isNonEmptyString(process.env.NUXT_PUBLIC_APP_MATOMO_ID?.trim()),
+		"Analytics service disabled.",
+	);
 
 	test("should track page views", async ({ createIndexPage }) => {
 		const trackingUrl = String(
@@ -33,12 +33,11 @@ test.describe("analytics service", () => {
 		const { page } = indexPage;
 
 		function waitForPageView() {
-			return page.waitForResponse((response) => {
-				return (
+			return page.waitForResponse(
+				(response) =>
 					response.url().split("?")[0] === trackingUrl &&
-					getTrackingParams(response.request()).has("action_name")
-				);
-			});
+					getTrackingParams(response.request()).has("action_name"),
+			);
 		}
 
 		const initialResponsePromise = waitForPageView();

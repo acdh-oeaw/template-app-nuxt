@@ -5,6 +5,10 @@ import { expect, test } from "#/e2e/lib/test.ts";
 
 const baseUrl = process.env.NUXT_PUBLIC_APP_BASE_URL!;
 
+function createAbsoluteUrl(pathname: string) {
+	return String(createUrl({ baseUrl, pathname }));
+}
+
 test.describe("i18n", () => {
 	test.describe("should redirect root route to preferred locale", () => {
 		test.use({ locale: "en" });
@@ -74,10 +78,6 @@ test.describe("i18n", () => {
 	});
 
 	test("should set alternate links in link tags", async ({ page }) => {
-		function createAbsoluteUrl(pathname: string) {
-			return String(createUrl({ baseUrl, pathname }));
-		}
-
 		const pathnames = ["", "/imprint"];
 
 		for (const pathname of pathnames) {
@@ -85,11 +85,14 @@ test.describe("i18n", () => {
 				await page.goto(`/${locale}${pathname}`);
 
 				// oxlint-disable-next-line playwright/no-raw-locators
-				const links = await page.locator('link[rel="alternate"]').evaluateAll((elements) => {
-					return elements.map((element) => {
-						return [element.getAttribute("hreflang"), element.getAttribute("href")];
-					});
-				});
+				const links = await page
+					.locator('link[rel="alternate"]')
+					.evaluateAll((elements) =>
+						elements.map((element) => [
+							element.getAttribute("hreflang"),
+							element.getAttribute("href"),
+						]),
+					);
 
 				expect(links).toStrictEqual(
 					expect.arrayContaining([
