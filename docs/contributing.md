@@ -204,10 +204,25 @@ client with Vue Query, Typesense search, or Vitest with Nuxt Test Utils to an ex
 Configure the GitHub environment before the first deployment. Pushes to `main` deploy to
 `production`, and pushes to `develop` deploy to `development`.
 
+Set GitHub variables and secrets on the
+[environment](https://github.com/acdh-oeaw/template-app-nuxt/settings/environments) when the value
+would be wrong for another environment, even when there is only `production`. Set all others on the
+repository. Environment values take precedence.
+
+| Environment                                               | Repository                                 |
+| --------------------------------------------------------- | ------------------------------------------ |
+| `PUBLIC_URL`                                              | `SERVICE_ID`                               |
+| `NUXT_PUBLIC_APP_BOTS`                                    | `KUBE_NAMESPACE`                           |
+| `NUXT_PUBLIC_APP_MATOMO_ID`                               | `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL` |
+| `HELM_UPGRADE_EXTRA_ARGS`                                 | `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`    |
+| `K8S_SECRET_*` which differ, e.g. API URLs or credentials | `NUXT_PUBLIC_APP_MATOMO_BASE_URL`          |
+
+Validation does not run in an environment, so it can only read repository variables.
+
 - Set the ACDH imprint endpoint through `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL`. Set
   `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=enabled` if the project uses Redmine imprint settings.
 - Set the `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID` GitHub variables to enable
-  analytics, either for the repository or for a single environment. Validation does not use the ID.
+  analytics.
 
 - Ask a sysadmin to create a new ACDH Kubernetes project.
 - Create a new namespace in that project via [Rancher](https://rancher.acdh-dev.oeaw.ac.at), and set
@@ -215,8 +230,7 @@ Configure the GitHub environment before the first deployment. Pushes to `main` d
 - Adjust the [`app_name`](../.github/workflows/build-deploy.yaml#L36), which will be the name of the
   deployment in the above namespace.
 - Set the required `PUBLIC_URL` GitHub variable to the application's public URL (e.g.
-  "https://my-app.acdh-dev.oeaw.ac.at"). When deploying both `main` and `develop`, set it separately
-  in the `production` and `development` GitHub environments.
+  "https://my-app.acdh-dev.oeaw.ac.at").
 - When deploying to a production domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at"), set
   `HELM_UPGRADE_EXTRA_ARGS` to
   `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'` for "acdh.oeaw.ac.at"
@@ -241,7 +255,7 @@ Configure the GitHub environment before the first deployment. Pushes to `main` d
 - the `NUXT_PUBLIC_APP_BOTS` variable defaults to "disabled", which signals to web crawlers that the
   website should not be indexed. Responses set an `x-robots-tag: noindex, nofollow` header.
   `robots.txt` allows all crawlers to fetch pages so they can see that header. For production
-  domains outside `acdh-dev.oeaw.ac.at`, set this variable to "enabled".
+  domains outside `acdh-dev.oeaw.ac.at`, set this variable to "enabled" on the `production` environment.
 - ensure both the github repository, and the
   [package registry](https://github.com/orgs/acdh-oeaw/packages/container/my-app/settings) is set to
   public.
