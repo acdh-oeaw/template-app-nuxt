@@ -21,14 +21,23 @@ const schema = v.object({
 	),
 });
 
+/** Unset GitHub variables are passed as empty strings. */
+function emptyToUndefined(value: string | undefined): string | undefined {
+	return value === "" ? undefined : value;
+}
+
 const result = v.safeParse(schema, {
 	...process.env,
-	NUXT_PUBLIC_APP_BOTS: process.env.NUXT_PUBLIC_APP_BOTS || undefined,
-	NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG:
-		process.env.NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG || undefined,
+	NUXT_PUBLIC_APP_BOTS: emptyToUndefined(process.env.NUXT_PUBLIC_APP_BOTS),
+	NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG: emptyToUndefined(
+		process.env.NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG,
+	),
+	NUXT_PUBLIC_APP_SERVICE_ID: emptyToUndefined(process.env.NUXT_PUBLIC_APP_SERVICE_ID),
 });
 if (!result.success) {
-	const issues = result.issues.map((issue) => `${v.getDotPath(issue)}: ${issue.message}`);
+	const issues = result.issues.map(
+		(issue) => `${v.getDotPath(issue) ?? "settings"}: ${issue.message}`,
+	);
 	throw new Error(`Invalid application build settings:\n${issues.join("\n")}`);
 }
 

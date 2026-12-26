@@ -8,6 +8,7 @@ import { ImprintPage } from "#/e2e/lib/fixtures/imprint-page.ts";
 import { IndexPage } from "#/e2e/lib/fixtures/index-page.ts";
 
 interface Fixtures {
+	// oxlint-disable-next-line typescript/no-invalid-void-type -- the fixture does not provide a value.
 	beforeEachTest: void;
 
 	createAccessibilityScanner: () => Promise<AccessibilityScanner>;
@@ -34,11 +35,9 @@ export const test = base.extend<Fixtures>({
 				// 	return route.fulfill({ status: 200, body: "" });
 				// });
 
-				const trackingUrl = String(createUrl({ baseUrl: baseUrl, pathname: "/matomo.php?**" }));
+				const trackingUrl = String(createUrl({ baseUrl, pathname: "/matomo.php**" }));
 
-				await context.route(trackingUrl, (route) => {
-					return route.fulfill({ status: 204, body: "" });
-				});
+				await context.route(trackingUrl, (route) => route.fulfill({ status: 204, body: "" }));
 			}
 
 			await use();
@@ -47,15 +46,11 @@ export const test = base.extend<Fixtures>({
 	],
 
 	async createAccessibilityScanner({ page }, use) {
-		await use(() => {
-			return createAccessibilityScanner(page);
-		});
+		await use(() => createAccessibilityScanner(page));
 	},
 
 	async createI18n({ page }, use) {
-		await use((locale = defaultLocale) => {
-			return createI18n(page, locale);
-		});
+		await use((locale = defaultLocale) => createI18n(page, locale));
 	},
 
 	async createImprintPage({ page }, use) {

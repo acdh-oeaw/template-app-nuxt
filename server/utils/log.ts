@@ -1,45 +1,19 @@
-import { sanitize, sanitizeText, serializeRequest } from "./sanitize.ts";
+import { sanitize } from "#/server/utils/sanitize.ts";
 
-const levels = { debug: 20, info: 30, warn: 40, error: 50 };
-type Level = keyof typeof levels;
-type Fields = Record<string, unknown>;
-type LogMethod = (
-	entry: string | Fields | Error | Request | Response | Headers | URL,
-	message?: string,
-) => void;
-type Logger = Record<Level, LogMethod> & { child(bindings: Fields): Logger };
+type LogFields = Record<string, unknown>;
 
-function logFields(entry: Parameters<LogMethod>[0]): Fields {
-	try {
-		if (typeof entry === "string") return { msg: sanitizeText(entry) };
-		if (entry instanceof Error) return { err: sanitize(entry) };
-		const value = sanitize(entry);
-		return typeof value === "object" && value !== null ? (value as Fields) : { value };
-	} catch {
-		return { msg: "Unable to serialize log entry" };
-	}
+interface Log {
+	(message: string): void;
+	(fields: LogFields, message: string): void;
 }
 
-let isListening = false;
-let isClosed = false;
+const severities = { debug: 20, info: 30, warn: 40, error: 50 };
 
-function writeLine(line: string) {
-	if (isClosed) return;
-	if (typeof process !== "undefined" && process.stdout?.write) {
-		if (!isListening) {
-			isListening = true;
-			/**
-			 * Without a listener, a failed write is an uncaught exception, which Nitro reports to the
-			 * `error` hook, which logs it, and fails again.
-			 */
-			process.stdout.on?.("error", (error: NodeJS.ErrnoException) => {
-				if (error.code === "EPIPE") isClosed = true;
-			});
-		}
-		process.stdout.write(line);
-	} else {
-		console.log(line.trimEnd());
-	}
+type Level = keyof typeof severities;
+
+interface Logger extends Record<Level, Log> {
+	/** Returns a logger that adds the fields to each record. */
+	child: (fields: LogFields) => Logger;
 }
 
 interface LoggerOptions {
@@ -47,64 +21,56 @@ interface LoggerOptions {
 	write?: (line: string) => void;
 }
 
-export function createLogger({ level = "info", write = writeLine }: LoggerOptions = {}): Logger {
-	const base = {
-		pid: typeof process === "undefined" ? undefined : process.pid,
-		hostname:
-			typeof process === "undefined"
-				? undefined
-				: process.getBuiltinModule?.("node:os")?.hostname(),
-	};
-	function withContext(context: Fields): Logger {
-		function method(name: Level): LogMethod {
-			if (levels[name] < levels[level]) return () => {};
-			return (entry, message) => {
-				const fields = logFields(entry);
-				if (message !== undefined) fields.msg = sanitizeText(message);
+/**
+ * Without a listener, writing to a closed stdout is an uncaught exception, which Nitro reports to
+ * the `error` hook, which logs it, and fails again.
+ */
+process.stdout.on("error", () => {
+	/** There is nowhere left to log to. */
+});
+
+function writeToStdout(line: string): void {
+	// oxlint-disable-next-line no-console
+	console.log(line);
+}
+
+/** Writes each record as a line of json. */
+export function createLogger(options: LoggerOptions = {}): Logger {
+	const { level: minLevel = "info", write = writeToStdout } = options;
+
+	function createChild(bindings: LogFields): Logger {
+		function createLog(level: Level): Log {
+			return (...args: [message: string] | [fields: LogFields, message: string]) => {
+				if (severities[level] < severities[minLevel]) {
+					return;
+				}
+
+				const [fields, message] = args.length === 1 ? [{}, args[0]] : args;
+
 				write(
 					JSON.stringify({
-						...context,
-						...fields,
-						...base,
-						level: levels[name],
-						time: Date.now(),
-					}) + "\n",
+						...bindings,
+						...sanitize(fields),
+						level,
+						time: new Date().toISOString(),
+						msg: message,
+					}),
 				);
 			};
 		}
+
 		return {
-			debug: method("debug"),
-			info: method("info"),
-			warn: method("warn"),
-			error: method("error"),
-			child(bindings) {
-				return withContext({ ...context, ...logFields(bindings) });
+			debug: createLog("debug"),
+			info: createLog("info"),
+			warn: createLog("warn"),
+			error: createLog("error"),
+			child(fields) {
+				return createChild({ ...bindings, ...sanitize(fields) });
 			},
 		};
 	}
-	return withContext({});
+
+	return createChild({});
 }
 
 export const logger = createLogger();
-
-function getStatusCode(error: Error): number {
-	const status = "status" in error ? error.status : undefined;
-
-	return typeof status === "number" ? status : 500;
-}
-
-export function logError(log: Logger, error: Error, request?: Request) {
-	/** Client errors, e.g. 404s, are already logged as responses. */
-	if (getStatusCode(error) < 500) {
-		return;
-	}
-
-	log.error(
-		{
-			err: error,
-			statusCode: getStatusCode(error),
-			req: request == null ? undefined : serializeRequest(request),
-		},
-		"Request failed",
-	);
-}

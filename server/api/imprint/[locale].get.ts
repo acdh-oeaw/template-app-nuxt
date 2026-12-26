@@ -6,7 +6,7 @@ import { isValidLocale } from "#/app/config/i18n.config.ts";
 export default defineEventHandler(async (event) => {
 	const locale = getRouterParam(event, "locale");
 	if (locale == null || !isValidLocale(locale)) {
-		throw createError({ statusCode: 404 });
+		throw createError({ status: 404 });
 	}
 
 	const { imprintServiceBaseUrl, imprintCustomConfig, serviceId } = useAppConfig().app;
@@ -18,13 +18,13 @@ export default defineEventHandler(async (event) => {
 
 	const signal = AbortSignal.timeout(3000);
 	const response = await fetch(url, { signal }).catch(() => {
-		throw createError({ statusCode: 502, message: "Failed to load imprint" });
+		throw createError({ status: 502, message: "Failed to load imprint" });
 	});
 	if (!response.ok) {
-		throw createError({ statusCode: response.status, message: "Failed to load imprint" });
+		throw createError({ status: response.status, message: "Failed to load imprint" });
 	}
 	const html = await response.text().catch(() => {
-		throw createError({ statusCode: 502, message: "Failed to load imprint" });
+		throw createError({ status: 502, message: "Failed to load imprint" });
 	});
 
 	// The app embeds HTML from the trusted ACDH service. Serve this endpoint as plain text.

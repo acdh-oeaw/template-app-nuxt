@@ -30,26 +30,18 @@ const i18nHead = useLocaleHead();
 
 useHead({
 	htmlAttrs: {
-		lang: computed(() => {
-			return locale.value;
-		}),
+		lang: computed(() => locale.value),
 	},
-	titleTemplate: computed(() => {
-		return ["%s", t("DefaultLayout.meta.title")].join(" | ");
-	}),
-	title: computed(() => {
-		return t("DefaultLayout.meta.title");
-	}),
-	link: computed(() => {
-		return [
-			{ href: withBasePath("/favicon.ico"), rel: "icon", sizes: "any" },
-			{ href: withBasePath("/icon.svg"), rel: "icon", type: "image/svg+xml", sizes: "any" },
-			{ href: withBasePath("/apple-icon.png"), rel: "apple-touch-icon" },
-			{ href: withBasePath("/manifest.webmanifest"), rel: "manifest" },
-			{ href: inter, rel: "preload", as: "font", type: "font/woff2", crossorigin: "anonymous" },
-			...(i18nHead.value.link ?? []),
-		];
-	}),
+	titleTemplate: computed(() => ["%s", t("DefaultLayout.meta.title")].join(" | ")),
+	title: computed(() => t("DefaultLayout.meta.title")),
+	link: computed(() => [
+		{ href: withBasePath("/favicon.ico"), rel: "icon", sizes: "any" },
+		{ href: withBasePath("/icon.svg"), rel: "icon", type: "image/svg+xml", sizes: "any" },
+		{ href: withBasePath("/apple-icon.png"), rel: "apple-touch-icon" },
+		{ href: withBasePath("/manifest.webmanifest"), rel: "manifest" },
+		{ href: inter, rel: "preload", as: "font", type: "font/woff2", crossorigin: "anonymous" },
+		...(i18nHead.value.link ?? []),
+	]),
 	meta: computed(() => {
 		const meta = [
 			{ name: "description", content: t("DefaultLayout.meta.description") },

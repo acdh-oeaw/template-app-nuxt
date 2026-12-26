@@ -1,9 +1,20 @@
 import { definePlugin } from "nitro";
 
-import { logError, logger } from "../utils/log.ts";
-import { serializeRequest } from "../utils/sanitize.ts";
+import { logger } from "#/server/utils/log.ts";
 
 const healthCheckPaths = new Set(["/api/health/live", "/api/health/ready"]);
+
+function serializeRequest(request: Request) {
+	const url = new URL(request.url);
+
+	return { method: request.method, url: url.pathname + url.search };
+}
+
+function getStatusCode(error: Error): number {
+	const status = "status" in error ? error.status : undefined;
+
+	return typeof status === "number" ? status : 500;
+}
 
 /**
  * Logs requests and errors with Nitro runtime hooks, which only rely on web `Request` and
@@ -28,14 +39,28 @@ export default definePlugin((nitroApp) => {
 
 		const startTime = startTimes.get(event);
 
-		logger.info({
-			req: serializeRequest(event.req),
-			res: { statusCode: response.status },
-			responseTime: startTime == null ? undefined : Math.round(performance.now() - startTime),
-		});
+		logger.info(
+			{
+				req: serializeRequest(event.req),
+				res: { statusCode: response.status },
+				responseTime: startTime == null ? undefined : Math.round(performance.now() - startTime),
+			},
+			"Request completed",
+		);
 	});
 
 	nitroApp.hooks.hook("error", (error, { event }) => {
-		logError(logger, error, event?.req);
+		/** Client errors, e.g. 404s, are already logged as responses. */
+		if (getStatusCode(error) < 500) {
+			return;
+		}
+
+		logger.error(
+			{
+				err: error,
+				req: event == null ? undefined : serializeRequest(event.req),
+			},
+			"Request failed",
+		);
 	});
 });

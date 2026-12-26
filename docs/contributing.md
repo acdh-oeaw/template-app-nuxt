@@ -17,6 +17,8 @@ Set required environment variables in `.env.local`:
 cp .env.local.example .env.local
 ```
 
+Set `NUXT_PUBLIC_APP_SERVICE_ID` to the Redmine service issue number before installing dependencies.
+
 | Environment variable                     | Required | Default    | Description                              |
 | ---------------------------------------- | -------- | ---------- | ---------------------------------------- |
 | NUXT_PUBLIC_APP_BASE_URL                 | true     |            | Deployment base URL                      |
@@ -43,8 +45,8 @@ Changing these settings requires a rebuild. App code reads the public values thr
 
 The site, imprint service, and Matomo URLs must use HTTP or HTTPS when supplied. The
 Matomo ID must be a positive integer when supplied. Analytics is disabled when its URL
-or ID is empty. Set the service ID to the Redmine service issue number. Use `1`
-with custom config disabled for the generic disclosure.
+or ID is empty. The service ID is required and must be the Redmine service
+issue number.
 
 ### Private runtime settings
 
@@ -87,8 +89,8 @@ pnpm run test:e2e
 
 `pnpm test` tests the CI snapshot update script. The E2E server starts the built output directly
 and exercises the application settings embedded at build time. To exercise analytics locally, set a Matomo URL and ID before both building and testing;
-the browser test intercepts tracking requests. CI supplies test defaults when analytics settings
-are absent, so the analytics regression is always exercised.
+the browser test intercepts tracking requests. In the test container, which CI also uses, the
+analytics test always runs, with a fake Matomo ID.
 
 Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
 Ordinary runs never create or update baselines. With Docker Engine (or Docker Desktop) and Docker
@@ -113,10 +115,10 @@ The source is mounted read-only and copied into a temporary container directory,
 `test-results` are written back to the checkout. The container is removed after the run. The wrapper
 uses the current user's UID/GID; `DOCKER_UID` and `DOCKER_GID` can override them.
 
-Use the same imprint and analytics settings as CI in `.env.local` or the shell environment. Shell
+Use the same imprint settings as CI in `.env.local` or the shell environment. Shell
 values are forwarded to the container. The container sets the base URL to `http://localhost:3000`
 and disables bots and custom imprints to match validation. GitHub validation uses the ACDH
-imprint service by default with service ID `1` to request the generic imprint.
+imprint service by default, with the service ID from the `SERVICE_ID` GitHub repository variable.
 
 Open the saved HTML report with `pnpm exec playwright show-report playwright-report/html`.
 
@@ -149,7 +151,7 @@ docker build \
   --build-arg PNPM_VERSION="$(pnpm --version)" \
   --build-arg NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000 \
   --build-arg NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at \
-  --build-arg NUXT_PUBLIC_APP_SERVICE_ID=1 \
+  --build-arg NUXT_PUBLIC_APP_SERVICE_ID="<service-id>" \
   .
 ```
 
@@ -199,29 +201,45 @@ client with Vue Query, Typesense search, or Vitest with Nuxt Test Utils to an ex
 
 ## How to deploy
 
-Configure the GitHub environment before the first deployment. Pushes to `main` use
-`production`. A manually dispatched build from `develop` uses `development`.
+Configure the GitHub environment before the first deployment. Pushes to `main` deploy to
+`production`, and pushes to `develop` deploy to `development`.
+
+Set GitHub variables and secrets on the
+[environment](https://github.com/acdh-oeaw/template-app-nuxt/settings/environments) when the value
+would be wrong for another environment, even when there is only `production`. Set all others on the
+repository. Environment values take precedence.
+
+| Environment                                               | Repository                                 |
+| --------------------------------------------------------- | ------------------------------------------ |
+| `PUBLIC_URL`                                              | `SERVICE_ID`                               |
+| `NUXT_PUBLIC_APP_BOTS`                                    | `KUBE_NAMESPACE`                           |
+| `NUXT_PUBLIC_APP_MATOMO_ID`                               | `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL` |
+| `HELM_UPGRADE_EXTRA_ARGS`                                 | `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`    |
+| `K8S_SECRET_*` which differ, e.g. API URLs or credentials | `NUXT_PUBLIC_APP_MATOMO_BASE_URL`          |
+
+Validation does not run in an environment, so it can only read repository variables.
 
 - Set the ACDH imprint endpoint through `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL`. Set
   `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=enabled` if the project uses Redmine imprint settings.
-- Set `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID` to enable analytics.
+- Set the `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID` GitHub variables to enable
+  analytics.
 
 - Ask a sysadmin to create a new ACDH Kubernetes project.
 - Create a new namespace in that project via [Rancher](https://rancher.acdh-dev.oeaw.ac.at), and set
   the `KUBE_NAMESPACE` GitHub variable to that namespace.
 - Adjust the [`app_name`](../.github/workflows/build-deploy.yaml#L36), which will be the name of the
   deployment in the above namespace.
-- Optionally set the `PUBLIC_URL` GitHub variable to the application's public URL (e.g.
-  "https://my-app.acdh-dev.oeaw.ac.at"), and set the `KUBE_INGRESS_BASE_DOMAIN` to the public URL's
-  base domain (e.g. "acdh-dev.oeaw.ac.at").
+- Set the required `PUBLIC_URL` GitHub variable to the application's public URL (e.g.
+  "https://my-app.acdh-dev.oeaw.ac.at").
 - When deploying to a production domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at"), set
   `HELM_UPGRADE_EXTRA_ARGS` to
   `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'` for "acdh.oeaw.ac.at"
   domains, or to `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'` for
-  any other non-OEAW domains, and ensure `KUBE_INGRESS_BASE_DOMAIN` is set correctly.
+  any other non-OEAW domains.
 - Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at) issue tracker, and
-  set the required `SERVICE_ID` GitHub variable to the issue number. The workflow passes this value
-  to the image build and uses it to label the deployed pods. Use the same value for
+  set the required `SERVICE_ID` GitHub repository variable to the issue number. Validation fails
+  until it is set. The deployment workflow passes this value to the image build and uses it to label
+  the deployed pods. Use the same value for
   `NUXT_PUBLIC_APP_SERVICE_ID` in your `.env.local` file.
 - Ensure required build args (prefixed with `NUXT_PUBLIC_`) are referenced in both the
   [`Dockerfile`](../Dockerfile), as well as the [validation](../.github/workflows/validate.yaml) and
@@ -237,7 +255,7 @@ Configure the GitHub environment before the first deployment. Pushes to `main` u
 - the `NUXT_PUBLIC_APP_BOTS` variable defaults to "disabled", which signals to web crawlers that the
   website should not be indexed. Responses set an `x-robots-tag: noindex, nofollow` header.
   `robots.txt` allows all crawlers to fetch pages so they can see that header. For production
-  domains outside `acdh-dev.oeaw.ac.at`, set this variable to "enabled".
+  domains outside `acdh-dev.oeaw.ac.at`, set this variable to "enabled" on the `production` environment.
 - ensure both the github repository, and the
   [package registry](https://github.com/orgs/acdh-oeaw/packages/container/my-app/settings) is set to
   public.

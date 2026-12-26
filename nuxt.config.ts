@@ -8,22 +8,23 @@ import imprintPrerender from "#/config/imprint-prerender.ts";
 import siteMetadata from "#/config/site-metadata.ts";
 
 /**
- * Supported browsers. Vite's "baseline-widely-available" default, with firefox 128 for tailwind v4.
+ * Supported browsers. Baseline widely available on 2026-12-08, and firefox 128 for tailwind v4.
  *
  * @see {@link https://vite.dev/config/build-options#build-target}
+ * @see {@link https://web.dev/baseline}
  * @see {@link https://tailwindcss.com/docs/compatibility}
  */
 const browserTargets = {
-	chrome: "111",
-	edge: "111",
+	chrome: "125",
+	edge: "125",
 	firefox: "128",
-	safari: "16.4",
-	ios: "16.4",
+	safari: "17.5",
+	ios: "17.5",
 };
 
-const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
-	return `${browser}${version}`;
-});
+const buildTarget = Object.entries(browserTargets).map(
+	([browser, version]) => `${browser}${version}`,
+);
 
 /** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
 const lightningcssTargets = Object.fromEntries(
@@ -99,8 +100,13 @@ export default defineNuxtConfig({
 		// Traefik handles response compression at the ingress.
 		compressPublicAssets: false,
 	},
-	routeRules:
-		site.bots === "enabled" ? {} : { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
+	routeRules: {
+		...(site.bots === "enabled"
+			? {}
+			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } }),
+		/** Keep serving the imprint when the imprint service is temporarily unavailable. */
+		"/api/imprint/**": { swr: 3600 },
+	},
 	typescript: {
 		shim: false,
 		strict: true,
@@ -108,6 +114,7 @@ export default defineNuxtConfig({
 		tsConfig: {
 			include: [
 				"../*.config.ts",
+				"../config/**/*.ts",
 				"../i18n/*.config.ts",
 				"../e2e/**/*.ts",
 				"../scripts/**/*.ts",

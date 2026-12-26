@@ -1,107 +1,120 @@
-const censor = "[Redacted]";
+/** Names of fields and headers with credentials, like `dbPassword`, `access_token` or `set-cookie`. */
+const redactedNames =
+	/(?:api[-_]?key|authorization|cookie|password|private[-_]?key|secret|token)$/i;
 
-/** Names to redact only when they match exactly, normalized to lowercase without `-` and `_`. */
-const sensitiveNames = new Set(["headers", "session", "pwd"]);
+const censor = "[redacted]";
 
 /**
- * Redacts every name which includes one of these, like `dbPassword`, `x-auth-token` or
- * `set-cookie`.
+ * For values that throw when they are read, like a getter, so that logging does not hide the
+ * original error.
  */
-const sensitiveNameParts = [
-	"apikey",
-	"authorization",
-	"cookie",
-	"credential",
-	"jwt",
-	"passphrase",
-	"passwd",
-	"password",
-	"privatekey",
-	"secret",
-	"sessionid",
-	"token",
-];
+const unserializable = "[unserializable]";
 
 /** Objects like sockets refer to large parts of the process. */
-const maxDepth = 16;
+const maxDepth = 8;
 
-function isSensitiveName(name: string): boolean {
-	const normalized = name.toLowerCase().replaceAll(/[-_]/g, "");
-	return (
-		sensitiveNames.has(normalized) || sensitiveNameParts.some((part) => normalized.includes(part))
+function hasToJson(value: object): value is { toJSON: () => unknown } {
+	return "toJSON" in value && typeof value.toJSON === "function";
+}
+
+/** Does not read the values of redacted fields. */
+function readFields(value: object): Record<string, unknown> {
+	const fields: Record<string, unknown> = {};
+
+	for (const name of Object.keys(value)) {
+		try {
+			fields[name] = redactedNames.test(name) ? censor : (value as Record<string, unknown>)[name];
+		} catch {
+			fields[name] = unserializable;
+		}
+	}
+
+	return fields;
+}
+
+/** Returns the fields to log for objects whose own properties don't include them. */
+function unwrap(value: object): unknown {
+	// oxlint-disable-next-line unicorn/no-instanceof-builtins -- `Error.isError()` is not in the configured `lib`.
+	if (value instanceof Error) {
+		/** These are not enumerable. */
+		return {
+			...readFields(value),
+			type: value.name,
+			message: value.message,
+			stack: value.stack,
+			cause: value.cause,
+			errors: "errors" in value ? value.errors : undefined,
+		};
+	}
+
+	if (value instanceof Headers) {
+		return Object.fromEntries(value);
+	}
+
+	if (value instanceof Request) {
+		return { method: value.method, url: value.url, headers: value.headers };
+	}
+
+	if (value instanceof Response) {
+		return { status: value.status, url: value.url, headers: value.headers };
+	}
+
+	if (hasToJson(value)) {
+		return value.toJSON();
+	}
+
+	return value;
+}
+
+function sanitizeValue(value: unknown, ancestors: Array<object>): unknown {
+	if (typeof value === "bigint") {
+		return String(value);
+	}
+
+	if (typeof value !== "object" || value == null) {
+		return value;
+	}
+
+	if (ancestors.includes(value)) {
+		return "[circular]";
+	}
+
+	if (ancestors.length > maxDepth) {
+		return "[truncated]";
+	}
+
+	let unwrapped: unknown;
+
+	try {
+		unwrapped = unwrap(value);
+	} catch {
+		return unserializable;
+	}
+
+	if (typeof unwrapped !== "object" || unwrapped == null) {
+		return typeof unwrapped === "bigint" ? String(unwrapped) : unwrapped;
+	}
+
+	const path = [...ancestors, value];
+
+	if (Array.isArray(unwrapped)) {
+		return unwrapped.map((item) => sanitizeValue(item, path));
+	}
+
+	return sanitizeFields(unwrapped, path);
+}
+
+function sanitizeFields(fields: object, path: Array<object>): Record<string, unknown> {
+	return Object.fromEntries(
+		Object.entries(readFields(fields)).map(([name, value]) => [name, sanitizeValue(value, path)]),
 	);
 }
 
 /**
- * Removes credentials, query and fragment from urls, also when they are part of a longer text.
- * Other credentials in text cannot be detected, so never include them in error messages.
+ * Redacts credentials at any depth, and converts errors, headers, requests and responses to plain
+ * objects, which `JSON.stringify()` would write as `{}`. Does not change text, like urls or error
+ * messages.
  */
-export function sanitizeText(text: string): string {
-	return text
-		.replaceAll(/:\/\/[^\s"<>`/?#]*@/g, "://")
-		.replaceAll(/(:\/\/[^\s"<>`?#]*)[?#][^\s"<>`]*/g, "$1")
-		.replace(/^(\/[^\s?#]*)[?#]\S*$/, "$1");
-}
-
-export function serializeRequest(request: Request) {
-	return { method: request.method, url: new URL(request.url).pathname };
-}
-
-function getErrorType(error: Error): string {
-	/** Subclasses often don't set `name`. */
-	return error.name === "Error" ? error.constructor.name : error.name;
-}
-
-function sanitizeValue(value: unknown, ancestors: Array<object>): unknown {
-	if (typeof value === "string") return sanitizeText(value);
-	if (typeof value === "function") return undefined;
-	if (typeof value === "bigint") return value.toString();
-	if (value === null || typeof value !== "object") return value;
-	if (value instanceof Headers) return censor;
-	if (value instanceof Request) return serializeRequest(value);
-	if (value instanceof Response) return { statusCode: value.status };
-	if (value instanceof URL) return value.pathname;
-	if (value instanceof Date) return value.toJSON();
-	if (ancestors.includes(value)) return "[Circular]";
-	if (ancestors.length >= maxDepth) return "[Truncated]";
-
-	const path = [...ancestors, value];
-
-	if (Array.isArray(value)) return Array.from(value, (item) => sanitizeValue(item, path));
-
-	if (value instanceof Error) {
-		return {
-			...sanitizeFields(value, path),
-			/** These are not enumerable. */
-			type: getErrorType(value),
-			message: sanitizeText(value.message),
-			stack: sanitizeValue(value.stack, path),
-			cause: sanitizeValue(value.cause, path),
-			errors: "errors" in value ? sanitizeValue(value.errors, path) : undefined,
-		};
-	}
-
-	const prototype: unknown = Object.getPrototypeOf(value);
-	if (prototype !== Object.prototype && prototype !== null) return "[Object]";
-
-	return sanitizeFields(value, path);
-}
-
-function sanitizeFields(value: object, path: Array<object>): Record<string, unknown> {
-	const fields: Record<string, unknown> = Object.create(null);
-	for (const name of Object.keys(value)) {
-		/** Checks the name first, to not read the values of sensitive fields. */
-		fields[name] = isSensitiveName(name)
-			? censor
-			: sanitizeValue((value as Record<string, unknown>)[name], path);
-	}
-	return fields;
-}
-
-/**
- * Redacts credentials at any depth, and converts errors and Web API objects to plain objects, which
- * `JSON.stringify()` would write as `{}`.
- */
-export function sanitize(value: unknown): unknown {
-	return sanitizeValue(value, []);
+export function sanitize(record: object): Record<string, unknown> {
+	return sanitizeFields(record, [record]);
 }
