@@ -100,8 +100,13 @@ export default defineNuxtConfig({
 		// Traefik handles response compression at the ingress.
 		compressPublicAssets: false,
 	},
-	routeRules:
-		site.bots === "enabled" ? {} : { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
+	routeRules: {
+		...(site.bots === "enabled"
+			? {}
+			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } }),
+		/** Keep serving the imprint when the imprint service is temporarily unavailable. */
+		"/api/imprint/**": { swr: 3600 },
+	},
 	typescript: {
 		shim: false,
 		strict: true,
