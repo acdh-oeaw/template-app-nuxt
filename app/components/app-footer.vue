@@ -8,11 +8,12 @@ import { NuxtLinkLocale } from "#components";
 
 const t = useTranslations();
 
-const links = computed(() => {
-	return {
-		imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
-	} satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>;
-});
+const links = computed(
+	() =>
+		({
+			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
+		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
+);
 </script>
 
 <template>

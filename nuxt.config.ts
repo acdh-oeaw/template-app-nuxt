@@ -22,9 +22,9 @@ const browserTargets = {
 	ios: "17.5",
 };
 
-const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
-	return `${browser}${version}`;
-});
+const buildTarget = Object.entries(browserTargets).map(
+	([browser, version]) => `${browser}${version}`,
+);
 
 /** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
 const lightningcssTargets = Object.fromEntries(
@@ -114,6 +114,7 @@ export default defineNuxtConfig({
 		tsConfig: {
 			include: [
 				"../*.config.ts",
+				"../config/**/*.ts",
 				"../i18n/*.config.ts",
 				"../e2e/**/*.ts",
 				"../scripts/**/*.ts",

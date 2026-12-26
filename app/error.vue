@@ -23,18 +23,14 @@ const { error } = defineProps<{
 const t = useTranslations();
 const localePath = useLocalePath();
 
-const isNotFoundPage = computed(() => {
-	return "statusCode" in error && error.statusCode === 404;
-});
+const isNotFoundPage = computed(() => "statusCode" in error && error.statusCode === 404);
 
 /** `error.vue` is _not_ wrapped in default layout out of the box. */
 useHead({
-	titleTemplate: computed(() => {
-		return ["%s", t("DefaultLayout.meta.title")].join(" | ");
-	}),
-	title: computed(() => {
-		return isNotFoundPage.value ? t("NotFoundPage.meta.title") : t("ErrorPage.meta.title");
-	}),
+	titleTemplate: computed(() => ["%s", t("DefaultLayout.meta.title")].join(" | ")),
+	title: computed(() =>
+		isNotFoundPage.value ? t("NotFoundPage.meta.title") : t("ErrorPage.meta.title"),
+	),
 });
 
 useSeoMeta({

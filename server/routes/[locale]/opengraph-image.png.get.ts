@@ -28,6 +28,7 @@ async function createImages() {
 		const title = t("DefaultLayout.meta.title");
 		const description = t("DefaultLayout.meta.description");
 
+		// oxlint-disable-next-line no-await-in-loop -- images are only rendered once.
 		const svg = await satori(
 			{
 				type: "div",
@@ -106,6 +107,7 @@ async function createImages() {
 			},
 		);
 
+		// oxlint-disable-next-line no-await-in-loop -- images are only rendered once.
 		const png = await sharp(Buffer.from(svg)).png().toBuffer();
 		images.set(locale, png);
 	}

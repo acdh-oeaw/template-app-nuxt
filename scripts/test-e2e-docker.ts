@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
 function exec(command: string, args: Array<string>): string {
-	return execFileSync(command, args, { cwd: projectRoot, encoding: "utf8" }).trim();
+	return execFileSync(command, args, { cwd: projectRoot, encoding: "utf-8" }).trim();
 }
 
 /** Use the node.js and pnpm versions resolved from the `devEngines` ranges, like in CI. */
@@ -45,5 +45,7 @@ const result = spawnSync(
 		},
 	},
 );
-if (result.error) throw result.error;
+if (result.error) {
+	throw result.error;
+}
 process.exitCode = result.status ?? 1;
