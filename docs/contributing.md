@@ -201,8 +201,8 @@ client with Vue Query, Typesense search, or Vitest with Nuxt Test Utils to an ex
 
 ## How to deploy
 
-Configure the GitHub environment before the first deployment. Pushes to `main` use
-`production`. A manually dispatched build from `develop` uses `development`.
+Configure the GitHub environment before the first deployment. Pushes to `main` deploy to
+`production`, and pushes to `develop` deploy to `development`.
 
 - Set the ACDH imprint endpoint through `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL`. Set
   `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=enabled` if the project uses Redmine imprint settings.
@@ -214,14 +214,14 @@ Configure the GitHub environment before the first deployment. Pushes to `main` u
   the `KUBE_NAMESPACE` GitHub variable to that namespace.
 - Adjust the [`app_name`](../.github/workflows/build-deploy.yaml#L36), which will be the name of the
   deployment in the above namespace.
-- Optionally set the `PUBLIC_URL` GitHub variable to the application's public URL (e.g.
-  "https://my-app.acdh-dev.oeaw.ac.at"), and set the `KUBE_INGRESS_BASE_DOMAIN` to the public URL's
-  base domain (e.g. "acdh-dev.oeaw.ac.at").
+- Set the required `PUBLIC_URL` GitHub variable to the application's public URL (e.g.
+  "https://my-app.acdh-dev.oeaw.ac.at"). When deploying both `main` and `develop`, set it separately
+  in the `production` and `development` GitHub environments.
 - When deploying to a production domain (i.e. a domain not ending in "acdh-dev.oeaw.ac.at"), set
   `HELM_UPGRADE_EXTRA_ARGS` to
   `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'` for "acdh.oeaw.ac.at"
   domains, or to `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'` for
-  any other non-OEAW domains, and ensure `KUBE_INGRESS_BASE_DOMAIN` is set correctly.
+  any other non-OEAW domains.
 - Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at) issue tracker, and
   set the required `SERVICE_ID` GitHub repository variable to the issue number. Validation fails
   until it is set. The deployment workflow passes this value to the image build and uses it to label
