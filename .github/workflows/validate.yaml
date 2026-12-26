@@ -2,15 +2,17 @@ name: Validate
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-validate
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
 
 on:
   pull_request:
     branches:
       - main
+      - develop
   push:
     branches:
       - main
+      - develop
   workflow_dispatch:
     inputs:
       update-snapshots:
