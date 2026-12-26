@@ -89,8 +89,8 @@ pnpm run test:e2e
 
 `pnpm test` tests the CI snapshot update script. The E2E server starts the built output directly
 and exercises the application settings embedded at build time. To exercise analytics locally, set a Matomo URL and ID before both building and testing;
-the browser test intercepts tracking requests. In CI, the analytics test is skipped until
-the `NUXT_PUBLIC_APP_MATOMO_ID` GitHub variable is set.
+the browser test intercepts tracking requests. In the test container, which CI also uses, the
+analytics test always runs, with a fake Matomo ID.
 
 Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
 Ordinary runs never create or update baselines. With Docker Engine (or Docker Desktop) and Docker
@@ -115,10 +115,10 @@ The source is mounted read-only and copied into a temporary container directory,
 `test-results` are written back to the checkout. The container is removed after the run. The wrapper
 uses the current user's UID/GID; `DOCKER_UID` and `DOCKER_GID` can override them.
 
-Use the same imprint and analytics settings as CI in `.env.local` or the shell environment. Shell
+Use the same imprint settings as CI in `.env.local` or the shell environment. Shell
 values are forwarded to the container. The container sets the base URL to `http://localhost:3000`
 and disables bots and custom imprints to match validation. GitHub validation uses the ACDH
-imprint service by default with service ID `1` to request the generic imprint.
+imprint service by default, with the service ID from the `SERVICE_ID` GitHub repository variable.
 
 Open the saved HTML report with `pnpm exec playwright show-report playwright-report/html`.
 
@@ -206,7 +206,8 @@ Configure the GitHub environment before the first deployment. Pushes to `main` u
 
 - Set the ACDH imprint endpoint through `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL`. Set
   `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=enabled` if the project uses Redmine imprint settings.
-- Set `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID` to enable analytics.
+- Set the `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID` GitHub variables to enable
+  analytics, either for the repository or for a single environment. Validation does not use the ID.
 
 - Ask a sysadmin to create a new ACDH Kubernetes project.
 - Create a new namespace in that project via [Rancher](https://rancher.acdh-dev.oeaw.ac.at), and set
