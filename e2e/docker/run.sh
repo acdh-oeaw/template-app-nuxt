@@ -12,6 +12,7 @@ tar -C /source \
   --exclude=./.pnpm-store \
   --exclude=./.nuxt \
   --exclude=./.output \
+  --exclude=./.e2e \
   --exclude=./.nitro \
   --exclude=./.cache \
   --exclude=./.data \
@@ -24,5 +25,4 @@ tar -C /source \
 cd "$workdir"
 ln -s /snapshots e2e/snapshots
 pnpm install --frozen-lockfile --no-runtime
-pnpm run build
 exec pnpm run test:e2e --output=/test-results/artifacts "$@"

@@ -29,6 +29,7 @@ dist
 .output/
 
 # playwright
+/.e2e/
 /blob-report/
 /playwright/.cache/
 /playwright-report/

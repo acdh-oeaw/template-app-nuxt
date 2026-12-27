@@ -1,20 +1,9 @@
-import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { loadEnvFile } from "node:process";
 
 import { defineConfig, devices } from "@playwright/test";
 import isCI from "is-in-ci";
 
-// Load env files here so the VS Code Playwright extension also picks them up.
-for (const fileName of [".env.test.local", ".env.local", ".env.test", ".env"]) {
-	const filePath = join(import.meta.dirname, "..", fileName);
-	if (existsSync(filePath)) {
-		loadEnvFile(filePath);
-	}
-}
-
-const port = Number(process.env.PORT) || 3000;
-const baseUrl = `http://localhost:${String(port)}`;
+import { baseUrl, isPortPinned } from "#/e2e/lib/environment.ts";
 
 export default defineConfig({
 	testDir: "../e2e",
@@ -64,9 +53,11 @@ export default defineConfig({
 		// },
 	],
 	webServer: {
-		command: `node ./e2e/lib/start-production-server.ts ${String(port)}`,
+		/** Builds the app with the settings from `environment.ts`, and starts it. */
+		command: "node ./e2e/lib/start-server.ts",
 		cwd: join(import.meta.dirname, ".."),
 		url: baseUrl,
-		reuseExistingServer: !isCI,
+		timeout: 5 * 60 * 1000,
+		reuseExistingServer: !isCI && isPortPinned,
 	},
 });
