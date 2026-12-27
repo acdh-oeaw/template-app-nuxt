@@ -38,6 +38,13 @@ const lightningcssTargets = Object.fromEntries(
 const { resolve: fromRoot } = createResolver(import.meta.url);
 
 export default defineNuxtConfig({
+	$env: {
+		/** Keeps the build for the end-to-end tests apart from the dev server and regular builds. */
+		e2e: {
+			buildDir: ".e2e/nuxt",
+			nitro: { output: { dir: fromRoot("./.e2e/output") } },
+		},
+	},
 	appConfig: {
 		app,
 		site: { baseUrl: site.baseUrl },
