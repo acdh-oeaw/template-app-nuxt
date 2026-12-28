@@ -1,6 +1,8 @@
-/** Names of fields and headers with credentials, like `dbPassword`, `access_token` or `set-cookie`. */
-const redactedNames =
-	/(?:api[-_]?key|authorization|cookie|password|private[-_]?key|secret|token)$/i;
+/**
+ * Names of fields and headers with credentials, in lowercase. Only matches whole names, so add
+ * those of each secret which the app uses.
+ */
+const redactedNames = new Set(["authorization", "cookie", "password", "set-cookie"]);
 
 const censor = "[redacted]";
 
@@ -23,7 +25,9 @@ function readFields(value: object): Record<string, unknown> {
 
 	for (const name of Object.keys(value)) {
 		try {
-			fields[name] = redactedNames.test(name) ? censor : (value as Record<string, unknown>)[name];
+			fields[name] = redactedNames.has(name.toLowerCase())
+				? censor
+				: (value as Record<string, unknown>)[name];
 		} catch {
 			fields[name] = unserializable;
 		}

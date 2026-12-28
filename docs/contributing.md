@@ -60,6 +60,12 @@ types, and enums at startup. If a setting also needs a refinement such as a none
 reuse its Valibot schema to validate the resolved value in a server startup plugin.
 [Nuxt Runtime Config validation](https://nuxt.com/docs/4.x/guide/going-further/runtime-config#validating-with-a-schema)
 
+### Logging credentials
+
+When adding a secret which could end up in a log record, like a field or header with a token, add its
+name in lowercase to `redactedNames` in [`sanitize.ts`](../server/utils/sanitize.ts). It matches whole
+names, in any case and at any depth, so `password` does not cover `dbPassword`.
+
 ## Local development
 
 Install dependencies:
