@@ -118,8 +118,10 @@ jobs:
         uses: docker/metadata-action@v6
         with:
           images: ${{ needs.env.outputs.registry }}/${{ needs.env.outputs.image }}
+          # environments build different images of the same commit, so the commit is not a unique tag.
+          # the prefix must match `container_tags_prefix` in the `deploy` job.
           tags: |
-            type=raw,value={{sha}}
+            type=raw,value={{sha}},prefix=${{ needs.env.outputs.environment }}-
             type=ref,event=branch
 
       - name: Build and push docker image
@@ -151,6 +153,7 @@ jobs:
     with:
       environment: ${{ needs.env.outputs.environment }}
       DOCKER_TAG: ${{ needs.env.outputs.registry }}/${{ needs.env.outputs.image }}
+      container_tags_prefix: "${{ needs.env.outputs.environment }}-"
       APP_NAME: "${{ needs.env.outputs.app_name }}"
       APP_ROOT: "/"
       SERVICE_ID: "${{ needs.vars.outputs.service_id }}"
