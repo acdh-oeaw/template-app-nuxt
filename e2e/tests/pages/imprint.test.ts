@@ -14,9 +14,9 @@ test.describe("imprint page", () => {
 			const { indexPage, i18n } = await createIndexPage("en");
 			const { page } = indexPage;
 
-			await page.route(imprintUrl, (route) => {
-				return route.fulfill({ status, body: "Upstream service error" });
-			});
+			await page.route(imprintUrl, (route) =>
+				route.fulfill({ status, body: "Upstream service error" }),
+			);
 			await indexPage.goto();
 			await expect(
 				page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
@@ -33,9 +33,7 @@ test.describe("imprint page", () => {
 		const { indexPage, i18n } = await createIndexPage("en");
 		const { page } = indexPage;
 
-		await page.route(imprintUrl, (route) => {
-			return route.abort("connectionrefused");
-		});
+		await page.route(imprintUrl, (route) => route.abort("connectionrefused"));
 		await indexPage.goto();
 		await expect(
 			page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
@@ -53,9 +51,9 @@ test.describe("imprint page", () => {
 		const { indexPage, i18n } = await createIndexPage("en");
 		const { page } = indexPage;
 
-		await page.route(imprintUrl, (route) => {
-			return route.fulfill({ status: 200, body: "<p>Legal disclosure</p>" });
-		});
+		await page.route(imprintUrl, (route) =>
+			route.fulfill({ status: 200, body: "<p>Legal disclosure</p>" }),
+		);
 		await indexPage.goto();
 		await expect(
 			page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
@@ -63,9 +61,9 @@ test.describe("imprint page", () => {
 		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 		await expect(page.getByRole("main")).toContainText("Legal disclosure");
 
-		await page.route(imprintUrl, (route) => {
-			return route.fulfill({ status: 503, body: "Upstream service error" });
-		});
+		await page.route(imprintUrl, (route) =>
+			route.fulfill({ status: 503, body: "Upstream service error" }),
+		);
 		await page
 			.getByRole("link", { name: i18n.t("LocaleSwitcher.switch-locale", { locale: "German" }) })
 			.click();

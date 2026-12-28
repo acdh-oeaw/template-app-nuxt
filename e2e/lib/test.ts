@@ -1,4 +1,3 @@
-import { createUrl, isNonEmptyString } from "@acdh-oeaw/lib";
 import { test as base } from "@playwright/test";
 
 import { defaultLocale, type Locale } from "#/app/config/i18n.config.ts";
@@ -8,8 +7,6 @@ import { ImprintPage } from "#/e2e/lib/fixtures/imprint-page.ts";
 import { IndexPage } from "#/e2e/lib/fixtures/index-page.ts";
 
 interface Fixtures {
-	beforeEachTest: void;
-
 	createAccessibilityScanner: () => Promise<AccessibilityScanner>;
 	createI18n: (locale?: Locale) => Promise<I18n>;
 	createImprintPage: (locale?: Locale) => Promise<WithI18n<{ imprintPage: ImprintPage }>>;
@@ -17,45 +14,12 @@ interface Fixtures {
 }
 
 export const test = base.extend<Fixtures>({
-	/** @see {@link https://playwright.dev/docs/test-fixtures#adding-global-beforeeachaftereach-hooks} */
-	beforeEachTest: [
-		async ({ context }, use) => {
-			const baseUrl = process.env.NUXT_PUBLIC_APP_MATOMO_BASE_URL;
-
-			if (isNonEmptyString(baseUrl)) {
-				/**
-				 * If we were to block loading the actual matomo javascript snippet, we would need to check
-				 * if `windows._paq` was pushed to (because no requests to `matomo.php` would be
-				 * dispatched).
-				 */
-				// const scriptUrl = String(createUrl({ baseUrl: baseUrl, pathname: "/matomo.js" }));
-
-				// await context.route(scriptUrl, (route) => {
-				// 	return route.fulfill({ status: 200, body: "" });
-				// });
-
-				const trackingUrl = String(createUrl({ baseUrl: baseUrl, pathname: "/matomo.php**" }));
-
-				await context.route(trackingUrl, (route) => {
-					return route.fulfill({ status: 204, body: "" });
-				});
-			}
-
-			await use();
-		},
-		{ auto: true },
-	],
-
 	async createAccessibilityScanner({ page }, use) {
-		await use(() => {
-			return createAccessibilityScanner(page);
-		});
+		await use(() => createAccessibilityScanner(page));
 	},
 
 	async createI18n({ page }, use) {
-		await use((locale = defaultLocale) => {
-			return createI18n(page, locale);
-		});
+		await use((locale = defaultLocale) => createI18n(page, locale));
 	},
 
 	async createImprintPage({ page }, use) {

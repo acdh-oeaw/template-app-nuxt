@@ -8,13 +8,13 @@ import { files, locales } from "#/app/config/i18n.config.ts";
 interface Options {
 	baseUrl: string;
 	bots: "disabled" | "enabled";
-	dynamicSitemapPaths: () => string[] | Promise<string[]>;
+	dynamicSitemapPaths: () => Array<string> | Promise<Array<string>>;
 }
 
-function collectPaths(pages: NuxtPage[], parent = ""): string[] {
+function collectPaths(pages: Array<NuxtPage>, parent = ""): Array<string> {
 	return pages.flatMap((page) => {
 		const path = page.path.startsWith("/") ? page.path : `${parent}/${page.path}`;
-		const concrete = !page.redirect && !path.includes(":") && path !== "/";
+		const concrete = page.redirect == null && !path.includes(":") && path !== "/";
 		const normalized = path.replace(/\/$/, "");
 		return [...(concrete ? [normalized] : []), ...collectPaths(page.children ?? [], normalized)];
 	});
@@ -31,7 +31,7 @@ export default function siteMetadata({ baseUrl, bots, dynamicSitemapPaths }: Opt
 				...locales.map((locale) => `/${locale}/opengraph-image.png`),
 			]);
 
-			let resolvedPages: NuxtPage[] = [];
+			let resolvedPages: Array<NuxtPage> = [];
 			nuxt.hook("pages:resolved", (pages) => {
 				resolvedPages = pages;
 			});
@@ -58,7 +58,7 @@ export default function siteMetadata({ baseUrl, bots, dynamicSitemapPaths }: Opt
 						}
 						paths.add(url.pathname);
 					}
-					return `export default { ...${JSON.stringify(site)}, paths: ${JSON.stringify([...paths].sort())} as string[] };`;
+					return `export default { ...${JSON.stringify(site)}, paths: ${JSON.stringify([...paths].toSorted())} as string[] };`;
 				},
 			});
 

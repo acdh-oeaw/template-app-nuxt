@@ -5,7 +5,9 @@ import { locales } from "#/app/config/i18n.config.ts";
 export default defineNuxtModule({
 	setup(_options, nuxt) {
 		nuxt.hook("nitro:config", (config) => {
-			if (!config.static) return;
+			if (config.static !== true) {
+				return;
+			}
 
 			config.prerender ??= {};
 			config.prerender.routes ??= [];

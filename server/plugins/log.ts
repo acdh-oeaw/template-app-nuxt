@@ -1,7 +1,6 @@
 import { definePlugin } from "nitro";
-import pino from "pino";
 
-const logger = pino();
+import { logger } from "#/server/utils/log.ts";
 
 const healthCheckPaths = new Set(["/api/health/live", "/api/health/ready"]);
 
@@ -40,11 +39,14 @@ export default definePlugin((nitroApp) => {
 
 		const startTime = startTimes.get(event);
 
-		logger.info({
-			req: serializeRequest(event.req),
-			res: { statusCode: response.status },
-			responseTime: startTime == null ? undefined : Math.round(performance.now() - startTime),
-		});
+		logger.info(
+			{
+				req: serializeRequest(event.req),
+				res: { statusCode: response.status },
+				responseTime: startTime == null ? undefined : Math.round(performance.now() - startTime),
+			},
+			"Request completed",
+		);
 	});
 
 	nitroApp.hooks.hook("error", (error, { event }) => {
@@ -53,9 +55,12 @@ export default definePlugin((nitroApp) => {
 			return;
 		}
 
-		logger.error({
-			err: error,
-			req: event == null ? undefined : serializeRequest(event.req),
-		});
+		logger.error(
+			{
+				err: error,
+				req: event == null ? undefined : serializeRequest(event.req),
+			},
+			"Request failed",
+		);
 	});
 });

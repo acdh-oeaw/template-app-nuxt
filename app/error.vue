@@ -24,16 +24,14 @@ const { error } = defineProps<{
 const t = useTranslations();
 const localePath = useLocalePath();
 
-const isNotFoundPage = computed(() => {
-	return "status" in error && error.status === 404;
-});
+const isNotFoundPage = computed(() => "status" in error && error.status === 404);
 
 /** The default layout renders inside this component and sets its own default title. */
 useHead(
 	{
-		title: computed(() => {
-			return isNotFoundPage.value ? t("NotFoundPage.meta.title") : t("ErrorPage.meta.title");
-		}),
+		title: computed(() =>
+			isNotFoundPage.value ? t("NotFoundPage.meta.title") : t("ErrorPage.meta.title"),
+		),
 	},
 	{ tagPriority: "high" },
 );

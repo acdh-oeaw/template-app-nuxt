@@ -22,9 +22,9 @@ const browserTargets = {
 	ios: "17.5",
 };
 
-const buildTarget = Object.entries(browserTargets).map(([browser, version]) => {
-	return `${browser}${version}`;
-});
+const buildTarget = Object.entries(browserTargets).map(
+	([browser, version]) => `${browser}${version}`,
+);
 
 /** Lightning css encodes versions as `(major << 16) | (minor << 8) | patch`. */
 const lightningcssTargets = Object.fromEntries(
@@ -38,6 +38,13 @@ const lightningcssTargets = Object.fromEntries(
 const { resolve: fromRoot } = createResolver(import.meta.url);
 
 export default defineNuxtConfig({
+	$env: {
+		/** Keeps the build for the end-to-end tests apart from the dev server and regular builds. */
+		e2e: {
+			buildDir: ".e2e/nuxt",
+			nitro: { output: { dir: fromRoot("./.e2e/output") } },
+		},
+	},
 	appConfig: {
 		app,
 		site: { baseUrl: site.baseUrl },
@@ -96,8 +103,13 @@ export default defineNuxtConfig({
 		// Traefik handles response compression at the ingress.
 		compressPublicAssets: false,
 	},
-	routeRules:
-		site.bots === "enabled" ? {} : { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } },
+	routeRules: {
+		...(site.bots === "enabled"
+			? {}
+			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } }),
+		/** Keep serving the imprint when the imprint service is temporarily unavailable. */
+		"/api/imprint/**": { swr: 3600 },
+	},
 	typescript: {
 		shim: false,
 		strict: true,
@@ -105,6 +117,7 @@ export default defineNuxtConfig({
 		tsConfig: {
 			include: [
 				"../*.config.ts",
+				"../config/**/*.ts",
 				"../i18n/*.config.ts",
 				"../e2e/**/*.ts",
 				"../scripts/**/*.ts",

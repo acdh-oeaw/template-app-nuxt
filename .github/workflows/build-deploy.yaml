@@ -2,7 +2,7 @@ name: Build and deploy
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-build-deploy
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  cancel-in-progress: false
 
 on:
   workflow_call:
@@ -18,9 +18,6 @@ jobs:
     steps:
       - name: Derive environment from git ref
         id: environment
-        # pass github context values via env instead of interpolating `${{ }}` into the script.
-        env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             ENVIRONMENT="production"
@@ -28,9 +25,6 @@ jobs:
           elif [ "$GITHUB_REF" = "refs/heads/develop" ]; then
             ENVIRONMENT="development"
             APP_NAME_SUFFIX="-development"
-          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
-            ENVIRONMENT="pr/$PR_NUMBER"
-            APP_NAME_SUFFIX="-pr-$PR_NUMBER"
           else
             exit 1
           fi
@@ -53,15 +47,13 @@ jobs:
       - name: Generate public URL
         id: public_url
         env:
-          APP_NAME: ${{ needs.env.outputs.app_name }}
           PUBLIC_URL: ${{ vars.PUBLIC_URL }}
-          KUBE_INGRESS_BASE_DOMAIN: ${{ vars.KUBE_INGRESS_BASE_DOMAIN }}
           KUBE_NAMESPACE: ${{ vars.KUBE_NAMESPACE }}
           IMPRINT_SERVICE_BASE_URL: ${{ vars.NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}
           SERVICE_ID: ${{ vars.SERVICE_ID }}
         run: |
           missing=0
-          for name in KUBE_NAMESPACE KUBE_INGRESS_BASE_DOMAIN IMPRINT_SERVICE_BASE_URL; do
+          for name in KUBE_NAMESPACE PUBLIC_URL IMPRINT_SERVICE_BASE_URL; do
             if [ -z "${!name}" ]; then
               echo "::error::Missing deployment variable: $name"
               missing=1
@@ -75,7 +67,7 @@ jobs:
             exit 1
           fi
 
-          printf 'PUBLIC_URL=%s\n' "${PUBLIC_URL:-https://$APP_NAME.$KUBE_INGRESS_BASE_DOMAIN}" >> "$GITHUB_OUTPUT"
+          printf 'PUBLIC_URL=%s\n' "$PUBLIC_URL" >> "$GITHUB_OUTPUT"
           printf 'SERVICE_ID=%s\n' "$SERVICE_ID" >> "$GITHUB_OUTPUT"
     outputs:
       public_url: ${{ steps.public_url.outputs.PUBLIC_URL }}

@@ -8,11 +8,12 @@ import { NuxtLinkLocale } from "#components";
 
 const t = useTranslations();
 
-const links = computed(() => {
-	return {
-		home: { href: { path: "/" }, label: t("AppHeader.links.home") },
-	} satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>;
-});
+const links = computed(
+	() =>
+		({
+			home: { href: { path: "/" }, label: t("AppHeader.links.home") },
+		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
+);
 </script>
 
 <template>
