@@ -39,9 +39,14 @@ environment variable prefixed with `NUXT_PUBLIC_`, and
 Each ACDH deployment environment gets its own build. Supply the settings above in
 `.env.local`, in the build environment, or as a Docker build secret. The
 [Valibot schema](../config/environment.ts) validates them when Nuxt loads its configuration.
-Changing these settings requires a rebuild. App code reads the public values through
-`useAppConfig()`.
+App code reads the public values through `useAppConfig()`.
 [Nuxt App Config](https://nuxt.com/docs/4.x/directory-structure/app/app-config)
+
+> [!IMPORTANT]
+>
+> These settings are fixed at build time, so changing them requires a rebuild. Nuxt usually lets
+> `NUXT_PUBLIC_*` variables override the public runtime config when the app starts, but these are not
+> part of it, so setting them on a running container has no effect.
 
 The site, imprint service, and Matomo URLs must use HTTP or HTTPS when supplied. The
 Matomo ID must be a positive integer when supplied. Analytics is disabled when its URL
