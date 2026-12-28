@@ -31,7 +31,7 @@ async function isFree(port: number): Promise<boolean> {
 	}
 }
 
-/** Finds a free port for the app, where the next port is free as well, for the Matomo server. */
+/** Finds a free port for the app, where the next port is free as well, for the stand-in server. */
 async function findFreePort(): Promise<number> {
 	for (;;) {
 		const server = await listen(0);
@@ -52,13 +52,14 @@ if (!Number.isInteger(port) || port < 1 || port > 65_534) {
 	throw new Error("E2E_PORT must be an integer between 1 and 65534.");
 }
 
-export const matomoPort = port + 1;
+export const standInPort = port + 1;
 export const baseUrl = `http://localhost:${String(port)}`;
 
 /** Test workers and the web server inherit these, so the build and the tests use the same settings. */
 Object.assign(process.env, {
 	E2E_PORT: String(port),
 	NUXT_PUBLIC_APP_BASE_URL: baseUrl,
-	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(matomoPort)}`,
+	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
+	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
 	NUXT_PUBLIC_APP_MATOMO_ID: "1",
 });

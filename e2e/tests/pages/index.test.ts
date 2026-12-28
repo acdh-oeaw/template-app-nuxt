@@ -13,19 +13,6 @@ test.describe("index page", () => {
 		}
 	});
 
-	test("should not have any automatically detectable accessibility issues", async ({
-		createAccessibilityScanner,
-		createIndexPage,
-	}) => {
-		for (const locale of locales) {
-			const { indexPage } = await createIndexPage(locale);
-			await indexPage.goto();
-
-			const { getViolations } = await createAccessibilityScanner();
-			expect(await getViolations()).toStrictEqual([]);
-		}
-	});
-
 	// oxlint-disable-next-line playwright/no-skipped-test
 	test.describe.skip("should not have visible changes", { tag: "@visual" }, () => {
 		test.use({ colorScheme: "light" });

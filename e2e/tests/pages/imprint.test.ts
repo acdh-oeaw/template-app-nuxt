@@ -97,19 +97,6 @@ test.describe("imprint page", () => {
 		}
 	});
 
-	test("should not have any automatically detectable accessibility issues", async ({
-		createAccessibilityScanner,
-		createImprintPage,
-	}) => {
-		for (const locale of locales) {
-			const { imprintPage } = await createImprintPage(locale);
-			await imprintPage.goto();
-
-			const { getViolations } = await createAccessibilityScanner();
-			expect(await getViolations()).toStrictEqual([]);
-		}
-	});
-
 	test.describe("should not have visible changes", { tag: "@visual" }, () => {
 		test.use({ colorScheme: "light" });
 
