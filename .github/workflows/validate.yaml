@@ -121,6 +121,18 @@ jobs:
           echo "node=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
           echo "pnpm=$(pnpm --version)" >> "$GITHUB_OUTPUT"
 
+      - name: Create build environment
+        id: build_env
+        run: |
+          file="$RUNNER_TEMP/build.env"
+          printf '%s\n' \
+            "NUXT_PUBLIC_APP_BASE_URL='http://localhost:3000'" \
+            "NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL='https://imprint.acdh.oeaw.ac.at'" \
+            "NUXT_PUBLIC_APP_SERVICE_ID='1'" \
+            > "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "hash=$(sha256sum "$file" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+
       - name: Set up docker buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -132,9 +144,9 @@ jobs:
           build-args: |
             "NODE_VERSION=${{ steps.versions.outputs.node }}"
             "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
-            "NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000"
-            "NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at"
-            "NUXT_PUBLIC_APP_SERVICE_ID=1"
+            "BUILD_ENV_HASH=${{ steps.build_env.outputs.hash }}"
+          secret-files: |
+            "build_env=${{ steps.build_env.outputs.file }}"
           cache-from: type=gha
 
   build-deploy:

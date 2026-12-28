@@ -37,11 +37,16 @@ environment variable prefixed with `NUXT_PUBLIC_`, and
 ["secrets"](https://github.com/acdh-oeaw/template-app-nuxt/settings/secrets/actions) for all others.
 
 Each ACDH deployment environment gets its own build. Supply the settings above in
-`.env.local`, in the build environment, or as Docker build arguments. The
+`.env.local`, in the build environment, or as a Docker build secret. The
 [Valibot schema](../config/environment.ts) validates them when Nuxt loads its configuration.
-Changing these settings requires a rebuild. App code reads the public values through
-`useAppConfig()`.
+App code reads the public values through `useAppConfig()`.
 [Nuxt App Config](https://nuxt.com/docs/4.x/directory-structure/app/app-config)
+
+> [!IMPORTANT]
+>
+> These settings are fixed at build time, so changing them requires a rebuild. Nuxt usually lets
+> `NUXT_PUBLIC_*` variables override the public runtime config when the app starts, but these are not
+> part of it, so setting them on a running container has no effect.
 
 The site, imprint service, and Matomo URLs must use HTTP or HTTPS when supplied. The
 Matomo ID must be a positive integer when supplied. Analytics is disabled when its URL
@@ -53,7 +58,7 @@ issue number.
 The template defines no application secrets. When adding one, declare it under `runtimeConfig`
 outside `public` and supply the matching `NUXT_*` variable when the container starts. For example,
 declare `runtimeConfig.apiToken` and supply `NUXT_API_TOKEN`. Keep secret values out of app config
-and Docker build arguments.
+and the Docker build.
 
 Declare a required schema for each required runtime setting. Nuxt checks required values,
 types, and enums at startup. If a setting also needs a refinement such as a nonempty token,
@@ -164,15 +169,17 @@ installed version. `NODE_VERSION`, `PNPM_VERSION`, and `PLAYWRIGHT_VERSION` envi
 can override the test image versions.
 
 Production image builds receive `NODE_VERSION` and `PNPM_VERSION` automatically in the deployment
-workflow. Direct `docker build` calls must pass those two build arguments explicitly. For example:
+workflow, as well as all GitHub variables starting with `NUXT_PUBLIC_`, in a file which is mounted as a
+secret. Build secrets don't invalidate the Docker cache, so the hash of the file is a build argument.
+Direct `docker build` calls must pass these explicitly. The file is run as a shell script, so quote
+values with spaces or special characters. For example:
 
 ```bash
 docker build \
   --build-arg NODE_VERSION="$(node -p process.versions.node)" \
   --build-arg PNPM_VERSION="$(pnpm --version)" \
-  --build-arg NUXT_PUBLIC_APP_BASE_URL=http://localhost:3000 \
-  --build-arg NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=https://imprint.acdh.oeaw.ac.at \
-  --build-arg NUXT_PUBLIC_APP_SERVICE_ID="<service-id>" \
+  --build-arg BUILD_ENV_HASH="$(sha256sum .env.local | cut -d " " -f 1)" \
+  --secret id=build_env,src=.env.local \
   .
 ```
 
@@ -271,17 +278,17 @@ Validation does not run in an environment, so it can only read repository variab
   until it is set. The deployment workflow passes this value to the image build and uses it to label
   the deployed pods. Use the same value for
   `NUXT_PUBLIC_APP_SERVICE_ID` in your `.env.local` file.
-- Ensure required build args (prefixed with `NUXT_PUBLIC_`) are referenced in both the
-  [`Dockerfile`](../Dockerfile), as well as the [validation](../.github/workflows/validate.yaml) and
-  [deployment](../.github/workflows/build-deploy.yaml) pipelines, and set as
-  [GitHub variables](https://github.com/acdh-oeaw/template-app-nuxt/settings/variables/actions).
+- Set other variables of the [schema](../config/environment.ts) as
+  [GitHub variables](https://github.com/acdh-oeaw/template-app-nuxt/settings/variables/actions). The
+  deployment passes all variables starting with `NUXT_PUBLIC_` to the build. When adding a required
+  variable, also set it in both places of the [validation](../.github/workflows/validate.yaml) pipeline.
 - Ensure required runtime environment variables are referenced in the
   [validation](../.github/workflows/validate.yaml) and
   [deployment](../.github/workflows/build-deploy.yaml) pipelines, and set as
   [GitHub secrets](https://github.com/acdh-oeaw/template-app-nuxt/settings/secrets/actions). GitHub
   secrets need to be prefixed with `K8S_SECRET_` to be automatically copied to the runtime
-  environment. In case you need secrets in the Docker build context, you can
-  [mount a secret in the Dockerfile](https://docs.docker.com/build/building/secrets/).
+  environment. In case the Docker build needs actual secrets, you can
+  [mount another secret in the Dockerfile](https://docs.docker.com/build/building/secrets/).
 - the `NUXT_PUBLIC_APP_BOTS` variable defaults to "disabled", which signals to web crawlers that the
   website should not be indexed. Responses set an `x-robots-tag: noindex, nofollow` header.
   `robots.txt` allows all crawlers to fetch pages so they can see that header. For production
