@@ -1,4 +1,5 @@
-See [the documentation](./docs/contributing.md) for how to develop, test and deploy the app.
+The [readme](./readme.md) lists the scripts, and the documentation for how to develop, test and deploy
+the app.
 
 ## Logging
 
