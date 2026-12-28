@@ -33,6 +33,18 @@ test.describe("app", () => {
 		});
 	}
 
+	test("should set security headers", async ({ request }) => {
+		for (const pathname of ["/en", "/en/unknown", "/favicon.ico", "/api/health/live"]) {
+			const response = await request.get(pathname);
+			const headers = response.headers();
+
+			expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
+			expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+			expect(headers["x-content-type-options"]).toBe("nosniff");
+			expect(headers).not.toHaveProperty("x-powered-by");
+		}
+	});
+
 	test("should serve a sitemap.xml", async ({ request }) => {
 		const response = await request.get("/sitemap.xml");
 		const body = await response.body();

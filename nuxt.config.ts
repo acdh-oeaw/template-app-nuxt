@@ -108,9 +108,18 @@ export default defineNuxtConfig({
 		compressPublicAssets: false,
 	},
 	routeRules: {
-		...(site.bots === "enabled"
-			? {}
-			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } }),
+		"/**": {
+			headers: {
+				/**
+				 * Does not limit scripts, which would need a nonce for inline scripts. To allow another
+				 * site to embed the app, add it to `frame-ancestors`.
+				 */
+				"content-security-policy": "base-uri 'self'; frame-ancestors 'self'; object-src 'none'",
+				"referrer-policy": "strict-origin-when-cross-origin",
+				"x-content-type-options": "nosniff",
+				...(site.bots === "enabled" ? {} : { "x-robots-tag": "noindex, nofollow" }),
+			},
+		},
 		/** Keep serving the imprint when the imprint service is temporarily unavailable. */
 		"/api/imprint/**": { swr: 3600 },
 	},
