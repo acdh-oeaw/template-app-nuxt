@@ -54,5 +54,11 @@ defaults of the template.
 
 ## License
 
-The software is licensed under the [MIT License](./license). Logos included in this repository are
-excluded from the MIT License; all rights remain with their respective owners.
+The source code is licensed under the [MIT License](./license). This does not cover:
+
+- Logos and icons, which belong to their respective owners, and are listed in the
+  [license notice](./public/assets/images/license.txt). Remove or replace them when reusing this repository,
+  unless their owners have authorised you to use them. Add new logos to
+  [`public/assets/images/`](./public/assets/images/), and list icons in other folders in the notice.
+- The Inter font in [`public/assets/fonts/`](./public/assets/fonts/), which is licensed under the
+  [SIL Open Font License](./public/assets/fonts/license.txt).
