@@ -220,6 +220,15 @@ as the public routes and include each language version that should be indexed.
 Follow the [integration recipes](./integrations.md) to add CMS-backed static pages, an OpenAPI
 client with Vue Query, Typesense search, or Vitest with Nuxt Test Utils to an existing app.
 
+## Updates from the template
+
+Apps are copies of the template, so they don't get its later changes by themselves. Ask an agent to
+update the app with the [`update-template` skill](../.agents/skills/update-template/SKILL.md). It lists
+what changed since the `commit` in [`config/template.json`](../config/template.json), and picks the
+changes which concern the app. Apps created before the skill existed can copy its folder.
+
+This relies on every commit on `main` of the template being one logical change.
+
 ## How to deploy
 
 Configure the GitHub environment before the first deployment. Pushes to `main` deploy to
