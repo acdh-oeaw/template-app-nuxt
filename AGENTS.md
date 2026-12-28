@@ -3,7 +3,7 @@ the app.
 
 ## Logging
 
-Log in server code with `logger` from `server/utils/log.ts`, not with `console`.
+Log in server code with `logger` from `server/utils/log.ts`, not with `console`. See `docs/logging.md`.
 
 - When adding a secret that could end up in a log record, like a field or header with a token, add its
   name in lowercase to `redactedNames` in `server/utils/sanitize.ts`. It matches whole names, in any

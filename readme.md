@@ -43,6 +43,9 @@ defaults of the template.
 - [Internationalization](./docs/i18n.md): locales, and apps in one language
 - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, and the Docker
   image
+- [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
+- [Analytics](./docs/analytics.md)
+- [Imprint](./docs/imprint.md)
 - [Integrations](./docs/integrations.md): recipes for editorial pages, OpenAPI with Vue Query, Typesense
   search, and Vitest
 - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions

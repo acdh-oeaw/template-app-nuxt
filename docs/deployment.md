@@ -29,13 +29,32 @@ gh workflow run build-deploy.yaml --ref main
 
    To also deploy the `develop` branch, create a `development` environment with its own `PUBLIC_URL`.
 
-4. For a domain which does not end in `acdh-dev.oeaw.ac.at`, set the
+4. [Protect the environments](#protect-the-environments).
+5. For a domain which does not end in `acdh-dev.oeaw.ac.at`, set the
    [certificate issuer](#domains-and-certificates).
-5. Optionally, change the `app_name` in the [workflow](../.github/workflows/build-deploy.yaml), which is
+6. Optionally, change the `app_name` in the [workflow](../.github/workflows/build-deploy.yaml), which is
    the name of the deployment in the namespace.
-6. Push to `main`. If the image cannot be pulled, set the visibility of the package in the GitHub
+7. Push to `main`. If the image cannot be pulled, set the visibility of the package in the GitHub
    container registry to public, and run the workflow again. The repository must be public as well.
-7. Before launching on a public domain, allow [search engines](#search-engines).
+8. Before launching on a public domain, allow [search engines](#search-engines).
+
+### Protect the environments
+
+Only allow the branch which deploys to an environment to use it, so that workflows on other branches
+cannot read its secrets:
+
+```bash
+gh api --method PUT "repos/{owner}/{repo}/environments/production" --input - \
+  <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+gh api --method POST "repos/{owner}/{repo}/environments/production/deployment-branch-policies" \
+  -f name=main
+```
+
+For the `development` environment, do the same with the `develop` branch.
+
+This only protects secrets which are set on the environment. Workflows on any branch can still read
+secrets of the repository and the organization, like `KUBE_CONFIG`. Also protect the branches which
+deploy, so that changes need a pull request.
 
 ## Variables and secrets
 
@@ -58,8 +77,10 @@ All variables starting with `NUXT_PUBLIC_` are passed to the build, which valida
 [schema](../config/environment.ts). When adding a required one, also set it in both places of the
 [validation](../.github/workflows/validate.yaml) workflow.
 
-- `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`: set to `enabled` if the project uses Redmine imprint settings
-- `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID`: set both to enable analytics
+- `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`: set to `enabled` if the project uses Redmine settings for the
+  [imprint](./imprint.md)
+- `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID`: set both to enable
+  [analytics](./analytics.md)
 
 Variables which the app reads at runtime need the prefix `K8S_SECRET_`, which is removed in the container.
 For example, set the GitHub secret `K8S_SECRET_NUXT_API_TOKEN` to provide `NUXT_API_TOKEN`. If the
@@ -76,7 +97,8 @@ environment:
 - For domains outside of the OEAW:
   `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'`
 
-For a path on `www.oeaw.ac.at`, TLS is terminated before the cluster. Follow the comments in
+The ingress redirects http to https, and sets `strict-transport-security`. For a path on
+`www.oeaw.ac.at`, TLS is terminated before the cluster. Follow the comments in
 [`.github/auto-deploy-values.yaml`](../.github/auto-deploy-values.yaml).
 
 ## Search engines
