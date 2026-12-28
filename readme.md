@@ -1,10 +1,51 @@
 # App template
 
-Template repository for Nuxt apps.
+Template repository for Nuxt apps at the ACDH.
 
-## Development
+## Getting started
 
-See [documentation](./docs/contributing.md).
+Create `.env.local`, and set `NUXT_PUBLIC_APP_SERVICE_ID` to the number of the service issue in Redmine:
+
+```bash
+cp .env.local.example .env.local
+```
+
+Then install dependencies, and start the development server:
+
+```bash
+pnpm install
+pnpm run dev
+```
+
+In a new repository created from the template, ask an agent to set up the app. It follows the
+[`template-setup` skill](./.agents/skills/template-setup/SKILL.md), which names the app, and replaces the
+defaults of the template.
+
+## Scripts
+
+| Script                               | Purpose                                |
+| ------------------------------------ | -------------------------------------- |
+| `pnpm run dev`                       | Start the development server           |
+| `pnpm run build`, `pnpm run start`   | Build and start the app                |
+| `pnpm run format:fix`                | Format                                 |
+| `pnpm run lint:fix`                  | Lint code                              |
+| `pnpm run styles:fix`                | Lint styles                            |
+| `pnpm run types:check`               | Check types                            |
+| `pnpm test`                          | Run unit tests                         |
+| `pnpm run test:e2e`                  | Run end-to-end tests                   |
+| `pnpm run test:e2e:docker`           | Run end-to-end tests with visual tests |
+| `pnpm run test:e2e:update-snapshots` | Update the snapshots of visual tests   |
+
+## Documentation
+
+- [Development](./docs/development.md): local setup, environment variables, and the sitemap
+- [Testing](./docs/testing.md): end-to-end and visual tests
+- [Internationalization](./docs/i18n.md): locales, and apps in one language
+- [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, and the Docker
+  image
+- [Integrations](./docs/integrations.md): recipes for editorial pages, OpenAPI with Vue Query, Typesense
+  search, and Vitest
+- [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions
 
 ## License
 

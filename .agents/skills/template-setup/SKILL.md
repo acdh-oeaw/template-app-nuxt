@@ -19,10 +19,10 @@ Check for existing branding and deployment configuration before replacing defaul
    `i18n/messages/`. Update the site and manifest metadata and any starter-page copy that
    still names the template. Replace logos and icons when the project supplies branding.
    Keep the translation catalog even for a single-locale app. For one language with
-   unprefixed URLs, follow the [single-locale checklist](../../../docs/contributing.md#single-locale-apps),
+   unprefixed URLs, follow the [single-locale checklist](../../../docs/i18n.md#single-locale-apps),
    including its sitemap and Playwright changes.
-4. Follow the [local development and deployment guide](../../../docs/contributing.md)
-   for configuration. Create `.env.local` from `.env.local.example` if it is missing.
+4. Follow the [development](../../../docs/development.md) and
+   [deployment](../../../docs/deployment.md) guides for configuration. Create `.env.local` from `.env.local.example` if it is missing.
    Set `NUXT_PUBLIC_APP_SERVICE_ID` to the Redmine service ID. Installing dependencies and
    validation in CI fail without it, so ask for it instead of using a placeholder.
    Record any missing GitHub environment settings in the handoff. Production URL and
@@ -33,7 +33,7 @@ Check for existing branding and deployment configuration before replacing defaul
    Vue Query, or Typesense. Apps can add these integrations after setup.
 6. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
    `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
-   [Docker E2E workflow](../../../docs/contributing.md#how-to-test) to verify the production
+   [Docker E2E workflow](../../../docs/testing.md#visual-tests) to verify the production
    build and browser tests. If running Playwright directly, build the app first and choose
    an unused `PORT`, because the local runner can reuse a server already listening there.
    If branding or routing changes affect screenshots, regenerate them using the documented

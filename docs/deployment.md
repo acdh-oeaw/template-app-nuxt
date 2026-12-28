@@ -1,0 +1,107 @@
+# Deployment
+
+Pushes to `main` deploy to the `production` environment, and pushes to `develop` to the `development`
+environment, after the [validation](../.github/workflows/validate.yaml) passes. To redeploy, like after
+changing a variable, run the [workflow](../.github/workflows/build-deploy.yaml) by hand:
+
+```bash
+gh workflow run build-deploy.yaml --ref main
+```
+
+## Set up deployments
+
+1. Ask a sysadmin to create an ACDH Kubernetes project. Create a namespace in it with
+   [Rancher](https://rancher.acdh-dev.oeaw.ac.at).
+2. Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at). Its number is the
+   service ID, which labels the deployed pods, and selects the imprint.
+3. Set the required variables, see [Variables and secrets](#variables-and-secrets) for others.
+   Validation fails until `SERVICE_ID` is set.
+
+   ```bash
+   gh variable set SERVICE_ID --body "<service-id>"
+   gh variable set KUBE_NAMESPACE --body "<namespace>"
+   gh variable set NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL --body "https://imprint.acdh.oeaw.ac.at"
+
+   # creates the environment
+   gh api --method PUT "repos/{owner}/{repo}/environments/production"
+   gh variable set PUBLIC_URL --env production --body "https://my-app.acdh-dev.oeaw.ac.at"
+   ```
+
+   To also deploy the `develop` branch, create a `development` environment with its own `PUBLIC_URL`.
+
+4. For a domain which does not end in `acdh-dev.oeaw.ac.at`, set the
+   [certificate issuer](#domains-and-certificates).
+5. Optionally, change the `app_name` in the [workflow](../.github/workflows/build-deploy.yaml), which is
+   the name of the deployment in the namespace.
+6. Push to `main`. If the image cannot be pulled, set the visibility of the package in the GitHub
+   container registry to public, and run the workflow again. The repository must be public as well.
+7. Before launching on a public domain, allow [search engines](#search-engines).
+
+## Variables and secrets
+
+Set GitHub variables and secrets on the
+[environment](https://github.com/acdh-oeaw/template-app-nuxt/settings/environments) when the value
+would be wrong for another environment, even when there is only `production`. Set all others on the
+repository. Environment values take precedence.
+
+| Environment                                               | Repository                                 |
+| --------------------------------------------------------- | ------------------------------------------ |
+| `PUBLIC_URL`                                              | `SERVICE_ID`                               |
+| `NUXT_PUBLIC_APP_BOTS`                                    | `KUBE_NAMESPACE`                           |
+| `NUXT_PUBLIC_APP_MATOMO_ID`                               | `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL` |
+| `HELM_UPGRADE_EXTRA_ARGS`                                 | `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`    |
+| `K8S_SECRET_*` which differ, e.g. API URLs or credentials | `NUXT_PUBLIC_APP_MATOMO_BASE_URL`          |
+
+Validation does not run in an environment, so it can only read repository variables.
+
+All variables starting with `NUXT_PUBLIC_` are passed to the build, which validates them with the
+[schema](../config/environment.ts). When adding a required one, also set it in both places of the
+[validation](../.github/workflows/validate.yaml) workflow.
+
+- `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`: set to `enabled` if the project uses Redmine imprint settings
+- `NUXT_PUBLIC_APP_MATOMO_BASE_URL` and `NUXT_PUBLIC_APP_MATOMO_ID`: set both to enable analytics
+
+Variables which the app reads at runtime need the prefix `K8S_SECRET_`, which is removed in the container.
+For example, set the GitHub secret `K8S_SECRET_NUXT_API_TOKEN` to provide `NUXT_API_TOKEN`. If the
+end-to-end tests need the variable, also set it in the [validation](../.github/workflows/validate.yaml)
+workflow, and list it in [`e2e/docker/compose.yaml`](../e2e/docker/compose.yaml).
+
+## Domains and certificates
+
+For domains which don't end in `acdh-dev.oeaw.ac.at`, set the variable `HELM_UPGRADE_EXTRA_ARGS` on the
+environment:
+
+- For `acdh.oeaw.ac.at` domains:
+  `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'`
+- For domains outside of the OEAW:
+  `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'`
+
+For a path on `www.oeaw.ac.at`, TLS is terminated before the cluster. Follow the comments in
+[`.github/auto-deploy-values.yaml`](../.github/auto-deploy-values.yaml).
+
+## Search engines
+
+Search engines may not index the app by default: responses set `x-robots-tag: noindex, nofollow`.
+`robots.txt` still allows all crawlers to fetch pages, so that they can see that header. For production
+domains outside of `acdh-dev.oeaw.ac.at`, set `NUXT_PUBLIC_APP_BOTS` to `enabled` on the `production`
+environment.
+
+## Docker image
+
+Production image builds receive `NODE_VERSION` and `PNPM_VERSION` automatically in the deployment
+workflow, as well as all GitHub variables starting with `NUXT_PUBLIC_`, in a file which is mounted as a
+secret. Build secrets don't invalidate the Docker cache, so the hash of the file is a build argument.
+Direct `docker build` calls must pass these explicitly. The file is run as a shell script, so quote
+values with spaces or special characters. For example:
+
+```bash
+docker build \
+  --build-arg NODE_VERSION="$(node -p process.versions.node)" \
+  --build-arg PNPM_VERSION="$(pnpm --version)" \
+  --build-arg BUILD_ENV_HASH="$(sha256sum .env.local | cut -d " " -f 1)" \
+  --secret id=build_env,src=.env.local \
+  .
+```
+
+In case the build needs actual secrets,
+[mount another secret in the Dockerfile](https://docs.docker.com/build/building/secrets/).

@@ -12,7 +12,7 @@ them after initial setup.
 - For editorial pages, Nuxt Studio, OpenAPI with Vue Query, Typesense search, or Vitest, use the
   relevant section in the [integration recipes](../../../docs/integrations.md).
 - To remove locale prefixes for a single-language app, follow the
-  [single-locale checklist](../../../docs/contributing.md#single-locale-apps). Keep the
+  [single-locale checklist](../../../docs/i18n.md#single-locale-apps). Keep the
   translation system. To restore prefixes, register the requested locales and catalogs,
   restore the routing strategy and switcher as needed, and update links, canonical metadata,
   sitemap paths, and E2E expectations. Preserve existing public URLs with redirects when
@@ -34,7 +34,7 @@ external credentials, services, or stored data that still need cleanup without c
 deleting them unless the user requested it.
 
 Run `pnpm run types:check`, `pnpm run lint:check`, and the relevant build and tests from the
-[contributor guide](../../../docs/contributing.md#how-to-test). Follow the recipe's verification
+[testing guide](../../../docs/testing.md). Follow the recipe's verification
 steps for the integration itself. Check a representative flow through any existing feature that
 shares the changed code or service. Summarize what changed, which checks ran, and any deployment
 or service configuration still needed.

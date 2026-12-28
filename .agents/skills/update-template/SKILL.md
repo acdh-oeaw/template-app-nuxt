@@ -64,7 +64,7 @@ app one by one, instead of merging everything.
 8. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`, `pnpm run styles:check`,
    `pnpm run types:check`, `pnpm test`, and `pnpm run test:e2e:docker`. If visual tests fail because of
    intended changes, regenerate the snapshots with the
-   [documented workflow](../../../docs/contributing.md#how-to-test), and review them.
+   [documented workflow](../../../docs/testing.md#visual-tests), and review them.
 
 Summarize what changed, what was skipped, and what is left to do by hand, like new variables, secrets,
 or cluster settings. Suggest merging the branch without squashing it, so that the history shows which
