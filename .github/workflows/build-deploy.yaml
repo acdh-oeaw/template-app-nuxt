@@ -103,6 +103,26 @@ jobs:
           echo "node=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
           echo "pnpm=$(pnpm --version)" >> "$GITHUB_OUTPUT"
 
+      # all variables starting with `NUXT_PUBLIC_`, which the build validates. variables which are not set
+      # in github are left out, so they use the default in the schema.
+      - name: Create build environment
+        id: build_env
+        env:
+          PUBLIC_URL: ${{ needs.vars.outputs.public_url }}
+          SERVICE_ID: ${{ needs.vars.outputs.service_id }}
+          VARIABLES: ${{ toJSON(vars) }}
+        run: |
+          file="$RUNNER_TEMP/build.env"
+          jq --null-input --raw-output '
+            (env.VARIABLES | fromjson)
+            + { NUXT_PUBLIC_APP_BASE_URL: env.PUBLIC_URL, NUXT_PUBLIC_APP_SERVICE_ID: env.SERVICE_ID }
+            | to_entries[]
+            | select(.key | startswith("NUXT_PUBLIC_"))
+            | "\(.key)=\(.value | @sh)"
+          ' > "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "hash=$(sha256sum "$file" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+
       - name: Set up docker buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
@@ -134,14 +154,9 @@ jobs:
           build-args: |
             "NODE_VERSION=${{ steps.versions.outputs.node }}"
             "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
-            "NUXT_PUBLIC_APP_BASE_URL=${{ needs.vars.outputs.public_url }}"
-            "NUXT_PUBLIC_APP_BOTS=${{ vars.NUXT_PUBLIC_APP_BOTS }}"
-            "NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION=${{ vars.NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION }}"
-            "NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=${{ vars.NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG }}"
-            "NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=${{ vars.NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
-            "NUXT_PUBLIC_APP_MATOMO_BASE_URL=${{ vars.NUXT_PUBLIC_APP_MATOMO_BASE_URL }}"
-            "NUXT_PUBLIC_APP_MATOMO_ID=${{ vars.NUXT_PUBLIC_APP_MATOMO_ID }}"
-            "NUXT_PUBLIC_APP_SERVICE_ID=${{ needs.vars.outputs.service_id }}"
+            "BUILD_ENV_HASH=${{ steps.build_env.outputs.hash }}"
+          secret-files: |
+            "build_env=${{ steps.build_env.outputs.file }}"
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
