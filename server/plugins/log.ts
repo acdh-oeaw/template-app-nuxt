@@ -1,8 +1,7 @@
 import { definePlugin } from "nitro";
 
+import { healthCheckPaths } from "#/server/utils/health-check-paths.ts";
 import { logger } from "#/server/utils/log.ts";
-
-const healthCheckPaths = new Set(["/api/health/live", "/api/health/ready"]);
 
 function serializeRequest(request: Request) {
 	const url = new URL(request.url);

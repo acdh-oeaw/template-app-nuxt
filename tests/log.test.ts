@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { test } from "node:test";
+import { mock, test } from "node:test";
+
+import { trace } from "@opentelemetry/api";
 
 import { createLogger } from "#/server/utils/log.ts";
 
@@ -162,4 +164,20 @@ void test("ignores a closed stdout", { timeout: 10_000 }, async () => {
 
 	assert.equal(errors, "");
 	assert.equal(code, 0);
+});
+
+void test("adds the active span to records", () => {
+	const span = trace.wrapSpanContext({
+		traceId: "0af7651916cd43dd8448eb211c80319c",
+		spanId: "b7ad6b7169203331",
+		traceFlags: 1,
+	});
+	const getActiveSpan = mock.method(trace, "getActiveSpan", () => span);
+	const record = log({});
+	getActiveSpan.mock.restore();
+
+	assert.equal(record.trace_id, "0af7651916cd43dd8448eb211c80319c");
+	assert.equal(record.span_id, "b7ad6b7169203331");
+	assert.equal(record.trace_flags, "01");
+	assert.equal("trace_id" in log({}), false);
 });

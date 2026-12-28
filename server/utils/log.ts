@@ -1,3 +1,5 @@
+import { isSpanContextValid, trace } from "@opentelemetry/api";
+
 import { sanitize } from "#/server/utils/sanitize.ts";
 
 type LogFields = Record<string, unknown>;
@@ -29,6 +31,21 @@ process.stdout.on("error", () => {
 	/** There is nowhere left to log to. */
 });
 
+/** Links a record to its trace. The OpenTelemetry collector looks for these names in json logs. */
+function getTraceContext(): LogFields {
+	const spanContext = trace.getActiveSpan()?.spanContext();
+
+	if (spanContext == null || !isSpanContextValid(spanContext)) {
+		return {};
+	}
+
+	return {
+		trace_id: spanContext.traceId,
+		span_id: spanContext.spanId,
+		trace_flags: spanContext.traceFlags.toString(16).padStart(2, "0"),
+	};
+}
+
 function writeToStdout(line: string): void {
 	// oxlint-disable-next-line no-console
 	console.log(line);
@@ -51,6 +68,7 @@ export function createLogger(options: LoggerOptions = {}): Logger {
 					JSON.stringify({
 						...bindings,
 						...sanitize(fields),
+						...getTraceContext(),
 						level,
 						time: new Date().toISOString(),
 						msg: message,

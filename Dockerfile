@@ -57,6 +57,12 @@ COPY --from=build --chown=node:node /app/.output ./
 
 ENV NODE_ENV=production
 
+# Name of the app in its traces.
+ARG OTEL_SERVICE_NAME
+ENV OTEL_SERVICE_NAME="${OTEL_SERVICE_NAME}"
+# The collector of the ACDH cluster. Without an endpoint, the app is not traced.
+ENV OTEL_EXPORTER_OTLP_ENDPOINT="http://k8s-infra-otel-agent.signoz-k8s-infra:4318"
+
 EXPOSE 3000
 
 CMD ["node", "./server/index.mjs"]

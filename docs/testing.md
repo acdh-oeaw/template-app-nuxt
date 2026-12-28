@@ -31,8 +31,8 @@ after changing the app.
 pnpm run test:e2e:server
 ```
 
-The app is built with a [stand-in](../e2e/lib/stand-in-server.ts) for the Matomo server and the imprint
-service, so tests never send page views to a real one, and don't fail when a service is unavailable. It
+The app is built with a [stand-in](../e2e/lib/stand-in-server.ts) for the Matomo server, the imprint
+service and the OpenTelemetry collector, so tests never send data to a real one, and don't fail when a service is unavailable. It
 is a server and not a Playwright route, because the app requests the imprint on the server, and routes
 [disable the http cache](https://playwright.dev/docs/api/class-browsercontext#browser-context-route)
 of the browser.

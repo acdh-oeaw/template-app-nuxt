@@ -34,6 +34,7 @@ jobs:
     outputs:
       environment: "${{ steps.environment.outputs.ENVIRONMENT }}"
       app_name: "frontend${{ steps.environment.outputs.APP_NAME_SUFFIX }}"
+      otel_service_name: "${{ github.event.repository.name }}${{ steps.environment.outputs.APP_NAME_SUFFIX }}"
       registry: ghcr.io
       image: ${{ github.repository }}
 
@@ -155,6 +156,7 @@ jobs:
             "NODE_VERSION=${{ steps.versions.outputs.node }}"
             "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
             "BUILD_ENV_HASH=${{ steps.build_env.outputs.hash }}"
+            "OTEL_SERVICE_NAME=${{ needs.env.outputs.otel_service_name }}"
           secret-files: |
             "build_env=${{ steps.build_env.outputs.file }}"
           cache-from: type=gha
