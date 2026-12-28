@@ -77,6 +77,21 @@ types, and enums at startup. If a setting also needs a refinement such as a none
 reuse its Valibot schema to validate the resolved value in a server startup plugin.
 [Nuxt Runtime Config validation](https://nuxt.com/docs/4.x/guide/going-further/runtime-config#validating-with-a-schema)
 
+## Continuous integration
+
+[`validate.yaml`](../.github/workflows/validate.yaml) runs the static checks, unit tests and end-to-end tests
+on pull requests to `main` and `develop`, and on pushes to these branches, which then
+[deploy](./deployment.md). Pull requests also build the Docker image, without pushing it, because the
+end-to-end tests don't use the `Dockerfile`.
+
+## Security headers
+
+[`nuxt.config.ts`](../nuxt.config.ts) sets `x-content-type-options`, `referrer-policy`, and a
+`content-security-policy` which only lets the app itself embed its pages. To allow another site to embed them,
+add it to `frame-ancestors`. The ingress sets `strict-transport-security`.
+
+The policy does not limit scripts, so it does not protect from cross-site scripting.
+
 ## Sitemap
 
 The sitemap includes concrete localized Nuxt page routes. To include dynamic pages, configure

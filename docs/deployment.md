@@ -54,7 +54,32 @@ For the `development` environment, do the same with the `develop` branch.
 
 This only protects secrets which are set on the environment. Workflows on any branch can still read
 secrets of the repository and the organization, like `KUBE_CONFIG`. Also protect the branches which
-deploy, so that changes need a pull request.
+deploy, so that they only change with a pull request:
+
+```bash
+gh api --method POST "repos/{owner}/{repo}/rulesets" --input - <<'EOF'
+{
+  "name": "Deployed branches",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/main", "refs/heads/develop"], "exclude": [] } },
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": false,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": false
+      }
+    }
+  ]
+}
+EOF
+```
 
 ## Variables and secrets
 
