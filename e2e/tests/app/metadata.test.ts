@@ -1,7 +1,7 @@
 import { assert, createUrl } from "@acdh-oeaw/lib";
 
 import { locales } from "#/app/config/i18n.config.ts";
-import { escape } from "#/app/utils/safe-json-ld-replacer.ts";
+import { serializeJsonLd } from "#/app/utils/serialize-json-ld.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
 assert(
@@ -113,11 +113,11 @@ test.describe("metadata", () => {
 
 			// oxlint-disable-next-line playwright/prefer-web-first-assertions
 			expect(metadata).toBe(
-				JSON.stringify({
+				serializeJsonLd({
 					"@context": "https://schema.org",
 					"@type": "WebSite",
-					name: escape(i18n.t("DefaultLayout.meta.title")),
-					description: escape(i18n.t("DefaultLayout.meta.description")),
+					name: i18n.t("DefaultLayout.meta.title"),
+					description: i18n.t("DefaultLayout.meta.description"),
 				}),
 			);
 		}

@@ -10,7 +10,7 @@ import ErrorBoundary from "#/app/components/error-boundary.vue";
 import SkipLink from "#/app/components/skip-link.vue";
 import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
-import { safeJsonLdReplacer } from "#/app/utils/safe-json-ld-replacer.ts";
+import { serializeJsonLd } from "#/app/utils/serialize-json-ld.ts";
 import { useAppConfig, useHead, useRuntimeConfig } from "#app";
 import { useLocaleHead } from "#imports";
 
@@ -81,7 +81,7 @@ useHead({
 			description: t("DefaultLayout.meta.description"),
 		};
 
-		return [{ type: "application/ld+json", innerHTML: JSON.stringify(jsonLd, safeJsonLdReplacer) }];
+		return [{ type: "application/ld+json", innerHTML: serializeJsonLd(jsonLd) }];
 	}),
 });
 </script>
