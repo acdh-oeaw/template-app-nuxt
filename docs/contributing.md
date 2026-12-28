@@ -274,6 +274,14 @@ Validation does not run in an environment, so it can only read repository variab
   [package registry](https://github.com/orgs/acdh-oeaw/packages/container/my-app/settings) is set to
   public.
 
+Actions are pinned to a commit, because the workflows handle secrets, and a tag can be moved. To update
+one, replace the hash, and the version in the comment. When a tag is listed twice, use the hash of the
+line ending with `^{}`:
+
+```bash
+git ls-remote --tags https://github.com/actions/checkout.git "v7*"
+```
+
 If everything is set up correctly, every Git push to the `main` branch will create a new deployment
 if the validation pipeline passes.
 
