@@ -62,4 +62,6 @@ Object.assign(process.env, {
 	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
 	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
 	NUXT_PUBLIC_APP_MATOMO_ID: "1",
+	OTEL_EXPORTER_OTLP_ENDPOINT: `http://localhost:${String(standInPort)}`,
+	OTEL_SERVICE_NAME: "e2e",
 });

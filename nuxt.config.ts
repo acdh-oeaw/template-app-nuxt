@@ -123,6 +123,14 @@ export default defineNuxtConfig({
 		/** Keep serving the imprint when the imprint service is temporarily unavailable. */
 		"/api/imprint/**": { swr: 3600 },
 	},
+	/**
+	 * Publishes requests and `useAsyncData` calls to diagnostics channels, see
+	 * `server/utils/tracing.ts`.
+	 */
+	tracingChannel: {
+		db0: false,
+		unstorage: false,
+	},
 	typescript: {
 		shim: false,
 		strict: true,
