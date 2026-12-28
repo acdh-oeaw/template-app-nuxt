@@ -51,6 +51,8 @@ test.describe("i18n", () => {
 		const i18n = await createI18n("de");
 		const response = await page.goto("/de/unknown");
 		expect(response?.status()).toBe(404);
+		// oxlint-disable-next-line playwright/no-raw-locators
+		await expect(page.locator("html")).toHaveAttribute("lang", "de");
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
 	});
 

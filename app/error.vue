@@ -3,6 +3,7 @@ import { computed } from "vue";
 
 import MainContent from "#/app/components/main-content.vue";
 import PageTitle from "#/app/components/ui/page-title.vue";
+import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
 import { clearError, useHead, useSeoMeta } from "#app";
 import { useLocalePath } from "#imports";
@@ -19,7 +20,7 @@ const { error } = defineProps<{
 		  };
 }>();
 
-// const locale = useLocale();
+const locale = useLocale();
 const t = useTranslations();
 const localePath = useLocalePath();
 
@@ -27,6 +28,9 @@ const isNotFoundPage = computed(() => "statusCode" in error && error.statusCode 
 
 /** `error.vue` is _not_ wrapped in default layout out of the box. */
 useHead({
+	htmlAttrs: {
+		lang: computed(() => locale.value),
+	},
 	titleTemplate: computed(() => ["%s", t("DefaultLayout.meta.title")].join(" | ")),
 	title: computed(() =>
 		isNotFoundPage.value ? t("NotFoundPage.meta.title") : t("ErrorPage.meta.title"),
