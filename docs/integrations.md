@@ -163,6 +163,9 @@ fields users need to search or filter, and how updates and deletions reach the i
    change, and show separate empty and error states. If the app uses Vue Query, include the full
    search state in the query key.
 
+Add `x-typesense-api-key` to `redactedNames` in [`sanitize.ts`](../server/utils/sanitize.ts), so that
+the key is redacted in logs.
+
 ### Run Typesense locally with Docker Compose
 
 Save this example as `compose.typesense.yaml` at the app root. Replace `my-app` with your app's

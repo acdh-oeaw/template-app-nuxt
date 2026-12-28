@@ -23,6 +23,9 @@ and local Compose services where they serve the same purpose. Apply the recipe t
 real project page, endpoint, or dataset. For a local Typesense service, use the app's repository
 slug as the Compose project name and check for host-port conflicts.
 
+When a feature uses a secret, add the names of the fields and headers which contain it to
+`redactedNames` in `server/utils/sanitize.ts`, so that they are redacted in logs.
+
 When removing a feature, start with the recipe's removal notes. Find its routes, imports,
 dependencies, and tests. Remove only what belongs exclusively to that feature. Also inspect
 navigation, translations, environment examples, CI and deployment settings, Compose services,
