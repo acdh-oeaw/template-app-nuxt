@@ -93,8 +93,9 @@ pnpm run test:e2e
 ```
 
 Playwright builds the app into `.e2e` and starts it on a free port, so tests can run next to a dev
-server, and in multiple apps at the same time. The base URL and Matomo settings are set in
-[`e2e/lib/environment.ts`](../e2e/lib/environment.ts), all others come from `.env.local`.
+server, and in multiple apps at the same time. The base URL, and the settings for Matomo and the
+imprint service are set in [`e2e/lib/environment.ts`](../e2e/lib/environment.ts), all others come from
+`.env.local`.
 
 To skip the build when only tests change, set `E2E_PORT` in `.env.local`, to a different port in
 every app, and keep a test server running. The port after it is used as well. Restart the server
@@ -104,9 +105,9 @@ after changing the app.
 pnpm run test:e2e:server
 ```
 
-The app is built with a [stand-in for the Matomo server](../e2e/lib/matomo-server.ts), so tests never
-send page views to a real one. It is a server and not a Playwright route, because every test would
-need the route, and routes
+The app is built with a [stand-in](../e2e/lib/stand-in-server.ts) for the Matomo server and the imprint
+service, so tests never send page views to a real one, and don't fail when a service is unavailable. It
+is a server and not a Playwright route, because the app requests the imprint on the server, and routes
 [disable the http cache](https://playwright.dev/docs/api/class-browsercontext#browser-context-route)
 of the browser.
 
@@ -135,10 +136,10 @@ The source is mounted read-only and copied into a temporary container directory,
 `test-results` are written back to the checkout. The container is removed after the run. The wrapper
 uses the current user's UID/GID; `DOCKER_UID` and `DOCKER_GID` can override them.
 
-Use the same imprint settings as CI in `.env.local` or the shell environment. Shell
-values are forwarded to the container. The container disables bots and custom imprints to match
-validation. GitHub validation uses the ACDH
-imprint service by default, with the service ID from the `SERVICE_ID` GitHub repository variable.
+Installing dependencies in the container validates the environment variables, so set the required ones
+in `.env.local` or the shell environment. Shell values are forwarded to the container, which disables
+bots and custom imprints to match validation. GitHub validation reads the service ID from the
+`SERVICE_ID` GitHub repository variable.
 
 Open the saved HTML report with `pnpm exec playwright show-report playwright-report/html`.
 

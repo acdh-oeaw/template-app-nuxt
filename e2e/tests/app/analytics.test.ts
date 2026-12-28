@@ -5,7 +5,7 @@ import { expect, test } from "#/e2e/lib/test.ts";
 
 type Command = [name: string, ...args: Array<unknown>];
 
-/** Commands stay in `window._paq`, because the stand-in Matomo server serves an empty `matomo.js`. */
+/** Commands stay in `window._paq`, because the stand-in server serves an empty `matomo.js`. */
 function getCommands(page: Page): Promise<Array<Command>> {
 	return page.evaluate(() => (window as { _paq?: Array<Command> })._paq ?? []);
 }

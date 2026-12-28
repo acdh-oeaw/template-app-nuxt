@@ -3,8 +3,8 @@ import { once } from "node:events";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { baseUrl, isPortPinned, matomoPort, port } from "#/e2e/lib/environment.ts";
-import { matomoServer } from "#/e2e/lib/matomo-server.ts";
+import { baseUrl, isPortPinned, port, standInPort } from "#/e2e/lib/environment.ts";
+import { standInServer } from "#/e2e/lib/stand-in-server.ts";
 
 if (!isPortPinned) {
 	throw new Error("Set E2E_PORT, so that the tests can find this server.");
@@ -16,10 +16,10 @@ const projectRoot = join(import.meta.dirname, "../..");
 process.env.NODE_ENV = "production";
 process.env.PORT = String(port);
 
-matomoServer.listen(matomoPort);
-await once(matomoServer, "listening");
+standInServer.listen(standInPort);
+await once(standInServer, "listening");
 /** Do not keep the process running when the app shuts down. */
-matomoServer.unref();
+standInServer.unref();
 
 /** The `e2e` environment in `nuxt.config.ts` sets separate build directories. */
 execFileSync("pnpm", ["run", "build", "--envName", "e2e"], { cwd: projectRoot, stdio: "inherit" });
