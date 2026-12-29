@@ -25,7 +25,6 @@ permissions:
 
 jobs:
   validate:
-    # the name without a feature is a required check in the ruleset of the repository.
     name: ${{ matrix.feature == 'none' && format('Validate ({0})', matrix.os) || format('Validate with {0} ({1})', matrix.feature, matrix.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
@@ -34,8 +33,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-26.04]
-        # `none`, and each feature in `features/`.
-        feature: [none, search]
+        # `none`, and in the template also each feature in `features/`. apps don't test features which they did not
+        # add, and those which they did are part of the app.
+        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-app-nuxt' && '["none", "search"]' || '["none"]') }}
 
     env:
       NUXT_PUBLIC_APP_BASE_URL: "http://localhost:3000"

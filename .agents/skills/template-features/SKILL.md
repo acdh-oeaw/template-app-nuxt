@@ -11,9 +11,8 @@ them after initial setup.
 
 - Search with Typesense is a tested patch. Commit or stash changes, run `pnpm run feature apply search`, and
   do the steps it prints. Resolve conflicts by keeping the changes of the app, then run it again with
-  `--continue`. If `features/search/` is missing, because the app was set up without it, copy the folder
-  from `main` of the `repository` in `config/template.json`, add `search` to the `feature` matrix in
-  `.github/workflows/validate.yaml`, and commit both first. To remove it, follow `docs/search.md`.
+  `--continue`. If `features/search/` is missing, copy the folder from `main` of the
+  `repository` in `config/template.json`, and commit it first. To remove it, follow `docs/search.md`.
 - For editorial pages, or OpenAPI with Vue Query, use the page linked in the
   [recipes](../../../docs/integrations.md#recipes).
 - To remove locale prefixes for a single-language app, follow the

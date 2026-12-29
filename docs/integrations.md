@@ -5,8 +5,8 @@ and remove both with the [`template-features` skill](../.agents/skills/template-
 
 ## Patches
 
-These are complete, with tests and a page in the documentation, which also says how to remove them. CI runs all
-checks and end-to-end tests with each one:
+These are complete, with tests and a page in the documentation, which also says how to remove them. CI of the
+template runs all checks and end-to-end tests with each one:
 
 - `search`: search page with [Typesense](https://typesense.org), and a script to index documents
 
@@ -49,4 +49,5 @@ pnpm run feature save search
 
 `save` writes both files, except for the description and the steps in `feature.json`, and reverts the changes.
 For a new feature, first commit a `feature.json` with empty fields, and add its name to the matrix in
-[`validate.yaml`](../.github/workflows/validate.yaml).
+[`validate.yaml`](../.github/workflows/validate.yaml). CI of apps ignores the patches, and tests a feature which was
+added like the rest of the app.

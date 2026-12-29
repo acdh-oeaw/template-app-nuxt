@@ -33,11 +33,6 @@ export interface Feature {
 /** These change too often for a patch, so they are in `feature.json`. */
 export const excludedPaths = ["features/", "i18n/messages/", "package.json", "pnpm-lock.yaml"];
 
-export const workflowPath = ".github/workflows/validate.yaml";
-
-/** The value in the matrix for the template without a feature. */
-export const noFeature = "none";
-
 /** Independent of the git config of the user, like `diff.mnemonicPrefix`. */
 const diffOptions = [
 	"--binary",
@@ -49,18 +44,6 @@ const diffOptions = [
 
 class FeatureError extends Error {
 	override readonly name = "FeatureError";
-}
-
-export function getMatrix(workflow: string): Array<string> {
-	const names = /^\s+feature: \[(?<names>[^\]\n]*)\]$/m.exec(workflow)?.groups?.names ?? "";
-
-	return names.split(",").map((name) => name.trim());
-}
-
-export function removeFromMatrix(workflow: string, name: string): string {
-	const names = getMatrix(workflow).filter((other) => other !== name);
-
-	return workflow.replace(/^(\s+feature: )\[[^\]\n]*\]$/m, `$1[${names.join(", ")}]`);
 }
 
 /** Keeps existing messages, because the app can have changed them. Messages are sorted by key. */
@@ -260,7 +243,6 @@ function apply(name: string, options: { isContinue: boolean; isExact: boolean })
 	const { steps } = add(name, options);
 
 	rmSync(`features/${name}`, { recursive: true });
-	writeFileSync(workflowPath, removeFromMatrix(readFileSync(workflowPath, "utf-8"), name));
 	git("add", "--all");
 
 	process.stdout.write(
