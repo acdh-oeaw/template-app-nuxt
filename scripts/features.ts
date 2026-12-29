@@ -257,6 +257,26 @@ function getAdded(
 	return Object.fromEntries(Object.entries(current).filter(([key]) => previous[key] == null));
 }
 
+/** `save` would otherwise write conflict markers, or leave out what `edit` has not added yet. */
+function assertCompleteEdit(name: string, feature: Feature): void {
+	if (git("ls-files", "--unmerged").trim() !== "") {
+		throw new FeatureError(
+			`Nothing was saved. Resolve the conflicts, add the files with \`git add\`, and run \`pnpm run feature edit ${name} --continue\` first.`,
+		);
+	}
+
+	const { dependencies, devDependencies, messages, scripts } = feature;
+	const hasAdditions = [dependencies, devDependencies, scripts, ...Object.values(messages)].some(
+		(additions) => Object.keys(additions).length > 0,
+	);
+
+	if (hasAdditions && git("diff", "HEAD", "--", "package.json", "i18n/messages/").trim() === "") {
+		throw new FeatureError(
+			`Nothing was saved, because the dependencies, scripts and messages are missing. Run \`pnpm run feature edit ${name} --continue\` first.`,
+		);
+	}
+}
+
 function save(name: string): void {
 	interface PackageJson {
 		dependencies: Record<string, string>;
@@ -265,6 +285,8 @@ function save(name: string): void {
 	}
 
 	const feature = readFeature(name);
+	assertCompleteEdit(name, feature);
+
 	const previous = JSON.parse(git("show", "HEAD:package.json")) as PackageJson;
 	const current = readJson("package.json") as PackageJson;
 
@@ -275,7 +297,7 @@ function save(name: string): void {
 	}
 
 	const paths = [".", ...excludedPaths.map((path) => `:(exclude)${path}`)];
-	/** Clears conflicts in the index, and includes new files in the diff. */
+	/** Includes new files in the diff. */
 	git("reset", "--quiet");
 	git("add", "--intent-to-add", "--", ...paths);
 	const patch = git("diff", "HEAD", ...diffOptions, "--", ...paths);
