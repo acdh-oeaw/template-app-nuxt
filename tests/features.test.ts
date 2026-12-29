@@ -1,5 +1,16 @@
 import assert from "node:assert/strict";
-import { existsSync, globSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+	cpSync,
+	existsSync,
+	globSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { test } from "node:test";
 
@@ -72,4 +83,79 @@ void test("adds messages without replacing those of the app", () => {
 		Header: { about: "About" },
 		Main: { title: "Main" },
 	});
+});
+
+void test("does not save an edit which is not complete", () => {
+	const directory = mkdtempSync(join(tmpdir(), "features-test-"));
+	/** Git hooks set variables which point to the repository of the app. */
+	const env = Object.fromEntries(
+		Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+	);
+
+	function run(command: string, ...args: Array<string>) {
+		return spawnSync(command, args, { cwd: directory, encoding: "utf-8", env });
+	}
+
+	function git(...args: Array<string>): string {
+		const config = ["user.name=Test", "user.email=test@example.com", "commit.gpgSign=false"];
+		const result = run("git", ...config.flatMap((entry) => ["-c", entry]), ...args);
+		assert.equal(result.status, 0, result.stderr);
+
+		return result.stdout;
+	}
+
+	function feature(...args: Array<string>) {
+		return run(process.execPath, "scripts/features.ts", ...args);
+	}
+
+	function write(path: string, content: string) {
+		writeFileSync(join(directory, path), content);
+	}
+
+	try {
+		for (const path of ["features/example", "i18n/messages", "scripts"]) {
+			mkdirSync(join(directory, path), { recursive: true });
+		}
+		cpSync(join(root, "scripts/features.ts"), join(directory, "scripts/features.ts"));
+		write("package.json", JSON.stringify({ type: "module" }));
+		write("i18n/messages/en.json", "{}");
+		write(
+			"features/example/feature.json",
+			JSON.stringify({
+				description: "Example",
+				steps: [],
+				dependencies: ["example@1.0.0"],
+				devDependencies: [],
+				scripts: {},
+				messages: { en: {} },
+			} satisfies Feature),
+		);
+		write("file.txt", "template\n");
+		git("init", "--quiet");
+		git("add", "--all");
+		git("commit", "--quiet", "--message", "template");
+
+		write("file.txt", "feature\n");
+		const patch = git("diff", "--src-prefix=a/", "--dst-prefix=b/");
+		write("features/example/changes.patch", patch);
+		write("file.txt", "changed template\n");
+		git("add", "--all");
+		git("commit", "--quiet", "--message", "change");
+
+		assert.match(feature("edit", "example").stderr, /Resolve the conflicts/);
+		const withConflicts = feature("save", "example");
+		assert.equal(withConflicts.status, 1);
+		assert.match(withConflicts.stderr, /Nothing was saved\. Resolve the conflicts/);
+
+		write("file.txt", "resolved\n");
+		git("add", "file.txt");
+		const withoutContinue = feature("save", "example");
+		assert.equal(withoutContinue.status, 1);
+		assert.match(withoutContinue.stderr, /dependencies, scripts and messages are missing/);
+
+		assert.equal(git("diff", "HEAD", "--name-only"), "file.txt\n");
+		assert.equal(readFileSync(join(directory, "features/example/changes.patch"), "utf-8"), patch);
+	} finally {
+		rmSync(directory, { recursive: true });
+	}
 });
