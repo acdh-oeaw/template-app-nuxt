@@ -25,14 +25,17 @@ permissions:
 
 jobs:
   validate:
-    name: Validate
+    # the name without a feature is a required check in the ruleset of the repository.
+    name: ${{ matrix.feature == 'none' && format('Validate ({0})', matrix.os) || format('Validate with {0} ({1})', matrix.feature, matrix.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
 
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: [ubuntu-26.04]
+        # `none`, and each feature in `features/`.
+        feature: [none, search]
 
     env:
       NUXT_PUBLIC_APP_BASE_URL: "http://localhost:3000"
@@ -61,6 +64,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --no-runtime
 
+      - name: Add feature
+        if: ${{ matrix.feature != 'none' }}
+        run: pnpm run feature apply "$FEATURE" --exact
+        env:
+          FEATURE: ${{ matrix.feature }}
+
       - name: Format
         run: pnpm run format:check
 
@@ -77,11 +86,12 @@ jobs:
         run: pnpm run test
 
       - name: Run e2e tests
-        run: pnpm run test:e2e:docker ${{ inputs.update-snapshots && '--update-snapshots=changed' || '' }}
+        # features can change how pages look, and have no snapshots.
+        run: pnpm run test:e2e:docker ${{ matrix.feature != 'none' && '--grep-invert @visual' || inputs.update-snapshots && '--update-snapshots=changed' || '' }}
 
       - name: Upload snapshots
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: ${{ success() && inputs.update-snapshots }}
+        if: ${{ success() && inputs.update-snapshots && matrix.feature == 'none' }}
         with:
           name: snapshots
           path: e2e/snapshots/
@@ -91,7 +101,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report${{ matrix.feature != 'none' && format('-{0}', matrix.feature) || '' }}
           path: playwright-report/
           retention-days: 30
 

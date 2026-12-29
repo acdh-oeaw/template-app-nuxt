@@ -1,6 +1,6 @@
 # Testing
 
-Run the static checks, and the unit tests for scripts and configuration, with:
+Run the static checks, and the unit tests, with:
 
 ```bash
 pnpm run format:check
