@@ -83,6 +83,10 @@ on pull requests to `main` and `develop`, and on pushes to these branches, which
 [deploy](./deployment.md). They run once without, and once with each [optional feature](./integrations.md#patches). Pull requests also build the Docker image, without pushing it, because the
 end-to-end tests don't use the `Dockerfile`.
 
+The job "All checks" passes when all others did. To only merge pull requests which pass, require this one in a
+[ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets),
+because the names of the others change with the optional features.
+
 ## Security headers
 
 [`nuxt.config.ts`](../nuxt.config.ts) sets `x-content-type-options`, `referrer-policy`, and a

@@ -159,6 +159,26 @@ jobs:
             "build_env=${{ steps.build_env.outputs.file }}"
           cache-from: type=gha
 
+  # the only check which the ruleset of the repository needs to require, so that it does not have to list features.
+  # always runs, because a skipped job counts as a passed check.
+  checks:
+    name: All checks
+    if: ${{ always() }}
+    needs: [validate, image]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Check results
+        env:
+          VALIDATE: ${{ needs.validate.result }}
+          IMAGE: ${{ needs.image.result }}
+          # pushes build the image to deploy it.
+          EXPECTED_IMAGE: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
+        run: |
+          echo "validate: $VALIDATE, image: $IMAGE"
+          [ "$VALIDATE" = "success" ] && [ "$IMAGE" = "$EXPECTED_IMAGE" ]
+
   build-deploy:
     if: ${{ github.event_name == 'push' }}
     needs: [validate]
