@@ -64,9 +64,7 @@ test.describe("imprint page", () => {
 		await page.route(imprintUrl, (route) =>
 			route.fulfill({ status: 503, body: "Upstream service error" }),
 		);
-		await page
-			.getByRole("link", { name: i18n.t("LocaleSwitcher.switch-locale", { locale: "German" }) })
-			.click();
+		await page.getByRole("link", { name: "DE Deutsch" }).click();
 
 		const i18nDe = await createI18n("de");
 		await expect(page.getByRole("heading", { name: i18nDe.t("ErrorPage.title") })).toBeVisible();
