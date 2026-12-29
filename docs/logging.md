@@ -36,5 +36,39 @@ resource.k8s.namespace.name = 'my-app' AND resource.k8s.deployment.name = 'front
 Add `AND severity_text = 'error'` to only get errors.
 
 Scripts and agents can use the [logs API](https://signoz.io/docs/logs-management/logs-api/overview/) with
-the key of a read-only service account, which a SigNoz admin can create. Don't add the key to the
-repository.
+the key of a service account with the read-only role `signoz-viewer`, which a SigNoz admin can create. Keep the
+key in `SIGNOZ_API_KEY` in your shell, not in the repository. This returns the latest 100 records of the last
+hour:
+
+```bash
+end=$(($(date +%s) * 1000))
+start=$((end - 60 * 60 * 1000))
+
+curl --silent --fail-with-body https://signoz.logcluster.acdh-dev.oeaw.ac.at/api/v5/query_range \
+  --header "SIGNOZ-API-KEY: $SIGNOZ_API_KEY" \
+  --header "Content-Type: application/json" \
+  --data @- <<EOT | jq --raw-output '.data.data.results[0].rows[] | [.timestamp, .data.body] | @tsv'
+{
+  "start": $start,
+  "end": $end,
+  "requestType": "raw",
+  "compositeQuery": {
+    "queries": [
+      {
+        "type": "builder_query",
+        "spec": {
+          "name": "A",
+          "signal": "logs",
+          "filter": {
+            "expression": "resource.k8s.namespace.name = 'my-app' AND resource.k8s.deployment.name = 'frontend'"
+          },
+          "order": [{ "key": { "name": "timestamp" }, "direction": "desc" }],
+          "limit": 100,
+          "offset": 0
+        }
+      }
+    ]
+  }
+}
+EOT
+```

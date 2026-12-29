@@ -1,0 +1,69 @@
+# App shell
+
+The [default layout](../app/layouts/default.vue) renders the skip link, the header and the footer around each
+page, and sets the default metadata. Pages render their own `<MainContent>`, which is the target of the skip
+link. For pages which need a different shell, add another
+[layout](https://nuxt.com/docs/4.x/directory-structure/app/layouts).
+
+## Errors
+
+Unknown urls, and errors which a page throws, render [`error.vue`](../app/error.vue) in the layout, with the
+status of the error. When a page does not find its record, throw a 404. Without `fatal`, Nuxt does not show the
+error page when navigating in the browser:
+
+```ts
+import { createError } from "#app";
+
+throw createError({ status: 404, statusText: "Not found", fatal: true });
+```
+
+Wrap parts of a page which may fail on their own in
+[`<ErrorBoundary>`](../app/components/error-boundary.vue), which shows the error in their place. Don't wrap whole
+pages, because errors which it catches on the server don't change the status of the response, which is then 200.
+
+## Add a page
+
+1. Add the page to `app/pages/`, like [`index.vue`](../app/pages/index.vue). Render its content in
+   `<MainContent>`, with a `<PageTitle>`, and set its [metadata](#metadata).
+2. Add its text to every locale in [`i18n/messages/`](../i18n/messages/).
+3. Link to it in the [header](../app/components/app-header.vue) or the
+   [footer](../app/components/app-footer.vue).
+4. Add it to the [accessibility tests](../e2e/tests/app/accessibility.test.ts), and to the expected
+   [sitemap](#sitemap) in [`app.test.ts`](../e2e/tests/app/app.test.ts).
+
+## Metadata
+
+Set the title of a page, and optionally its description, with
+[`usePageMetadata()`](../app/composables/use-page-metadata.ts). The defaults are in `DefaultLayout.meta` in the
+messages. The layout adds the canonical url, links to the page in other languages, Open Graph tags, and JSON-LD
+metadata of the website.
+
+The [Open Graph image](../server/routes/[locale]/opengraph-image.png.get.ts) is generated for each locale from
+the logo, and the default title and description. Its size is in
+[`opengraph-image.config.ts`](../app/config/opengraph-image.config.ts), because the metadata includes it.
+
+## Sitemap
+
+The sitemap includes all pages without route parameters. To add dynamic pages, return their paths in
+`dynamicSitemapPaths` in the [Nuxt config](../nuxt.config.ts), for every locale, like `/en/projects/example` and
+`/de/projekte/beispiel`. The function can be async. It runs during the build, so the data it needs must be
+available there.
+
+## Color scheme
+
+The [switcher](../app/components/color-scheme-switcher.vue) in the footer offers the color scheme of the system,
+light and dark. `@nuxtjs/color-mode` stores the choice in the browser, and sets `data-ui-color-scheme` on
+`<html>`, which the `dark:` variant in [`index.css`](../app/styles/index.css) uses. The server does not know the
+choice, so the switcher is disabled until the page is loaded.
+
+## Social media links
+
+[`social-media.config.ts`](../app/config/social-media.config.ts) has two kinds of profiles, which are linked in
+the footer, and added to the JSON-LD metadata as `sameAs`:
+
+- `project`, for profiles of the project itself. It is empty in the template.
+- `publisher`, for profiles of the publisher, whose name is `DefaultLayout.meta.publisher` in the messages.
+
+Labels are in the messages as well. Icons are from the installed
+[Lucide](https://icon-sets.iconify.design/lucide/) and
+[Simple Icons](https://icon-sets.iconify.design/simple-icons/) collections.

@@ -10,7 +10,7 @@ app's current implementation before editing. Projects can combine features and c
 them after initial setup.
 
 - For editorial pages, Nuxt Studio, OpenAPI with Vue Query, Typesense search, or Vitest, use the
-  relevant section in the [integration recipes](../../../docs/integrations.md).
+  page linked in the [integration recipes](../../../docs/integrations.md).
 - To remove locale prefixes for a single-language app, follow the
   [single-locale checklist](../../../docs/i18n.md#single-locale-apps). Keep the
   translation system. To restore prefixes, register the requested locales and catalogs,

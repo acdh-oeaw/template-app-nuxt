@@ -25,19 +25,8 @@ pnpm install
 pnpm run dev
 ```
 
-Import Vue APIs from `vue`, Nuxt app APIs from `#app`, and server helpers from `nuxt/server`.
-Import template-owned components and composables by path. For module APIs exposed by Nuxt, use
-explicit imports from `#imports` or `#components`.
-
-## Add a page
-
-1. Add the page to `app/pages/`, like [`index.vue`](../app/pages/index.vue). Render its content in
-   `<MainContent>`, with a `<PageTitle>`, and set its title with `usePageMetadata()`.
-2. Add its text to every locale in [`i18n/messages/`](../i18n/messages/).
-3. Link to it in the [header](../app/components/app-header.vue) or the
-   [footer](../app/components/app-footer.vue).
-4. Add it to the [accessibility tests](../e2e/tests/app/accessibility.test.ts), and to the expected
-   [sitemap](#sitemap) in [`app.test.ts`](../e2e/tests/app/app.test.ts).
+The conventions for code, like how to import, are in [`AGENTS.md`](../AGENTS.md). To add a page, see
+[App shell](./app-shell.md#add-a-page).
 
 ## Environment variables
 
@@ -101,24 +90,3 @@ end-to-end tests don't use the `Dockerfile`.
 add it to `frame-ancestors`. The ingress sets `strict-transport-security`.
 
 The policy does not limit scripts, so it does not protect from cross-site scripting.
-
-## Social media links
-
-[`app/config/social-media.config.ts`](../app/config/social-media.config.ts) has two kinds of profiles, which are
-linked in the footer, and added to the JSON-LD metadata as `sameAs`:
-
-- `project`, for profiles of the project itself. It is empty in the template.
-- `publisher`, for profiles of the publisher, whose name is `DefaultLayout.meta.publisher` in
-  `i18n/messages/`.
-
-Labels are in the messages as well. Icons are from the installed
-[Lucide](https://icon-sets.iconify.design/lucide/) and
-[Simple Icons](https://icon-sets.iconify.design/simple-icons/) collections.
-
-## Sitemap
-
-The sitemap includes concrete localized Nuxt page routes. To include dynamic pages, configure
-`dynamicSitemapPaths` in [Nuxt config](../nuxt.config.ts). Return concrete localized pathnames
-such as `/en/projects/example` and `/de/projekte/beispiel`. The function can be async and runs
-during the build, so any data it needs must be available to the build. Use the same pathnames
-as the public routes and include each language version that should be indexed.
