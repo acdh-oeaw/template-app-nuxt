@@ -87,10 +87,11 @@ useHead({
 				createUrl({ baseUrl: site.baseUrl, pathname: withBasePath(localePath({ name: "index" })) }),
 			),
 			inLanguage: locale.value,
+			sameAs: socialMediaLinks.project.map(({ href }) => href),
 			publisher: {
 				"@type": "Organization",
 				name: t("DefaultLayout.meta.publisher"),
-				sameAs: socialMediaLinks.map(({ href }) => href),
+				sameAs: socialMediaLinks.publisher.map(({ href }) => href),
 			},
 		};
 

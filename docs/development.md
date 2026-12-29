@@ -104,12 +104,16 @@ The policy does not limit scripts, so it does not protect from cross-site script
 
 ## Social media links
 
-The profiles in [`app/config/social-media.config.ts`](../app/config/social-media.config.ts) are linked in
-the footer, and added to the JSON-LD metadata as `sameAs` of the publisher, whose name is
-`DefaultLayout.meta.publisher` in `i18n/messages/`. Icons are from the installed
+[`app/config/social-media.config.ts`](../app/config/social-media.config.ts) has two kinds of profiles, which are
+linked in the footer, and added to the JSON-LD metadata as `sameAs`:
+
+- `project`, for profiles of the project itself. It is empty in the template.
+- `publisher`, for profiles of the publisher, whose name is `DefaultLayout.meta.publisher` in
+  `i18n/messages/`.
+
+Labels are in the messages as well. Icons are from the installed
 [Lucide](https://icon-sets.iconify.design/lucide/) and
-[Simple Icons](https://icon-sets.iconify.design/simple-icons/) collections, and labels
-from the messages as well.
+[Simple Icons](https://icon-sets.iconify.design/simple-icons/) collections.
 
 ## Sitemap
 
