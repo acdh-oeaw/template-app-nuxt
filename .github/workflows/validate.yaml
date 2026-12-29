@@ -35,7 +35,7 @@ jobs:
         os: [ubuntu-26.04]
         # `none`, and in the template also each feature in `features/`. apps don't test features which they did not
         # add, and those which they did are part of the app.
-        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-app-nuxt' && '["none", "search", "vue-query"]' || '["none"]') }}
+        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-app-nuxt' && '["none", "contact-form", "search", "vue-query"]' || '["none"]') }}
 
     env:
       NUXT_PUBLIC_APP_BASE_URL: "http://localhost:3000"
