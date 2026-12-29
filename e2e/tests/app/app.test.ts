@@ -111,7 +111,7 @@ test.describe("app", () => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 			// oxlint-disable-next-line playwright/no-raw-locators
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "light");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "light");
 		});
 	});
 
@@ -122,7 +122,7 @@ test.describe("app", () => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 			// oxlint-disable-next-line playwright/no-raw-locators
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "light");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "light");
 		});
 	});
 
@@ -133,7 +133,7 @@ test.describe("app", () => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 			// oxlint-disable-next-line playwright/no-raw-locators
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "dark");
 		});
 	});
 
@@ -159,11 +159,11 @@ test.describe("app", () => {
 
 			await dark.press("Space");
 			await expect(dark).toBeChecked();
-			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(html).toHaveAttribute("data-color-scheme", "dark");
 
 			await page.reload();
 			await expect(dark).toBeChecked();
-			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(html).toHaveAttribute("data-color-scheme", "dark");
 		});
 	});
 

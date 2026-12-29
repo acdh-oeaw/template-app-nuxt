@@ -51,7 +51,7 @@ export default defineNuxtConfig({
 	},
 	colorMode: {
 		classSuffix: "",
-		dataValue: "ui-color-scheme",
+		dataValue: "color-scheme",
 	},
 	compatibilityDate: "2026-11-11",
 	components: { dirs: [] },
