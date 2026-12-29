@@ -55,7 +55,8 @@ For the `development` environment, do the same with the `development` branch.
 
 This only protects secrets which are set on the environment. Workflows on any branch can still read
 secrets of the repository and the organization, like `KUBE_CONFIG`. Also protect the branches which
-deploy, so that they only change with a pull request:
+deploy, so that they only change with a pull request which passes the
+[checks](./development.md#continuous-integration):
 
 ```bash
 gh api --method POST "repos/{owner}/{repo}/rulesets" --input - <<'EOF'
@@ -76,11 +77,22 @@ gh api --method POST "repos/{owner}/{repo}/rulesets" --input - <<'EOF'
         "require_last_push_approval": false,
         "required_review_thread_resolution": false
       }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": true,
+        "required_status_checks": [{ "context": "All checks", "integration_id": 15368 }]
+      }
     }
   ]
 }
 EOF
 ```
+
+The `integration_id` is the one of GitHub Actions, so that nothing else can report the check. With more than one
+maintainer, set `required_approving_review_count` to `1`.
 
 ## Variables and secrets
 
