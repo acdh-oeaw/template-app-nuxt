@@ -6,11 +6,12 @@ For an API with an OpenAPI document, whose responses the app needs to cache, pag
 
 ## Add
 
-1. Install the packages. The generator is pinned, because its output can change with each version:
+1. Add the [`vue-query` patch](../integrations.md#patches), and install the generator. It is pinned, because its
+   output can change with each version:
 
    ```bash
+   pnpm run feature apply vue-query
    pnpm add -D -E @hey-api/openapi-ts
-   pnpm add @tanstack/vue-query
    ```
 
 2. Add the OpenAPI document to the repository, and create `openapi-ts.config.ts`:
@@ -30,14 +31,12 @@ For an API with an OpenAPI document, whose responses the app needs to cache, pag
    });
    ```
 
+   Add `app/api/generated` to `ignorePatterns` in `oxlint.config.ts` and `oxfmt.config.ts`.
+
    Add a script for `openapi-ts` to `package.json`, and run it. When committing the generated code, check in CI
    that it is up to date.
 
-3. Register `VueQueryPlugin` in a plugin in `app/plugins/`. Create the `QueryClient` in the setup function of the
-   plugin, so that requests don't share a cache. To render results on the server,
-   [transfer the cache](https://tanstack.com/query/latest/docs/framework/vue/guides/ssr) in the Nuxt payload,
-   which must only include what the user may see.
-4. Set the base url of the client from the config of the app, and use the
+3. Set the base url of the client from the config of the app, and use the
    [generated query options](https://heyapi.dev/docs/openapi/typescript/plugins/tanstack-query). In other calls,
    set `throwOnError: true`, because errors are returned by default.
 
@@ -57,4 +56,5 @@ page.
 
 ## Remove
 
-Remove the queries, api routes, plugin, generated code, OpenAPI document and config, and the packages.
+Remove the queries, api routes, generated code, OpenAPI document and config, and the generator. When nothing else
+uses Vue Query, also remove the patch, as described in `docs/vue-query.md`.
