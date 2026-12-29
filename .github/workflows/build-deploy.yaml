@@ -22,7 +22,7 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             ENVIRONMENT="production"
             APP_NAME_SUFFIX=""
-          elif [ "$GITHUB_REF" = "refs/heads/develop" ]; then
+          elif [ "$GITHUB_REF" = "refs/heads/development" ]; then
             ENVIRONMENT="development"
             APP_NAME_SUFFIX="-development"
           else
