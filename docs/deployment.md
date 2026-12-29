@@ -11,7 +11,9 @@ gh workflow run build-deploy.yaml --ref main
 ## Set up deployments
 
 1. Ask a sysadmin to create an ACDH Kubernetes project. Create a namespace in it with
-   [Rancher](https://rancher.acdh-dev.oeaw.ac.at).
+   [Rancher](https://rancher.acdh-dev.oeaw.ac.at), and add "Service user for GitHub Actions"
+   (`githubactions`) as a member of the project. The `KUBE_CONFIG` secret of the organization belongs to
+   that user, so the workflow cannot deploy to a project without it.
 2. Create a service issue in the ACDH [Redmine](https://redmine.acdh.oeaw.ac.at). Its number is the
    service ID, which labels the deployed pods, and selects the imprint.
 3. Set the required variables, see [Variables and secrets](#variables-and-secrets) for others.
@@ -30,8 +32,7 @@ gh workflow run build-deploy.yaml --ref main
    To also deploy the `develop` branch, create a `development` environment with its own `PUBLIC_URL`.
 
 4. [Protect the environments](#protect-the-environments).
-5. For a domain which does not end in `acdh-dev.oeaw.ac.at`, set the
-   [certificate issuer](#domains-and-certificates).
+5. For a domain outside of `oeaw.ac.at`, set the [certificate issuer](#domains-and-certificates).
 6. Optionally, change the `app_name` in the [workflow](../.github/workflows/build-deploy.yaml), which is
    the name of the deployment in the namespace.
 7. Push to `main`. If the image cannot be pulled, set the visibility of the package in the GitHub
@@ -83,8 +84,7 @@ EOF
 
 ## Variables and secrets
 
-Set GitHub variables and secrets on the
-[environment](https://github.com/acdh-oeaw/template-app-nuxt/settings/environments) when the value
+Set GitHub variables and secrets on the environment, in the settings of the repository, when the value
 would be wrong for another environment, even when there is only `production`. Set all others on the
 repository. Environment values take precedence.
 
@@ -114,17 +114,23 @@ workflow, and list it in [`e2e/docker/compose.yaml`](../e2e/docker/compose.yaml)
 
 ## Domains and certificates
 
-For domains which don't end in `acdh-dev.oeaw.ac.at`, set the variable `HELM_UPGRADE_EXTRA_ARGS` on the
-environment:
+Certificates are issued by `acdh-prod` by default, which works for `oeaw.ac.at` domains. For other domains,
+set the variable `HELM_UPGRADE_EXTRA_ARGS` on the environment:
 
-- For `acdh.oeaw.ac.at` domains:
-  `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=acdh-prod'`
-- For domains outside of the OEAW:
-  `--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'`
+```
+--set 'ingress.annotations.cert-manager\.io/cluster-issuer=letsencrypt-prod'
+```
 
 The ingress redirects http to https, and sets `strict-transport-security`. For a path on
 `www.oeaw.ac.at`, TLS is terminated before the cluster. Follow the comments in
 [`.github/auto-deploy-values.yaml`](../.github/auto-deploy-values.yaml).
+
+## Health checks
+
+Kubernetes requests `/api/health/live` and `/api/health/ready`, which respond with 200 while the server is
+up. When the liveness check fails, the container is restarted, so it should only check the app itself. When
+the readiness check fails, the pod gets no requests, so checks of services which the app cannot work
+without, like a database, belong in [`ready.get.ts`](../server/api/health/ready.get.ts).
 
 ## Search engines
 
@@ -152,3 +158,14 @@ docker build \
 
 In case the build needs actual secrets,
 [mount another secret in the Dockerfile](https://docs.docker.com/build/building/secrets/).
+
+## Static hosting
+
+The workflow deploys a server. For a host which only serves files, `pnpm run build:static` prerenders all
+pages into `.output/public`. Without a server, there are:
+
+- No response headers, like the [security headers](./development.md#security-headers), and
+  `x-robots-tag`, which keeps [search engines](#search-engines) from indexing the app. Set them on the host.
+- No redirect from `/` to the preferred language, and no `index.html` for it. Add a redirect on the host.
+- No api routes, health checks, [logs](./logging.md) and [traces](./tracing.md). The
+  [imprint](./imprint.md) is included in the build, so it only changes with a new build.
