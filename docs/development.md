@@ -80,8 +80,12 @@ reuse its Valibot schema to validate the resolved value in a server startup plug
 
 [`validate.yaml`](../.github/workflows/validate.yaml) runs the static checks, unit tests and end-to-end tests
 on pull requests to `main` and `develop`, and on pushes to these branches, which then
-[deploy](./deployment.md). Pull requests also build the Docker image, without pushing it, because the
+[deploy](./deployment.md). They run once without, and once with each [optional feature](./integrations.md#patches). Pull requests also build the Docker image, without pushing it, because the
 end-to-end tests don't use the `Dockerfile`.
+
+The job "All checks" passes when all others did. To only merge pull requests which pass, require this one in a
+[ruleset](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets),
+because the names of the others change with the optional features.
 
 ## Security headers
 
