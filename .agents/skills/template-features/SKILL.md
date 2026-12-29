@@ -13,6 +13,7 @@ them after initial setup.
   `pnpm run feature apply <name>`, and do the steps it prints. Resolve conflicts by keeping the changes of the app, then run it again with
   `--continue`. If `features/<name>/` is missing, copy the folder from `main` of the
   `repository` in `config/template.json`, and commit it first. To remove it, follow the page of the feature in `docs/`.
+- To remove analytics, the imprint or tracing, which are built in, follow the "Remove" section of their page in `docs/`.
 - For editorial pages, or an OpenAPI client, use the page linked in the
   [recipes](../../../docs/integrations.md#recipes).
 - To remove locale prefixes for a single-language app, follow the

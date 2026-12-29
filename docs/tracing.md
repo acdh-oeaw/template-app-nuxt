@@ -46,3 +46,17 @@ const result = await trace.getTracer("app").startActiveSpan("load records", asyn
 ```
 
 Urls of requests to other services are recorded with their search params, so don't put secrets in them.
+
+## Remove
+
+To only disable tracing, see [Deployments](#deployments). To remove the code:
+
+1. Delete `server/plugins/tracing.ts`, `server/utils/tracing.ts`, `app/plugins/tracing.server.ts`,
+   `e2e/tests/app/tracing.test.ts` and this page.
+2. Remove `tracingChannel` from `nuxt.config.ts`, and the `@opentelemetry/*` packages from `package.json`.
+3. Remove `getTraceContext()` from `server/utils/log.ts`, and its test from `tests/log.test.ts`.
+4. Remove the `OTEL_*` variables from the `Dockerfile`, `.env.local.example` and `e2e/lib/environment.ts`,
+   `otel_service_name` and `OTEL_SERVICE_NAME` from `.github/workflows/build-deploy.yaml`, and the collector from
+   `e2e/lib/stand-in-server.ts`.
+5. Remove tracing from the other documentation, and delete the GitHub variable
+   `K8S_SECRET_OTEL_EXPORTER_OTLP_ENDPOINT`, if it is set.
