@@ -54,7 +54,7 @@ available there.
 The [switcher](../app/components/color-scheme-switcher.vue) in the footer offers the color scheme of the system,
 light and dark. `@nuxtjs/color-mode` stores the choice in the browser, and sets `data-ui-color-scheme` on
 `<html>`, which the `dark:` variant in [`index.css`](../app/styles/index.css) uses. The server does not know the
-choice, so the switcher is disabled until the page is loaded.
+choice, so the switcher is only rendered in the browser.
 
 ## Social media links
 

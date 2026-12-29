@@ -98,7 +98,7 @@ test.describe("i18n", () => {
 	}) => {
 		const { indexPage, i18n: i18nEn } = await createIndexPage("en");
 		await indexPage.goto();
-		/** Disabled until the page has hydrated. */
+		/** Only rendered after the page has hydrated. */
 		await expect(
 			page.getByRole("radio", { name: i18nEn.t("ColorSchemeSwitcher.color-schemes.system") }),
 		).toBeEnabled();

@@ -259,7 +259,7 @@ index 0000000..59e5306
 +		const output = page.getByRole("main").getByRole("status");
 +
 +		expect(value).toBeDefined();
-+		/** Disabled until the page has hydrated. */
++		/** Only rendered after the page has hydrated. */
 +		await expect(
 +			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
 +		).toBeEnabled();

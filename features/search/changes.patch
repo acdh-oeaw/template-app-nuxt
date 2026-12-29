@@ -339,7 +339,7 @@ index 5c2ec19..41e4e53 100644
  	updateSnapshots: "none",
  	fullyParallel: true,
 diff --git a/e2e/tests/app/accessibility.test.ts b/e2e/tests/app/accessibility.test.ts
-index 719646c..d33b610 100644
+index 3aafd01..978c7f6 100644
 --- a/e2e/tests/app/accessibility.test.ts
 +++ b/e2e/tests/app/accessibility.test.ts
 @@ -6,7 +6,12 @@ for (const colorScheme of ["light", "dark"] as const) {
@@ -357,7 +357,7 @@ index 719646c..d33b610 100644
  					createAccessibilityScanner,
  					page,
 diff --git a/e2e/tests/app/app.test.ts b/e2e/tests/app/app.test.ts
-index ecb296b..c3c2695 100644
+index d4f5814..f104ed3 100644
 --- a/e2e/tests/app/app.test.ts
 +++ b/e2e/tests/app/app.test.ts
 @@ -53,7 +53,9 @@ test.describe("app", () => {
@@ -373,10 +373,10 @@ index ecb296b..c3c2695 100644
  	});
 diff --git a/e2e/tests/pages/search.test.ts b/e2e/tests/pages/search.test.ts
 new file mode 100644
-index 0000000..69d986c
+index 0000000..307ea02
 --- /dev/null
 +++ b/e2e/tests/pages/search.test.ts
-@@ -0,0 +1,86 @@
+@@ -0,0 +1,89 @@
 +import { locales } from "#/app/config/i18n.config.ts";
 +import { bridgeCount } from "#/e2e/lib/search.ts";
 +import { expect, test } from "#/e2e/lib/test.ts";
@@ -434,7 +434,10 @@ index 0000000..69d986c
 +		const i18n = await createI18n("en");
 +		await page.route("**/api/search?*", (route) => route.fulfill({ status: 502 }));
 +		await page.goto("/en/search");
-+		/** Disabled until the page has hydrated. Before, the browser submits the form to the server. */
++		/**
++		 * Only rendered after the page has hydrated. Before, the browser submits the form to the
++		 * server.
++		 */
 +		await expect(
 +			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
 +		).toBeEnabled();
