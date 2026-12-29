@@ -9,17 +9,19 @@ Start at the repository root. A fresh copy uses `@acdh-oeaw/app` in `package.jso
 Check for existing branding and deployment configuration before replacing defaults.
 
 1. Gather the missing app details in one round. Ask for the package or repository name,
-   supported locales and default locale, the app title and description in each locale, and
-   the Redmine service ID. Use any details already supplied. Production and development URLs,
-   Kubernetes namespaces, and analytics settings can wait until they are available.
+   supported locales and default locale, the app title and description in each locale, the
+   Redmine service ID, and whether to keep the ACDH social media links. Use any details
+   already supplied. Production and development URLs, Kubernetes namespaces, and analytics
+   settings can wait until they are available.
 2. Set `commit` in `config/template.json` to the commit of the template the app was created from. Find
    it with steps 2 and 3 of the [`update-template` skill](../update-template/SKILL.md), so that later
    updates know where to start.
 3. Update the package name, README title and description, and the locale catalogs in
    `i18n/messages/`. Update the site and manifest metadata and any starter-page copy that
-   still names the template. Replace logos and icons when the project supplies branding.
-   Keep the translation catalog even for a single-locale app. For one language with
-   unprefixed URLs, follow the [single-locale checklist](../../../docs/i18n.md#single-locale-apps),
+   still names the template. If the user did not keep the ACDH social media links, replace
+   them in `app/config/social-media.config.ts`, and `DefaultLayout.meta.publisher` in the
+   catalogs. Replace logos and icons when the project supplies branding. Keep the
+   translation catalog even for a single-locale app. For one language with unprefixed URLs, follow the [single-locale checklist](../../../docs/i18n.md#single-locale-apps),
    including its sitemap and Playwright changes.
 4. Follow the [development](../../../docs/development.md) and
    [deployment](../../../docs/deployment.md) guides for configuration. Create `.env.local` from `.env.local.example` if it is missing.

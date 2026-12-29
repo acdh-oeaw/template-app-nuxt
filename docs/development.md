@@ -92,6 +92,15 @@ add it to `frame-ancestors`. The ingress sets `strict-transport-security`.
 
 The policy does not limit scripts, so it does not protect from cross-site scripting.
 
+## Social media links
+
+The profiles in [`app/config/social-media.config.ts`](../app/config/social-media.config.ts) are linked in
+the footer, and added to the JSON-LD metadata as `sameAs` of the publisher, whose name is
+`DefaultLayout.meta.publisher` in `i18n/messages/`. Icons are from the installed
+[Lucide](https://icon-sets.iconify.design/lucide/) and
+[Simple Icons](https://icon-sets.iconify.design/simple-icons/) collections, and labels
+from the messages as well.
+
 ## Sitemap
 
 The sitemap includes concrete localized Nuxt page routes. To include dynamic pages, configure

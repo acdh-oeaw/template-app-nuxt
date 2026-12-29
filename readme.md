@@ -38,8 +38,8 @@ defaults of the template.
 
 ## Documentation
 
-- [Development](./docs/development.md): local setup, environment variables, CI, security headers, and
-  the sitemap
+- [Development](./docs/development.md): local setup, environment variables, CI, security headers,
+  social media links, and the sitemap
 - [Testing](./docs/testing.md): end-to-end and visual tests
 - [Internationalization](./docs/i18n.md): locales, and apps in one language
 - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, and the Docker

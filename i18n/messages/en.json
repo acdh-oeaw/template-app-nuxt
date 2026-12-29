@@ -22,6 +22,7 @@
 	"DefaultLayout": {
 		"meta": {
 			"description": "ACDH App",
+			"publisher": "Austrian Centre for Digital Humanities",
 			"title": "ACDH App",
 			"twitter": "{'@acdh_oeaw'}"
 		},
@@ -62,5 +63,17 @@
 			"title": "Page not found"
 		},
 		"title": "Page not found"
+	},
+	"SocialMediaLinks": {
+		"label": "Social media",
+		"links": {
+			"bluesky": "Bluesky",
+			"github": "GitHub",
+			"instagram": "Instagram",
+			"linkedin": "LinkedIn",
+			"mastodon": "Mastodon",
+			"website": "Website",
+			"youtube": "YouTube"
+		}
 	}
 }
