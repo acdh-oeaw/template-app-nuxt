@@ -50,8 +50,7 @@
 		"title": "Startseite"
 	},
 	"LocaleSwitcher": {
-		"current-locale": "Aktuelle Sprache: {locale}",
-		"switch-locale": "Sprache zu {locale} wechseln"
+		"label": "Sprache"
 	},
 	"Manifest": {
 		"description": "ACDH App",
