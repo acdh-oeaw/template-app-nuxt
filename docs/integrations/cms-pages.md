@@ -1,8 +1,7 @@
 # CMS pages
 
 For editorial pages, like an about or help page, which editors write in a CMS. The build fetches the published
-pages, so the app does not depend on the CMS when it runs. To keep the pages in the repository instead, use
-[Nuxt Studio](./nuxt-studio.md).
+pages, so the app does not depend on the CMS when it runs.
 
 First check that the CMS has an API for published content, supports the locales of the app, and can trigger a
 GitHub workflow when content changes.
