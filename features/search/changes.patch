@@ -357,7 +357,7 @@ index 3aafd01..978c7f6 100644
  					createAccessibilityScanner,
  					page,
 diff --git a/e2e/tests/app/app.test.ts b/e2e/tests/app/app.test.ts
-index d4f5814..f104ed3 100644
+index 1c0beae..9f1717e 100644
 --- a/e2e/tests/app/app.test.ts
 +++ b/e2e/tests/app/app.test.ts
 @@ -53,7 +53,9 @@ test.describe("app", () => {
@@ -467,7 +467,7 @@ index 0000000..307ea02
 +	});
 +});
 diff --git a/nuxt.config.ts b/nuxt.config.ts
-index 84b3ee3..0094136 100644
+index a2fe180..99397ef 100644
 --- a/nuxt.config.ts
 +++ b/nuxt.config.ts
 @@ -107,6 +107,14 @@ export default defineNuxtConfig({
@@ -666,15 +666,16 @@ index 0000000..fbda3a6
 +
 +export type SearchDocument = DocumentInputOf<typeof searchCollection>;
 diff --git a/server/utils/sanitize.ts b/server/utils/sanitize.ts
-index f43ced8..98d8f78 100644
+index f43ced8..a40cd3f 100644
 --- a/server/utils/sanitize.ts
 +++ b/server/utils/sanitize.ts
-@@ -2,7 +2,13 @@
+@@ -2,7 +2,14 @@
   * Names of fields and headers with credentials, in lowercase. Only matches whole names, so add
   * those of each secret which the app uses.
   */
 -const redactedNames = new Set(["authorization", "cookie", "password", "set-cookie"]);
 +const redactedNames = new Set([
++	"apikey",
 +	"authorization",
 +	"cookie",
 +	"password",
@@ -685,14 +686,15 @@ index f43ced8..98d8f78 100644
  const censor = "[redacted]";
  
 diff --git a/tests/log.test.ts b/tests/log.test.ts
-index 401b9f6..8ea6fad 100644
+index 401b9f6..e3816cb 100644
 --- a/tests/log.test.ts
 +++ b/tests/log.test.ts
-@@ -43,6 +43,7 @@ void test("redacts credentials at any depth", () => {
+@@ -43,6 +43,8 @@ void test("redacts credentials at any depth", () => {
  		"set-cookie": "secret",
  		cookie: "secret",
  		password: "secret",
 +		"X-TYPESENSE-API-KEY": "secret",
++		apiKey: "secret",
  	};
  	const record = log({
  		...credentials,
