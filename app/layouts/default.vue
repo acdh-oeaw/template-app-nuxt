@@ -10,6 +10,7 @@ import ErrorBoundary from "#/app/components/error-boundary.vue";
 import SkipLink from "#/app/components/skip-link.vue";
 import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
+import { socialMediaLinks } from "#/app/config/social-media.config.ts";
 import { serializeJsonLd } from "#/app/utils/serialize-json-ld.ts";
 import { useAppConfig, useHead, useRuntimeConfig } from "#app";
 import { useLocaleHead } from "#imports";
@@ -79,6 +80,11 @@ useHead({
 			"@type": "WebSite",
 			name: t("DefaultLayout.meta.title"),
 			description: t("DefaultLayout.meta.description"),
+			publisher: {
+				"@type": "Organization",
+				name: t("DefaultLayout.meta.publisher"),
+				sameAs: socialMediaLinks.map(({ href }) => href),
+			},
 		};
 
 		return [{ type: "application/ld+json", innerHTML: serializeJsonLd(jsonLd) }];

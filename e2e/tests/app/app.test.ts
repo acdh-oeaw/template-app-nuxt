@@ -1,6 +1,7 @@
 import { assert, createUrl } from "@acdh-oeaw/lib";
 
 import { defaultLocale, locales } from "#/app/config/i18n.config.ts";
+import { socialMediaLinks } from "#/app/config/social-media.config.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
 assert(
@@ -209,5 +210,21 @@ test.describe("app", () => {
 
 		await expect(homeLink).not.toHaveAttribute("aria-current", "page");
 		await expect(imprintLink).toHaveAttribute("aria-current", "page");
+	});
+
+	test("should link to social media profiles in footer", async ({ createIndexPage }) => {
+		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+		await indexPage.goto();
+
+		const list = indexPage.page
+			.getByRole("contentinfo")
+			.getByRole("list", { name: i18n.t("SocialMediaLinks.label") });
+		await expect(list.getByRole("link")).toHaveCount(socialMediaLinks.length);
+
+		for (const { href, kind } of socialMediaLinks) {
+			await expect(
+				list.getByRole("link", { name: i18n.t(`SocialMediaLinks.links.${kind}`) }),
+			).toHaveAttribute("href", href);
+		}
 	});
 });
