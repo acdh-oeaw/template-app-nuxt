@@ -7,10 +7,10 @@ import sharp from "sharp";
 import * as v from "valibot";
 
 import { locales } from "#/app/config/i18n.config.ts";
+import { openGraphImage } from "#/app/config/opengraph-image.config.ts";
 import { createServerI18n } from "#/server/utils/server-i18n.ts";
 
-const width = 1200;
-const height = 630;
+const { height, type, width } = openGraphImage;
 
 async function createImages() {
 	const fontData = await readFile(
@@ -125,7 +125,7 @@ export default defineEventHandler(async (event) => {
 	}));
 	const locale = v.parse(localeSchema, getRouterParam(event, "locale"));
 
-	event.res.headers.set("content-type", "image/png");
+	event.res.headers.set("content-type", type);
 	event.res.headers.set("cache-control", "public, max-age=31536000, immutable");
 
 	return images.get(locale)!;
