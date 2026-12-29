@@ -19,8 +19,8 @@ test.describe("imprint page", () => {
 			);
 			await indexPage.goto();
 			await expect(
-				page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
-			).toBeVisible();
+				page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+			).toBeEnabled();
 			await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 
 			await expect(page.getByRole("heading", { name: i18n.t(title) })).toBeVisible();
@@ -36,8 +36,8 @@ test.describe("imprint page", () => {
 		await page.route(imprintUrl, (route) => route.abort("connectionrefused"));
 		await indexPage.goto();
 		await expect(
-			page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
-		).toBeVisible();
+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
 		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 
 		await expect(page.getByRole("heading", { name: i18n.t("ErrorPage.title") })).toBeVisible();
@@ -56,8 +56,8 @@ test.describe("imprint page", () => {
 		);
 		await indexPage.goto();
 		await expect(
-			page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
-		).toBeVisible();
+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
 		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 		await expect(page.getByRole("main")).toContainText("Legal disclosure");
 
