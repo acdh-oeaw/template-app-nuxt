@@ -32,10 +32,8 @@ Check for existing branding and deployment configuration before replacing defaul
    crawler policy are build inputs. Keep changes to remote settings within the user's
    requested scope and have operators enter secrets through their usual secret store.
 5. Add [optional features](../../../docs/integrations.md) only when requested, with the
-   [`template-features` skill](../template-features/SKILL.md). Commit each on its own. Then delete the
-   other patches in `features/`, and their names in the `feature` matrix in
-   `.github/workflows/validate.yaml`, because they stop applying when the app changes, which breaks CI.
-   Apps can still add features later.
+   [`template-features` skill](../template-features/SKILL.md). Commit each on its own. Keep the
+   other patches in `features/`, so that the app can add them later. CI only tests them in the template.
 6. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
    `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
    [Docker E2E workflow](../../../docs/testing.md#visual-tests) to verify the production
