@@ -6,7 +6,6 @@ check the linked documentation for changes.
 - [CMS pages](./integrations/cms-pages.md): editorial pages from a CMS, included in the build
 - [OpenAPI with Vue Query](./integrations/openapi.md): generated client for an API
 - [Typesense](./integrations/typesense.md): search
-- [Vitest](./integrations/vitest.md): tests of components and composables
 
 Agents can add and remove them with the
 [`template-features` skill](../.agents/skills/template-features/SKILL.md).
