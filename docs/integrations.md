@@ -23,6 +23,11 @@ This changes the code, installs the dependencies, adds the messages, and prints 
 has changed the same code, it merges like git. Resolve the conflicts, add the files with `git add`, and run the
 command again with `--continue`.
 
+## Built-in features
+
+[Analytics](./analytics.md#remove), the [imprint](./imprint.md#remove) and [tracing](./tracing.md#remove) are part of
+the template. Their pages describe how to remove them.
+
 ## Recipes
 
 Instructions for what depends too much on the app. They are not tested with the template, so check the linked
