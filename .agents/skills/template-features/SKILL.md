@@ -1,6 +1,6 @@
 ---
 name: template-features
-description: Add or remove documented optional features in an existing ACDH Nuxt app. Use for CMS-backed pages, OpenAPI, Vue Query, Typesense, or locale-prefixed routing.
+description: Add or remove documented optional features in an existing ACDH Nuxt app. Use for a contact form, CMS-backed pages, OpenAPI, Vue Query, Typesense, or locale-prefixed routing.
 ---
 
 # Change an optional feature in an ACDH Nuxt app
@@ -9,7 +9,7 @@ Start at the app repository root. Use the recipe for the requested change and in
 app's current implementation before editing. Projects can combine features and can add
 them after initial setup.
 
-- Search with Typesense (`search`) and Vue Query (`vue-query`) are tested patches. Commit or stash changes, run
+- A contact form (`contact-form`), search with Typesense (`search`) and Vue Query (`vue-query`) are tested patches. Commit or stash changes, run
   `pnpm run feature apply <name>`, and do the steps it prints. Resolve conflicts by keeping the changes of the app, then run it again with
   `--continue`. If `features/<name>/` is missing, copy the folder from `main` of the
   `repository` in `config/template.json`, and commit it first. To remove it, follow the page of the feature in `docs/`.

@@ -1,0 +1,71 @@
+{
+	"description": "Contact form, which sends messages by email over SMTP, with a hidden field and a rate limit against spam.",
+	"steps": [
+		"Ask which address receives the messages, and set `K8S_SECRET_NUXT_CONTACT_FORM_RECIPIENT` on each environment before deploying, see `docs/contact-form.md`. Without it, sending fails.",
+		"Check that the privacy policy of the app covers the names, email addresses and messages which people send.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images."
+	],
+	"dependencies": ["nodemailer@^11.4.1"],
+	"devDependencies": ["smtp-server@^3.23.5"],
+	"scripts": {},
+	"messages": {
+		"de": {
+			"AppFooter": {
+				"links": {
+					"contact": "Kontakt"
+				}
+			},
+			"ContactPage": {
+				"email": "E-Mail-Adresse",
+				"errors": {
+					"email": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+					"message": "Bitte geben Sie eine Nachricht ein.",
+					"name": "Bitte geben Sie Ihren Namen ein."
+				},
+				"message": "Nachricht",
+				"meta": {
+					"title": "Kontakt"
+				},
+				"name": "Name",
+				"required": "Bitte füllen Sie alle Felder aus.",
+				"send": "Senden",
+				"status": {
+					"failed": "Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später noch einmal.",
+					"invalid": "Bitte überprüfen Sie Ihre Angaben.",
+					"limited": "Sie haben zu viele Nachrichten gesendet. Bitte versuchen Sie es später noch einmal.",
+					"sent": "Vielen Dank, Ihre Nachricht wurde gesendet."
+				},
+				"title": "Kontakt"
+			}
+		},
+		"en": {
+			"AppFooter": {
+				"links": {
+					"contact": "Contact"
+				}
+			},
+			"ContactPage": {
+				"email": "Email address",
+				"errors": {
+					"email": "Enter a valid email address.",
+					"message": "Enter a message.",
+					"name": "Enter your name."
+				},
+				"message": "Message",
+				"meta": {
+					"title": "Contact"
+				},
+				"name": "Name",
+				"required": "Please fill in all fields.",
+				"send": "Send",
+				"status": {
+					"failed": "The message could not be sent. Please try again later.",
+					"invalid": "Please check your input.",
+					"limited": "You have sent too many messages. Please try again later.",
+					"sent": "Thank you, your message has been sent."
+				},
+				"title": "Contact"
+			}
+		}
+	}
+}

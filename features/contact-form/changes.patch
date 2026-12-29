@@ -1,0 +1,1004 @@
+diff --git a/.env.local.example b/.env.local.example
+index 5fe8299..821ae1e 100644
+--- a/.env.local.example
++++ b/.env.local.example
+@@ -23,6 +23,16 @@ NUXT_PUBLIC_APP_BOTS="disabled"
+ NUXT_PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
+ # NUXT_PUBLIC_APP_MATOMO_ID=
+ 
++# =================================================================================================
++# contact form
++# =================================================================================================
++
++# mailpit, see `docs/contact-form.md`.
++NUXT_CONTACT_FORM_RECIPIENT="contact@example.com"
++NUXT_EMAIL_FROM="noreply@example.com"
++NUXT_EMAIL_SMTP_HOST="localhost"
++NUXT_EMAIL_SMTP_PORT="1025"
++
+ # =================================================================================================
+ # opentelemetry
+ # =================================================================================================
+diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
+index b0db588..0c3d353 100644
+--- a/app/components/app-footer.vue
++++ b/app/components/app-footer.vue
+@@ -12,6 +12,7 @@ const t = useTranslations();
+ const links = computed(
+ 	() =>
+ 		({
++			contact: { href: { path: "/contact" }, label: t("AppFooter.links.contact") },
+ 			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
+ 		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
+ );
+diff --git a/app/components/contact-form.vue b/app/components/contact-form.vue
+new file mode 100644
+index 0000000..fb7675e
+--- /dev/null
++++ b/app/components/contact-form.vue
+@@ -0,0 +1,146 @@
++<script lang="ts" setup>
++import { computed, nextTick, ref, useId, useTemplateRef } from "vue";
++
++import { useLocale } from "#/app/composables/use-locale.ts";
++import { useTranslations } from "#/app/composables/use-translations.ts";
++import { useRoute } from "#app";
++
++const t = useTranslations();
++const locale = useLocale();
++const route = useRoute();
++const id = useId();
++const form = useTemplateRef("form");
++
++const statuses = ["sent", "invalid", "limited", "failed"] as const;
++type Status = (typeof statuses)[number];
++
++/** Without JavaScript, the api route redirects to the page with the status. */
++const status = ref<Status | undefined>(statuses.find((status) => status === route.query.status));
++const isPending = ref(false);
++const invalidFields = ref<Array<string>>([]);
++
++const fields = computed(() => [
++	{
++		name: "name",
++		label: t("ContactPage.name"),
++		error: t("ContactPage.errors.name"),
++		attributes: { autocomplete: "name", maxlength: 200, type: "text" },
++	},
++	{
++		name: "email",
++		label: t("ContactPage.email"),
++		error: t("ContactPage.errors.email"),
++		attributes: { autocomplete: "email", maxlength: 254, type: "email" },
++	},
++	{
++		name: "message",
++		label: t("ContactPage.message"),
++		error: t("ContactPage.errors.message"),
++		attributes: { class: "min-h-48", maxlength: 5000 },
++	},
++]);
++
++async function send(body: FormData): Promise<Status> {
++	const response = await fetch("/api/contact", {
++		method: "POST",
++		headers: { accept: "application/json", "content-type": "application/json" },
++		body: JSON.stringify(Object.fromEntries(body)),
++	});
++
++	if (response.status === 400) {
++		const { data } = (await response.json()) as { data?: { fields?: Array<string> } };
++		invalidFields.value = data?.fields ?? [];
++
++		return "invalid";
++	}
++
++	if (response.status === 429) {
++		return "limited";
++	}
++
++	return response.ok ? "sent" : "failed";
++}
++
++async function onSubmit() {
++	if (form.value == null || isPending.value) {
++		return;
++	}
++
++	isPending.value = true;
++	/** Screen readers only announce a message again when it changes. */
++	status.value = undefined;
++	invalidFields.value = [];
++
++	try {
++		status.value = await send(new FormData(form.value));
++	} catch {
++		/** The network is not available. */
++		status.value = "failed";
++	} finally {
++		isPending.value = false;
++	}
++
++	if (status.value === "sent") {
++		form.value.reset();
++	} else if (status.value === "invalid") {
++		await nextTick();
++		form.value.querySelector<HTMLElement>("[aria-invalid]")?.focus();
++	}
++}
++</script>
++
++<template>
++	<!-- Also works before hydration, because the browser then submits the form. -->
++	<form
++		ref="form"
++		action="/api/contact"
++		class="grid max-w-prose gap-y-6"
++		method="post"
++		@submit.prevent="onSubmit"
++	>
++		<p>{{ t("ContactPage.required") }}</p>
++
++		<div v-for="field of fields" :key="field.name" class="grid gap-1">
++			<label :for="`${id}-${field.name}`">{{ field.label }}</label>
++			<component
++				:is="field.name === 'message' ? 'textarea' : 'input'"
++				:id="`${id}-${field.name}`"
++				:aria-describedby="
++					invalidFields.includes(field.name) ? `${id}-${field.name}-error` : undefined
++				"
++				:aria-invalid="invalidFields.includes(field.name) ? true : undefined"
++				class="rounded-sm border border-neutral-500 bg-transparent px-3 py-1.5 aria-invalid:border-red-700 dark:aria-invalid:border-red-400"
++				:name="field.name"
++				required
++				v-bind="field.attributes"
++			/>
++			<p
++				v-if="invalidFields.includes(field.name)"
++				:id="`${id}-${field.name}-error`"
++				class="text-sm text-red-700 dark:text-red-400"
++			>
++				{{ field.error }}
++			</p>
++		</div>
++
++		<!-- Hidden from people, also with a screen reader, but filled in by simple bots. -->
++		<div hidden>
++			<label>
++				Website
++				<input autocomplete="off" name="website" tabindex="-1" type="text" />
++			</label>
++		</div>
++		<input name="locale" type="hidden" :value="locale" />
++
++		<div class="flex flex-wrap items-center gap-4">
++			<button
++				:aria-disabled="isPending"
++				class="rounded-sm border border-neutral-500 px-3 py-1.5 aria-disabled:opacity-60"
++				type="submit"
++			>
++				{{ t("ContactPage.send") }}
++			</button>
++			<p role="status">{{ status != null ? t(`ContactPage.status.${status}`) : "" }}</p>
++		</div>
++	</form>
++</template>
+diff --git a/app/pages/contact.vue b/app/pages/contact.vue
+new file mode 100644
+index 0000000..7078aaa
+--- /dev/null
++++ b/app/pages/contact.vue
+@@ -0,0 +1,20 @@
++<script lang="ts" setup>
++import ContactForm from "#/app/components/contact-form.vue";
++import MainContent from "#/app/components/main-content.vue";
++import PageTitle from "#/app/components/ui/page-title.vue";
++import { usePageMetadata } from "#/app/composables/use-page-metadata.ts";
++import { useTranslations } from "#/app/composables/use-translations.ts";
++
++const t = useTranslations();
++
++usePageMetadata({
++	title: t("ContactPage.meta.title"),
++});
++</script>
++
++<template>
++	<MainContent class="container grid content-start gap-y-8 py-8">
++		<PageTitle>{{ t("ContactPage.title") }}</PageTitle>
++		<ContactForm />
++	</MainContent>
++</template>
+diff --git a/docs/contact-form.md b/docs/contact-form.md
+new file mode 100644
+index 0000000..9cec20e
+--- /dev/null
++++ b/docs/contact-form.md
+@@ -0,0 +1,57 @@
++# Contact form
++
++The [contact page](../app/pages/contact.vue) has a [form](../app/components/contact-form.vue), whose messages the
++[api route](../server/api/contact.post.ts) sends by email. Replies go to the address in the form. The form also works
++without JavaScript.
++
++## Local development
++
++Start [Mailpit](https://mailpit.axllent.org), which shows all mails on http://localhost:8025, and never delivers them:
++
++```bash
++docker run --rm --publish 1025:1025 --publish 8025:8025 axllent/mailpit:v1.35.1
++```
++
++The variables are in `.env.local.example`. The [end-to-end tests](./testing.md) don't need Mailpit, because they start
++[their own mail server](../e2e/lib/mail-server.ts).
++
++## Deployments
++
++Set the recipient on each environment, so that messages from development don't go to the real inbox:
++
++```bash
++gh variable set K8S_SECRET_NUXT_CONTACT_FORM_RECIPIENT --env production
++```
++
++By default, the app sends mails from `noreply@oeaw.ac.at` with the SMTP server of the ÖAW, which accepts them from the
++ACDH cluster without credentials. For another one, set these [variables and secrets](./deployment.md#variables-and-secrets),
++with the prefix `K8S_SECRET_`:
++
++- `NUXT_EMAIL_FROM`: address which the server may send from
++- `NUXT_EMAIL_SMTP_HOST` and `NUXT_EMAIL_SMTP_PORT`: port 465 uses TLS, and all others require STARTTLS
++- `NUXT_EMAIL_SMTP_USERNAME` and `NUXT_EMAIL_SMTP_PASSWORD`: set the password as a secret
++
++When a message cannot be sent, the form shows an error, and the reason is in the [logs](./logging.md). They don't
++include messages.
++
++The form needs a server, so it does not work with [static hosting](./deployment.md#static-hosting).
++
++## Spam
++
++Bots which fill in a hidden field get the same response as people, but nothing is sent. Each address can send 5
++messages in an hour. The limit is in memory, so it is separate for each instance of the app, and a restart resets it.
++
++The address comes from the `x-forwarded-for` header, where the last entry is from Traefik. When another proxy is in front
++of it, all people could share its address, and the limit. Check which addresses the app receives, and when there are several,
++set `NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT` to the number of proxies which add one.
++
++## Remove
++
++1. Delete `app/pages/contact.vue`, `app/components/contact-form.vue`, `server/api/contact.post.ts`, `server/contact/`,
++   `e2e/lib/mail-server.ts`, `e2e/tests/pages/contact.test.ts`, `tests/contact-form.test.ts` and this page.
++2. Remove the link in the footer, `contactForm` and `email` in the `runtimeConfig` of `nuxt.config.ts`, the variables in
++   `e2e/lib/environment.ts` and `.env.local.example`, the mail server in `e2e/lib/start-server.ts` and
++   `e2e/lib/stand-in-server.ts`, and the page in the tests of the sitemap and accessibility.
++3. Remove `nodemailer` and `smtp-server` from `package.json`, and `ContactPage` and `AppFooter.links.contact` from the
++   messages.
++4. Update the [snapshots](./testing.md#visual-tests).
+diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
+index 0d0c871..84458a3 100644
+--- a/e2e/lib/environment.ts
++++ b/e2e/lib/environment.ts
+@@ -31,13 +31,21 @@ async function isFree(port: number): Promise<boolean> {
+ 	}
+ }
+ 
+-/** Finds a free port for the app, where the next port is free as well, for the stand-in server. */
++/**
++ * Finds a free port for the app, where the next two ports are free as well, for the stand-in
++ * servers.
++ */
+ async function findFreePort(): Promise<number> {
+ 	for (;;) {
+ 		const server = await listen(0);
+ 		const address = server.address();
+ 		server.close();
+-		if (address != null && typeof address === "object" && (await isFree(address.port + 1))) {
++		if (
++			address != null &&
++			typeof address === "object" &&
++			(await isFree(address.port + 1)) &&
++			(await isFree(address.port + 2))
++		) {
+ 			return address.port;
+ 		}
+ 	}
+@@ -48,16 +56,23 @@ export const isPortPinned = Boolean(process.env.E2E_PORT);
+ 
+ export const port = isPortPinned ? Number(process.env.E2E_PORT) : await findFreePort();
+ 
+-if (!Number.isInteger(port) || port < 1 || port > 65_534) {
+-	throw new Error("E2E_PORT must be an integer between 1 and 65534.");
++if (!Number.isInteger(port) || port < 1 || port > 65_533) {
++	throw new Error("E2E_PORT must be an integer between 1 and 65533.");
+ }
+ 
+ export const standInPort = port + 1;
++export const mailPort = port + 2;
+ export const baseUrl = `http://localhost:${String(port)}`;
+ 
+ /** Test workers and the web server inherit these, so the build and the tests use the same settings. */
+ Object.assign(process.env, {
+ 	E2E_PORT: String(port),
++	NUXT_CONTACT_FORM_RECIPIENT: "contact@example.com",
++	NUXT_EMAIL_FROM: "noreply@example.com",
++	NUXT_EMAIL_SMTP_HOST: "localhost",
++	NUXT_EMAIL_SMTP_PASSWORD: "",
++	NUXT_EMAIL_SMTP_PORT: String(mailPort),
++	NUXT_EMAIL_SMTP_USERNAME: "",
+ 	NUXT_PUBLIC_APP_BASE_URL: baseUrl,
+ 	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
+ 	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
+diff --git a/e2e/lib/mail-server.ts b/e2e/lib/mail-server.ts
+new file mode 100644
+index 0000000..c980388
+--- /dev/null
++++ b/e2e/lib/mail-server.ts
+@@ -0,0 +1,20 @@
++import { SMTPServer } from "smtp-server";
++
++/** With headers, as they were sent. */
++export const mails: Array<string> = [];
++
++/** Keeps the mails which the app sends, so tests never send real ones. */
++export const mailServer = new SMTPServer({
++	/** It has no certificate, and needs no credentials. */
++	disabledCommands: ["AUTH", "STARTTLS"],
++	onData(stream, _session, callback) {
++		const chunks: Array<Buffer> = [];
++		stream.on("data", (chunk: Buffer) => {
++			chunks.push(chunk);
++		});
++		stream.on("end", () => {
++			mails.push(Buffer.concat(chunks).toString());
++			callback();
++		});
++	},
++});
+diff --git a/e2e/lib/stand-in-server.ts b/e2e/lib/stand-in-server.ts
+index 9ab5068..a2dec70 100644
+--- a/e2e/lib/stand-in-server.ts
++++ b/e2e/lib/stand-in-server.ts
+@@ -1,5 +1,7 @@
+ import { createServer } from "node:http";
+ 
++import { mails } from "#/e2e/lib/mail-server.ts";
++
+ /** With elements which the app styles, like headings and links. */
+ const imprints: Record<string, string> = {
+ 	de: `<h2>Offenlegung</h2>
+@@ -20,6 +22,7 @@ const traces: Array<Buffer> = [];
+  *   the commands of the app stay in `window._paq`, where the tests read them.
+  * - The imprint service, which responds to `/<service id>?locale=<locale>`.
+  * - The OpenTelemetry collector, which returns the traces it received, so tests can read them.
++ * - The inbox of the mail server, which returns the mails it received.
+  *
+  * It is a server and not a Playwright route, because the app requests the imprint on the server,
+  * and every page loads the tracker, so every test would need the route, and setting a route
+@@ -46,6 +49,8 @@ export const standInServer = createServer((request, response) => {
+ 		response
+ 			.writeHead(200, { "content-type": "application/octet-stream" })
+ 			.end(Buffer.concat(traces));
++	} else if (pathname === "/mails") {
++		response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(mails));
+ 	} else if (imprint != null) {
+ 		response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(imprint);
+ 	} else {
+diff --git a/e2e/lib/start-server.ts b/e2e/lib/start-server.ts
+index 425cf03..6e39a79 100644
+--- a/e2e/lib/start-server.ts
++++ b/e2e/lib/start-server.ts
+@@ -3,7 +3,8 @@ import { once } from "node:events";
+ import { join } from "node:path";
+ import { pathToFileURL } from "node:url";
+ 
+-import { baseUrl, isPortPinned, port, standInPort } from "#/e2e/lib/environment.ts";
++import { baseUrl, isPortPinned, mailPort, port, standInPort } from "#/e2e/lib/environment.ts";
++import { mailServer } from "#/e2e/lib/mail-server.ts";
+ import { standInServer } from "#/e2e/lib/stand-in-server.ts";
+ 
+ if (!isPortPinned) {
+@@ -21,6 +22,10 @@ await once(standInServer, "listening");
+ /** Do not keep the process running when the app shuts down. */
+ standInServer.unref();
+ 
++mailServer.listen(mailPort);
++await once(mailServer.server, "listening");
++mailServer.server.unref();
++
+ /** The `e2e` environment in `nuxt.config.ts` sets separate build directories. */
+ execFileSync("pnpm", ["run", "build", "--envName", "e2e"], { cwd: projectRoot, stdio: "inherit" });
+ 
+diff --git a/e2e/tests/app/accessibility.test.ts b/e2e/tests/app/accessibility.test.ts
+index 3aafd01..14df155 100644
+--- a/e2e/tests/app/accessibility.test.ts
++++ b/e2e/tests/app/accessibility.test.ts
+@@ -6,7 +6,12 @@ for (const colorScheme of ["light", "dark"] as const) {
+ 		test.use({ colorScheme });
+ 
+ 		for (const locale of locales) {
+-			for (const pathname of [`/${locale}`, `/${locale}/imprint`, `/${locale}/unknown`]) {
++			for (const pathname of [
++				`/${locale}`,
++				`/${locale}/contact`,
++				`/${locale}/imprint`,
++				`/${locale}/unknown`,
++			]) {
+ 				test(`${pathname} should not have detectable issues`, async ({
+ 					createAccessibilityScanner,
+ 					page,
+diff --git a/e2e/tests/app/app.test.ts b/e2e/tests/app/app.test.ts
+index 1c0beae..c346fc2 100644
+--- a/e2e/tests/app/app.test.ts
++++ b/e2e/tests/app/app.test.ts
+@@ -53,7 +53,9 @@ test.describe("app", () => {
+ 		expect(response.ok()).toBe(true);
+ 		const actual = Array.from(body.toString().matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
+ 		const expected = locales.flatMap((locale) =>
+-			["", "/imprint"].map((path) => String(createUrl({ baseUrl, pathname: `/${locale}${path}` }))),
++			["", "/contact", "/imprint"].map((path) =>
++				String(createUrl({ baseUrl, pathname: `/${locale}${path}` })),
++			),
+ 		);
+ 		expect(actual).toStrictEqual(expected.toSorted((a, b) => a.localeCompare(b)));
+ 	});
+diff --git a/e2e/tests/pages/contact.test.ts b/e2e/tests/pages/contact.test.ts
+new file mode 100644
+index 0000000..b72f3da
+--- /dev/null
++++ b/e2e/tests/pages/contact.test.ts
+@@ -0,0 +1,133 @@
++import { randomUUID } from "node:crypto";
++
++import type { Page } from "@playwright/test";
++
++import { locales } from "#/app/config/i18n.config.ts";
++import { standInPort } from "#/e2e/lib/environment.ts";
++import type { I18n } from "#/e2e/lib/fixtures/i18n.ts";
++import { expect, test } from "#/e2e/lib/test.ts";
++
++interface Values {
++	name: string;
++	email: string;
++	message: string;
++}
++
++async function getMails(token: string): Promise<Array<string>> {
++	const response = await fetch(`http://localhost:${String(standInPort)}/mails`);
++	const mails = (await response.json()) as Array<string>;
++
++	return mails.filter((mail) => mail.includes(token));
++}
++
++function getField(page: Page, i18n: I18n, name: keyof Values) {
++	return page.getByRole("textbox", { name: i18n.t(`ContactPage.${name}`), exact: true });
++}
++
++async function submit(page: Page, i18n: I18n, values: Values) {
++	await getField(page, i18n, "name").fill(values.name);
++	await getField(page, i18n, "email").fill(values.email);
++	await getField(page, i18n, "message").fill(values.message);
++	await page.getByRole("button", { name: i18n.t("ContactPage.send") }).click();
++}
++
++async function waitForHydration(page: Page, i18n: I18n) {
++	/** Only rendered after the page has hydrated. */
++	await expect(
++		page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
++	).toBeEnabled();
++}
++
++test.describe("contact page", () => {
++	test.beforeEach(async ({ context }) => {
++		/** The api route limits messages per address, and tests run in parallel from the same one. */
++		const network = randomUUID().slice(0, 4);
++		await context.setExtraHTTPHeaders({ "x-forwarded-for": `2001:db8:${network}::1` });
++	});
++
++	test("should send messages", async ({ createI18n, page }) => {
++		for (const locale of locales) {
++			const i18n = await createI18n(locale);
++			const token = randomUUID();
++			await page.goto(`/${locale}`);
++			await waitForHydration(page, i18n);
++			await page.getByRole("link", { name: i18n.t("AppFooter.links.contact") }).click();
++			await expect(page.getByRole("heading", { level: 1 })).toHaveText(i18n.t("ContactPage.title"));
++
++			await submit(page, i18n, { name: "Ada", email: "ada@example.com", message: token });
++
++			await expect(page.getByText(i18n.t("ContactPage.status.sent"))).toBeVisible();
++			await expect(page).toHaveURL(new RegExp(`/${locale}/contact$`));
++			await expect(getField(page, i18n, "message")).toHaveValue("");
++
++			const mails = await getMails(token);
++			expect(mails).toHaveLength(1);
++			expect(mails[0]).toMatch(/^From: noreply@example\.com\r$/m);
++			expect(mails[0]).toMatch(/^To: contact@example\.com\r$/m);
++			expect(mails[0]).toMatch(/^Reply-To: Ada <ada@example\.com>\r$/m);
++		}
++	});
++
++	test("should show errors at the fields", async ({
++		createAccessibilityScanner,
++		createI18n,
++		page,
++	}) => {
++		const i18n = await createI18n("en");
++		await page.goto("/en/contact");
++		await waitForHydration(page, i18n);
++		/** The browser allows these, but the api route does not. */
++		await submit(page, i18n, { name: " ", email: "ada@example", message: "Hello!" });
++
++		await expect(page.getByText(i18n.t("ContactPage.status.invalid"))).toBeVisible();
++		const name = getField(page, i18n, "name");
++		await expect(name).toBeFocused();
++		await expect(name).toHaveAccessibleDescription(i18n.t("ContactPage.errors.name"));
++		await expect(getField(page, i18n, "email")).toHaveAccessibleDescription(
++			i18n.t("ContactPage.errors.email"),
++		);
++		await expect(getField(page, i18n, "message")).toHaveAccessibleDescription("");
++		await expect(getField(page, i18n, "message")).toHaveValue("Hello!");
++
++		const { getViolations } = await createAccessibilityScanner();
++		expect(await getViolations()).toStrictEqual([]);
++	});
++
++	test("should limit messages, and not send those of bots", async ({ createI18n, page }) => {
++		const i18n = await createI18n("en");
++		const token = randomUUID();
++		const values = { name: "Ada", email: "ada@example.com", message: token };
++		await page.goto("/en/contact");
++
++		const bot = await page.request.post("/api/contact", {
++			data: { ...values, website: "https://example.com" },
++		});
++		expect(bot.status()).toBe(200);
++		expect(await getMails(token)).toHaveLength(0);
++
++		for (let count = 0; count < 5; count += 1) {
++			const response = await page.request.post("/api/contact", { data: values });
++			expect(response.status()).toBe(200);
++		}
++
++		await waitForHydration(page, i18n);
++		await submit(page, i18n, values);
++		await expect(page.getByText(i18n.t("ContactPage.status.limited"))).toBeVisible();
++		expect(await getMails(token)).toHaveLength(5);
++	});
++
++	test.describe("without javascript", () => {
++		test.use({ javaScriptEnabled: false });
++
++		test("should send messages", async ({ createI18n, page }) => {
++			const i18n = await createI18n("de");
++			const token = randomUUID();
++			await page.goto("/de/contact");
++			await submit(page, i18n, { name: "Ada", email: "ada@example.com", message: token });
++
++			await expect(page).toHaveURL(/\/de\/contact\?status=sent$/);
++			await expect(page.getByText(i18n.t("ContactPage.status.sent"))).toBeVisible();
++			expect(await getMails(token)).toHaveLength(1);
++		});
++	});
++});
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index a2fe180..fb853b0 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -107,6 +107,22 @@ export default defineNuxtConfig({
+ 		// Traefik handles response compression at the ingress.
+ 		compressPublicAssets: false,
+ 	},
++	runtimeConfig: {
++		/** Set with `NUXT_CONTACT_FORM_*` and `NUXT_EMAIL_*` variables when the server starts. */
++		contactForm: {
++			recipient: "",
++			/** Proxies in front of the app, which add the address of the client to `x-forwarded-for`. */
++			trustedProxyCount: "1",
++		},
++		/** The smtp server of the ÖAW accepts mails from the ACDH cluster without credentials. */
++		email: {
++			from: "noreply@oeaw.ac.at",
++			smtpHost: "smtp.oeaw.ac.at",
++			smtpPassword: "",
++			smtpPort: "587",
++			smtpUsername: "",
++		},
++	},
+ 	routeRules: {
+ 		"/**": {
+ 			headers: {
+diff --git a/readme.md b/readme.md
+index bdaff1c..cfc2b2c 100644
+--- a/readme.md
++++ b/readme.md
+@@ -46,6 +46,7 @@ code, also for people.
+   media links
+ - [Testing](./docs/testing.md): end-to-end and visual tests
+ - [Internationalization](./docs/i18n.md): adding locales, and apps in one language
++- [Contact form](./docs/contact-form.md): mail server, recipient and spam protection
+ - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
+   checks, the Docker image, and static hosting
+ - [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
+diff --git a/server/api/contact.post.ts b/server/api/contact.post.ts
+new file mode 100644
+index 0000000..9692110
+--- /dev/null
++++ b/server/api/contact.post.ts
+@@ -0,0 +1,110 @@
++import {
++	createError,
++	defineEventHandler,
++	getRequestHeader,
++	getRequestIP,
++	isNuxtError,
++	readBody,
++	sendRedirect,
++	useRuntimeConfig,
++} from "nuxt/server";
++import * as v from "valibot";
++
++import { defaultLocale, isValidLocale } from "#/app/config/i18n.config.ts";
++import { createMail, getInvalidFields, messageSchema } from "#/server/contact/message.ts";
++import {
++	createRateLimiter,
++	getAddressKey,
++	getForwardedAddress,
++} from "#/server/contact/rate-limit.ts";
++import { sendMail } from "#/server/contact/send-mail.ts";
++import { logger } from "#/server/utils/log.ts";
++
++type RequestEvent = Parameters<Parameters<typeof defineEventHandler>[0]>[0];
++
++const configSchema = v.object({
++	recipient: v.pipe(v.string(), v.email()),
++	trustedProxyCount: v.pipe(v.string(), v.toNumber(), v.integer(), v.minValue(0)),
++});
++
++const localeSchema = v.fallback(v.object({ locale: v.string() }), { locale: defaultLocale });
++
++const rateLimiter = createRateLimiter({ limit: 5, windowMs: 60 * 60 * 1000 });
++
++async function sendMessage(event: RequestEvent, body: unknown): Promise<void> {
++	const result = v.safeParse(messageSchema, body);
++
++	if (!result.success) {
++		throw createError({
++			status: 400,
++			message: "Invalid message",
++			data: { fields: getInvalidFields(result.issues) },
++		});
++	}
++
++	/** Bots get the same response as people, so that they don't learn to leave out the field. */
++	if (result.output.website !== "") {
++		return;
++	}
++
++	try {
++		const { recipient, trustedProxyCount } = v.parse(configSchema, useRuntimeConfig().contactForm);
++		const address =
++			getForwardedAddress(getRequestHeader(event, "x-forwarded-for") ?? null, trustedProxyCount) ??
++			getRequestIP(event) ??
++			"unknown";
++
++		if (!rateLimiter.consume(getAddressKey(address))) {
++			throw createError({ status: 429, message: "Too many messages" });
++		}
++
++		await sendMail(createMail(result.output, recipient));
++	} catch (error) {
++		if (isNuxtError(error)) {
++			throw error;
++		}
++
++		throw createError({ status: 502, message: "Failed to send message", cause: error });
++	}
++}
++
++/** Without JavaScript, the browser submits the form itself, and needs a page as response. */
++async function getStatus(event: RequestEvent, body: unknown): Promise<string> {
++	try {
++		await sendMessage(event, body);
++
++		return "sent";
++	} catch (error) {
++		if (isNuxtError(error) && error.status === 400) {
++			return "invalid";
++		}
++
++		if (isNuxtError(error) && error.status === 429) {
++			return "limited";
++		}
++
++		logger.error({ err: error }, "Failed to send message");
++
++		return "failed";
++	}
++}
++
++export default defineEventHandler(async (event) => {
++	const body: unknown = await readBody(event);
++	const contentType = getRequestHeader(event, "content-type") ?? "";
++
++	if (!contentType.startsWith("application/x-www-form-urlencoded")) {
++		await sendMessage(event, body);
++
++		return { status: "sent" };
++	}
++
++	const { locale } = v.parse(localeSchema, body);
++	const status = await getStatus(event, body);
++
++	return sendRedirect(
++		event,
++		`/${isValidLocale(locale) ? locale : defaultLocale}/contact?status=${status}`,
++		303,
++	);
++});
+diff --git a/server/contact/message.ts b/server/contact/message.ts
+new file mode 100644
+index 0000000..c65e225
+--- /dev/null
++++ b/server/contact/message.ts
+@@ -0,0 +1,30 @@
++import type { SendMailOptions } from "nodemailer";
++import * as v from "valibot";
++
++export const messageSchema = v.object({
++	/** Without line breaks, because it is used in the subject. */
++	name: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(200), v.regex(/^\P{Cc}*$/u)),
++	email: v.pipe(v.string(), v.trim(), v.maxLength(254), v.email()),
++	message: v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(5000)),
++	/** People don't see this field, so only bots fill it in. */
++	website: v.optional(v.string(), ""),
++});
++
++export type Message = v.InferOutput<typeof messageSchema>;
++
++/** Returns the names of the invalid fields. */
++export function getInvalidFields(issues: Array<v.InferIssue<typeof messageSchema>>): Array<string> {
++	return Array.from(new Set(issues.map((issue) => v.getDotPath(issue) ?? ""))).filter(Boolean);
++}
++
++export function createMail(message: Message, recipient: string) {
++	const { email, message: text, name } = message;
++
++	return {
++		to: recipient,
++		/** Not the sender, because the mail server may only send from addresses of its own domain. */
++		replyTo: { name, address: email },
++		subject: `Contact form: ${name}`,
++		text: `${name} <${email}> wrote:\n\n${text}`,
++	} satisfies SendMailOptions;
++}
+diff --git a/server/contact/rate-limit.ts b/server/contact/rate-limit.ts
+new file mode 100644
+index 0000000..dbec133
+--- /dev/null
++++ b/server/contact/rate-limit.ts
+@@ -0,0 +1,72 @@
++import { isIPv6 } from "node:net";
++
++interface RateLimiterOptions {
++	/** Requests per key in each window. */
++	limit: number;
++	windowMs: number;
++}
++
++/**
++ * Counts requests in memory, so each instance of the app has its own limit, and a restart resets
++ * it.
++ */
++export function createRateLimiter(options: RateLimiterOptions) {
++	const { limit, windowMs } = options;
++	const windows = new Map<string, { count: number; resetAt: number }>();
++
++	return {
++		/** Returns if the request is allowed. */
++		consume(key: string): boolean {
++			const now = Date.now();
++
++			for (const [windowKey, { resetAt }] of windows) {
++				if (resetAt <= now) {
++					windows.delete(windowKey);
++				}
++			}
++
++			const window = windows.get(key) ?? { count: 0, resetAt: now + windowMs };
++			window.count += 1;
++			windows.set(key, window);
++
++			return window.count <= limit;
++		},
++	};
++}
++
++/**
++ * Proxies append the address they received the request from, so clients can choose all entries
++ * before the one which the outermost trusted proxy added.
++ */
++export function getForwardedAddress(
++	forwardedFor: string | null,
++	trustedProxyCount: number,
++): string | undefined {
++	if (trustedProxyCount < 1) {
++		return undefined;
++	}
++
++	const address = forwardedFor?.split(",").at(-trustedProxyCount)?.trim();
++
++	return address === "" ? undefined : address;
++}
++
++/**
++ * Uses the /64 network of IPv6 addresses, because clients usually have a whole one, and could use a
++ * new address for each request.
++ */
++export function getAddressKey(address: string): string {
++	if (!isIPv6(address) || address.includes(".")) {
++		return address.replace(/^::f{4}:/i, "");
++	}
++
++	const [head = "", tail] = address.toLowerCase().split("::");
++	const headGroups = head === "" ? [] : head.split(":");
++	const tailGroups = tail == null || tail === "" ? [] : tail.split(":");
++	const zeros = Array.from({ length: 8 - headGroups.length - tailGroups.length }, () => "0");
++
++	return [...headGroups, ...zeros, ...tailGroups]
++		.slice(0, 4)
++		.map((group) => group.replace(/^0+(?=.)/, ""))
++		.join(":");
++}
+diff --git a/server/contact/send-mail.ts b/server/contact/send-mail.ts
+new file mode 100644
+index 0000000..f0e9106
+--- /dev/null
++++ b/server/contact/send-mail.ts
+@@ -0,0 +1,39 @@
++import { createTransport, type SendMailOptions } from "nodemailer";
++import { useRuntimeConfig } from "nuxt/server";
++import * as v from "valibot";
++
++const configSchema = v.object({
++	from: v.pipe(v.string(), v.email()),
++	smtpHost: v.pipe(v.string(), v.nonEmpty()),
++	smtpPassword: v.string(),
++	smtpPort: v.pipe(v.string(), v.toNumber(), v.integer(), v.minValue(1), v.maxValue(65_535)),
++	smtpUsername: v.string(),
++});
++
++const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
++
++export async function sendMail(mail: Omit<SendMailOptions, "from">): Promise<void> {
++	const { from, smtpHost, smtpPassword, smtpPort, smtpUsername } = v.parse(
++		configSchema,
++		useRuntimeConfig().email,
++	);
++	const secure = smtpPort === 465;
++
++	const transport = createTransport({
++		host: smtpHost,
++		port: smtpPort,
++		secure,
++		/** Never send messages or the password unencrypted, except to a local server. */
++		requireTLS: !secure && !localHosts.has(smtpHost),
++		...(smtpUsername === "" ? {} : { auth: { user: smtpUsername, pass: smtpPassword } }),
++		/** The defaults are minutes, which is longer than people wait for a form. */
++		connectionTimeout: 10_000,
++		greetingTimeout: 10_000,
++		socketTimeout: 20_000,
++		/** Mails have user input, which must not be able to attach files. */
++		disableFileAccess: true,
++		disableUrlAccess: true,
++	});
++
++	await transport.sendMail({ ...mail, from });
++}
+diff --git a/server/utils/sanitize.ts b/server/utils/sanitize.ts
+index f43ced8..17afee9 100644
+--- a/server/utils/sanitize.ts
++++ b/server/utils/sanitize.ts
+@@ -2,7 +2,13 @@
+  * Names of fields and headers with credentials, in lowercase. Only matches whole names, so add
+  * those of each secret which the app uses.
+  */
+-const redactedNames = new Set(["authorization", "cookie", "password", "set-cookie"]);
++const redactedNames = new Set([
++	"authorization",
++	"cookie",
++	"password",
++	"set-cookie",
++	"smtppassword",
++]);
+ 
+ const censor = "[redacted]";
+ 
+diff --git a/tests/contact-form.test.ts b/tests/contact-form.test.ts
+new file mode 100644
+index 0000000..9c4ed20
+--- /dev/null
++++ b/tests/contact-form.test.ts
+@@ -0,0 +1,73 @@
++import assert from "node:assert/strict";
++import { mock, test } from "node:test";
++
++import * as v from "valibot";
++
++import { createMail, getInvalidFields, messageSchema } from "#/server/contact/message.ts";
++import {
++	createRateLimiter,
++	getAddressKey,
++	getForwardedAddress,
++} from "#/server/contact/rate-limit.ts";
++
++void test("replies go to the sender of the message", () => {
++	const message = v.parse(messageSchema, {
++		name: " Ada Lovelace ",
++		email: "ada@example.com",
++		message: "Hello!",
++	});
++
++	assert.deepEqual(createMail(message, "contact@example.com"), {
++		to: "contact@example.com",
++		replyTo: { name: "Ada Lovelace", address: "ada@example.com" },
++		subject: "Contact form: Ada Lovelace",
++		text: "Ada Lovelace <ada@example.com> wrote:\n\nHello!",
++	});
++});
++
++void test("returns invalid fields, also when they are missing or could add headers", () => {
++	const { issues = [] } = v.safeParse(messageSchema, {
++		name: "Ada\r\nBcc: other@example.com",
++		email: "ada@example.com\r\nBcc: other@example.com",
++	});
++
++	assert.deepEqual(getInvalidFields(issues), ["name", "email", "message"]);
++});
++
++void test("limits requests per key until the window ends", () => {
++	mock.timers.enable({ apis: ["Date"] });
++
++	try {
++		const limiter = createRateLimiter({ limit: 2, windowMs: 1000 });
++
++		assert.deepEqual(
++			["a", "a", "a"].map((key) => limiter.consume(key)),
++			[true, true, false],
++		);
++		assert.equal(limiter.consume("b"), true);
++
++		mock.timers.tick(1000);
++		assert.equal(limiter.consume("a"), true);
++	} finally {
++		mock.timers.reset();
++	}
++});
++
++void test("only uses addresses which a trusted proxy added", () => {
++	const forwardedFor = "192.0.2.1, 198.51.100.1, 203.0.113.1";
++
++	assert.equal(getForwardedAddress(forwardedFor, 0), undefined);
++	assert.equal(getForwardedAddress(forwardedFor, 1), "203.0.113.1");
++	assert.equal(getForwardedAddress(forwardedFor, 2), "198.51.100.1");
++	assert.equal(getForwardedAddress("203.0.113.1", 2), undefined);
++	assert.equal(getForwardedAddress(null, 1), undefined);
++});
++
++void test("uses the same key for all addresses in an ipv6 network", () => {
++	assert.equal(getAddressKey("203.0.113.1"), "203.0.113.1");
++	assert.equal(getAddressKey("::ffff:203.0.113.1"), "203.0.113.1");
++	assert.equal(getAddressKey("2001:0DB8:1:2:3:4:5:6"), "2001:db8:1:2");
++	assert.equal(getAddressKey("2001:db8:1:2::1"), "2001:db8:1:2");
++	assert.equal(getAddressKey("2001:db8::1"), "2001:db8:0:0");
++	assert.equal(getAddressKey("::1"), "0:0:0:0");
++});
+diff --git a/tests/log.test.ts b/tests/log.test.ts
+index 401b9f6..bba409b 100644
+--- a/tests/log.test.ts
++++ b/tests/log.test.ts
+@@ -43,6 +43,7 @@ void test("redacts credentials at any depth", () => {
+ 		"set-cookie": "secret",
+ 		cookie: "secret",
+ 		password: "secret",
++		smtpPassword: "secret",
+ 	};
+ 	const record = log({
+ 		...credentials,
