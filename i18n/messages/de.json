@@ -64,7 +64,7 @@
 		"title": "Seite nicht gefunden"
 	},
 	"SocialMediaLinks": {
-		"label": "Soziale Medien",
+		"label": "Soziale Medien von {name}",
 		"links": {
 			"bluesky": "Bluesky",
 			"github": "GitHub",

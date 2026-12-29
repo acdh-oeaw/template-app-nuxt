@@ -121,10 +121,11 @@ test.describe("metadata", () => {
 					description: i18n.t("DefaultLayout.meta.description"),
 					url: String(createUrl({ baseUrl, pathname: `/${locale}` })),
 					inLanguage: locale,
+					sameAs: socialMediaLinks.project.map(({ href }) => href),
 					publisher: {
 						"@type": "Organization",
 						name: i18n.t("DefaultLayout.meta.publisher"),
-						sameAs: socialMediaLinks.map(({ href }) => href),
+						sameAs: socialMediaLinks.publisher.map(({ href }) => href),
 					},
 				}),
 			);

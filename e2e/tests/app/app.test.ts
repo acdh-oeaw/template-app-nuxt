@@ -216,15 +216,22 @@ test.describe("app", () => {
 		const { indexPage, i18n } = await createIndexPage(defaultLocale);
 		await indexPage.goto();
 
-		const list = indexPage.page
-			.getByRole("contentinfo")
-			.getByRole("list", { name: i18n.t("SocialMediaLinks.label") });
-		await expect(list.getByRole("link")).toHaveCount(socialMediaLinks.length);
+		const profiles = [
+			{ name: i18n.t("DefaultLayout.meta.title"), links: socialMediaLinks.project },
+			{ name: i18n.t("DefaultLayout.meta.publisher"), links: socialMediaLinks.publisher },
+		];
 
-		for (const { href, kind } of socialMediaLinks) {
-			await expect(
-				list.getByRole("link", { name: i18n.t(`SocialMediaLinks.links.${kind}`) }),
-			).toHaveAttribute("href", href);
+		for (const { links, name } of profiles) {
+			const list = indexPage.page
+				.getByRole("contentinfo")
+				.getByRole("list", { name: i18n.t("SocialMediaLinks.label", { name }), exact: true });
+			await expect(list.getByRole("link")).toHaveCount(links.length);
+
+			for (const { href, kind } of links) {
+				await expect(
+					list.getByRole("link", { name: i18n.t(`SocialMediaLinks.links.${kind}`) }),
+				).toHaveAttribute("href", href);
+			}
 		}
 	});
 });
