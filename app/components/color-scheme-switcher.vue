@@ -27,11 +27,9 @@ const colorSchemes = { system: MonitorIcon, light: SunIcon, dark: MoonIcon } as 
 			class="relative rounded-full p-1.5 outline-offset-2 outline-neutral-950 has-checked:bg-white has-checked:ring has-checked:ring-neutral-500 has-focus-visible:outline-2 dark:outline-white dark:has-checked:bg-neutral-700 dark:has-checked:ring-neutral-400 forced-colors:has-checked:bg-[SelectedItem] forced-colors:has-checked:text-[SelectedItemText]"
 			:title="t(`ColorSchemeSwitcher.color-schemes.${colorScheme}`)"
 		>
-			<!-- The stored color scheme is only known in the browser, so nothing is selected before. -->
 			<input
-				:checked="!colorMode.unknown && colorMode.preference === colorScheme"
+				:checked="colorMode.preference === colorScheme"
 				class="sr-only"
-				:disabled="colorMode.unknown"
 				:name="id"
 				type="radio"
 				:value="colorScheme"

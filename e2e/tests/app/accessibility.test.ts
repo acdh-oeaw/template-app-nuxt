@@ -29,7 +29,7 @@ for (const colorScheme of ["light", "dark"] as const) {
 
 			await page.route("**/api/imprint/*", (route) => route.fulfill({ status: 503 }));
 			await indexPage.goto();
-			/** Disabled until the page has hydrated. */
+			/** Only rendered after the page has hydrated. */
 			await expect(
 				page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
 			).toBeEnabled();

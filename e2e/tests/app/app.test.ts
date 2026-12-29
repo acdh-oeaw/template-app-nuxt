@@ -155,7 +155,6 @@ test.describe("app", () => {
 				name: i18n.t("ColorSchemeSwitcher.color-schemes.dark"),
 			});
 
-			await expect(system).toBeEnabled();
 			await expect(system).toBeChecked();
 
 			await dark.press("Space");
@@ -163,7 +162,6 @@ test.describe("app", () => {
 			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
 
 			await page.reload();
-			await expect(dark).toBeEnabled();
 			await expect(dark).toBeChecked();
 			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
 		});

@@ -5,7 +5,7 @@ import ColorSchemeSwitcher from "#/app/components/color-scheme-switcher.vue";
 import SocialMediaLinks from "#/app/components/social-media-links.vue";
 import { useTranslations } from "#/app/composables/use-translations.ts";
 import type { NuxtLinkProps } from "#app";
-import { NuxtLinkLocale } from "#components";
+import { ClientOnly, NuxtLinkLocale } from "#components";
 
 const t = useTranslations();
 
@@ -32,7 +32,14 @@ const links = computed(
 
 			<SocialMediaLinks />
 
-			<ColorSchemeSwitcher />
+			<!-- The stored color scheme is only known in the browser. -->
+			<ClientOnly>
+				<ColorSchemeSwitcher />
+				<template #fallback>
+					<!-- Has the size of the switcher, so that the footer does not shift. -->
+					<div class="h-8.5 w-23.5" />
+				</template>
+			</ClientOnly>
 		</div>
 	</footer>
 </template>
