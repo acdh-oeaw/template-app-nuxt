@@ -18,7 +18,7 @@ const links = computed(
 
 <template>
 	<footer class="border-t border-neutral-200 dark:border-neutral-700">
-		<div class="container flex items-center justify-between gap-4 py-8">
+		<div class="container flex flex-wrap items-center justify-between gap-4 py-8">
 			<nav :aria-label="t('AppFooter.navigation-secondary')">
 				<ul class="flex items-center gap-4" role="list">
 					<li v-for="(link, key) of links" :key="key">

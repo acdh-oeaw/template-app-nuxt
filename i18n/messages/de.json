@@ -11,13 +11,13 @@
 		},
 		"navigation-main": "Hauptnavigation"
 	},
-	"ColorSchemeToggle": {
-		"change-color-scheme": "Farbschema ändern",
+	"ColorSchemeSwitcher": {
 		"color-schemes": {
 			"dark": "Dunkel",
 			"light": "Hell",
 			"system": "System"
-		}
+		},
+		"label": "Farbschema"
 	},
 	"DefaultLayout": {
 		"meta": {

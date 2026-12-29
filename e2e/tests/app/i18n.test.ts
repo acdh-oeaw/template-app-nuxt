@@ -84,10 +84,10 @@ test.describe("i18n", () => {
 	}) => {
 		const { indexPage, i18n: i18nEn } = await createIndexPage("en");
 		await indexPage.goto();
-		/** Only rendered on the client, so the page has hydrated. */
+		/** Disabled until the page has hydrated. */
 		await expect(
-			page.getByRole("combobox", { name: i18nEn.t("ColorSchemeToggle.change-color-scheme") }),
-		).toBeVisible();
+			page.getByRole("radio", { name: i18nEn.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
 
 		const switcherEn = page.getByRole("navigation", { name: i18nEn.t("LocaleSwitcher.label") });
 		await expect(switcherEn.getByRole("link", { name: "EN English" })).toHaveAttribute(
