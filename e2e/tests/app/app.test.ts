@@ -157,8 +157,7 @@ test.describe("app", () => {
 			await expect(system).toBeEnabled();
 			await expect(system).toBeChecked();
 
-			/** The radio is visually hidden, so click its label like a user. */
-			await switcher.getByText(i18n.t("ColorSchemeSwitcher.color-schemes.dark")).click();
+			await dark.press("Space");
 			await expect(dark).toBeChecked();
 			await expect(html).toHaveAttribute("data-ui-color-scheme", "dark");
 
