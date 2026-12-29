@@ -41,8 +41,9 @@ defaults of the template.
 [`docs/`](./docs/) describes how the app works, and [`AGENTS.md`](./AGENTS.md) has the conventions for its
 code, also for people.
 
-- [Development](./docs/development.md): local setup, adding pages, environment variables, CI,
-  security headers, social media links, and the sitemap
+- [Development](./docs/development.md): local setup, environment variables, CI, and security headers
+- [App shell](./docs/app-shell.md): layout, adding pages, metadata, the sitemap, color scheme, and social
+  media links
 - [Testing](./docs/testing.md): end-to-end and visual tests
 - [Internationalization](./docs/i18n.md): adding locales, and apps in one language
 - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
@@ -51,8 +52,8 @@ code, also for people.
 - [Tracing](./docs/tracing.md): OpenTelemetry traces
 - [Analytics](./docs/analytics.md)
 - [Imprint](./docs/imprint.md)
-- [Integrations](./docs/integrations.md): recipes for editorial pages, OpenAPI with Vue Query, Typesense
-  search, and Vitest
+- [Integrations](./docs/integrations.md): recipes for editorial pages, OpenAPI with Vue Query, and
+  Typesense search, which are not part of the template
 - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions
 
 ## License
