@@ -42,6 +42,13 @@ test.describe("i18n", () => {
 		const response = await page.goto("/unknown");
 		expect(response?.status()).toBe(404);
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
+		/** The error page renders inside the default layout. */
+		await expect(
+			page.getByRole("navigation", { name: i18n.t("AppHeader.navigation-main") }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("navigation", { name: i18n.t("AppFooter.navigation-secondary") }),
+		).toBeVisible();
 	});
 
 	test("should display localised not-found page for unknown pathname", async ({
@@ -54,6 +61,13 @@ test.describe("i18n", () => {
 		// oxlint-disable-next-line playwright/no-raw-locators
 		await expect(page.locator("html")).toHaveAttribute("lang", "de");
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
+		/** The error page renders inside the default layout. */
+		await expect(
+			page.getByRole("navigation", { name: i18n.t("AppHeader.navigation-main") }),
+		).toBeVisible();
+		await expect(
+			page.getByRole("navigation", { name: i18n.t("AppFooter.navigation-secondary") }),
+		).toBeVisible();
 	});
 
 	test("should support switching locale", async ({ createImprintPage, createI18n, page }) => {
