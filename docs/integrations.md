@@ -2,7 +2,8 @@
 
 Use these recipes to extend an existing app. Start with one real page or endpoint, follow the
 app's current locale and route conventions, and review the deployment configuration for each
-environment.
+environment. Agents can do this with the
+[`template-features` skill](../.agents/skills/template-features/SKILL.md).
 
 The [`.dockerignore`](../.dockerignore) file excludes everything from the Docker build context
 except an explicit allowlist. When an integration adds a top-level file or folder the build
@@ -218,9 +219,9 @@ remove the page, endpoint, and index job. Revoke their keys when they are no lon
 
 ## Vitest and Nuxt Test Utils
 
-Add this when the app needs component or composable tests that exercise Nuxt auto-imports,
-plugins, or injections. Keep the existing Node snapshot-workflow tests and Playwright
-browser tests in their respective runners. [Nuxt testing guide](https://nuxt.com/docs/4.x/getting-started/testing)
+Add this when the app needs component or composable tests that exercise Nuxt composables,
+plugins, or injections. Keep the existing unit tests, which run with the Node.js test runner, and the
+Playwright tests in their respective runners. [Nuxt testing guide](https://nuxt.com/docs/4.x/getting-started/testing)
 
 Install the runtime testing dependencies.
 

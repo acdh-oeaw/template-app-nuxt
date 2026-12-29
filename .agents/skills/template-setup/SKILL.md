@@ -36,8 +36,7 @@ Check for existing branding and deployment configuration before replacing defaul
 6. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
    `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
    [Docker E2E workflow](../../../docs/testing.md#visual-tests) to verify the production
-   build and browser tests. If running Playwright directly, build the app first and choose
-   an unused `PORT`, because the local runner can reuse a server already listening there.
+   build and browser tests. It builds the app itself, and starts it on a free port.
    If branding or routing changes affect screenshots, regenerate them using the documented
    snapshot workflow and review the changes before accepting them.
 

@@ -29,6 +29,16 @@ Import Vue APIs from `vue`, Nuxt app APIs from `#app`, and server helpers from `
 Import template-owned components and composables by path. For module APIs exposed by Nuxt, use
 explicit imports from `#imports` or `#components`.
 
+## Add a page
+
+1. Add the page to `app/pages/`, like [`index.vue`](../app/pages/index.vue). Render its content in
+   `<MainContent>`, with a `<PageTitle>`, and set its title with `usePageMetadata()`.
+2. Add its text to every locale in [`i18n/messages/`](../i18n/messages/).
+3. Link to it in the [header](../app/components/app-header.vue) or the
+   [footer](../app/components/app-footer.vue).
+4. Add it to the [accessibility tests](../e2e/tests/app/accessibility.test.ts), and to the expected
+   [sitemap](#sitemap) in [`app.test.ts`](../e2e/tests/app/app.test.ts).
+
 ## Environment variables
 
 Set environment variables in `.env.local`. `NUXT_PUBLIC_APP_SERVICE_ID` is the number of the service

@@ -38,12 +38,15 @@ defaults of the template.
 
 ## Documentation
 
-- [Development](./docs/development.md): local setup, environment variables, CI, security headers,
-  social media links, and the sitemap
+[`docs/`](./docs/) describes how the app works, and [`AGENTS.md`](./AGENTS.md) has the conventions for its
+code, also for people.
+
+- [Development](./docs/development.md): local setup, adding pages, environment variables, CI,
+  security headers, social media links, and the sitemap
 - [Testing](./docs/testing.md): end-to-end and visual tests
-- [Internationalization](./docs/i18n.md): locales, and apps in one language
-- [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, and the Docker
-  image
+- [Internationalization](./docs/i18n.md): adding locales, and apps in one language
+- [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
+  checks, the Docker image, and static hosting
 - [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
 - [Tracing](./docs/tracing.md): OpenTelemetry traces
 - [Analytics](./docs/analytics.md)

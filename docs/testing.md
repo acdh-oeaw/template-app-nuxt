@@ -12,11 +12,15 @@ pnpm test
 
 ## End-to-end tests
 
-Run end-to-end tests with:
+Install the browsers once, and after updating Playwright, and run end-to-end tests with:
 
 ```bash
-pnpm run test:e2e
+pnpm run test:e2e:install
+pnpm run test:e2e --grep-invert @visual
 ```
+
+Without `--grep-invert @visual`, this includes the [visual tests](#visual-tests), whose snapshots only match
+in the container.
 
 Playwright builds the app into `.e2e` and starts it on a free port, so tests can run next to a dev
 server, and in multiple apps at the same time. The base URL, and the settings for Matomo and the
