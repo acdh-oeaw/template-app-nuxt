@@ -483,17 +483,17 @@ index 84b3ee3..0094136 100644
  		"/**": {
  			headers: {
 diff --git a/readme.md b/readme.md
-index 9cbc1dc..d667cae 100644
+index e425307..1dc7aff 100644
 --- a/readme.md
 +++ b/readme.md
-@@ -52,6 +52,7 @@ code, also for people.
+@@ -49,6 +49,7 @@ code, also for people.
+ - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
+   checks, the Docker image, and static hosting
+ - [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
++- [Search](./docs/search.md): Typesense, and how to index documents
  - [Tracing](./docs/tracing.md): OpenTelemetry traces
  - [Analytics](./docs/analytics.md)
  - [Imprint](./docs/imprint.md)
-+- [Search](./docs/search.md): Typesense, and how to index documents
- - [Optional features](./docs/integrations.md): search with Typesense, and recipes for editorial pages, and OpenAPI
-   with Vue Query
- - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions
 diff --git a/scripts/search-index.ts b/scripts/search-index.ts
 new file mode 100644
 index 0000000..80c98cd

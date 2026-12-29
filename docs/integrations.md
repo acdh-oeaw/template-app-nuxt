@@ -9,6 +9,8 @@ These are complete, with tests and a page in the documentation, which also says 
 template runs all checks and end-to-end tests with each one:
 
 - `search`: search page with [Typesense](https://typesense.org), and a script to index documents
+- `vue-query`: [Vue Query](https://tanstack.com/query/latest/docs/framework/vue/overview) with server rendering, to
+  cache, paginate and refresh data
 
 To add one, commit your changes, and run:
 
@@ -26,7 +28,7 @@ Instructions for what depends too much on the app. They are not tested with the 
 documentation for changes.
 
 - [CMS pages](./integrations/cms-pages.md): editorial pages from a CMS, included in the build
-- [OpenAPI with Vue Query](./integrations/openapi.md): generated client for an API
+- [OpenAPI](./integrations/openapi.md): generated client for an API, with Vue Query
 
 ## Files in the Docker build
 

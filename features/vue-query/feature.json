@@ -1,0 +1,14 @@
+{
+	"description": "Vue Query, for data which the app needs to cache, paginate or refresh in the browser, also when it was first rendered on the server.",
+	"steps": ["Use it for the data of the app, see `docs/vue-query.md`."],
+	"dependencies": ["@tanstack/vue-query@^5.109.0"],
+	"devDependencies": [
+		"@tanstack/eslint-plugin-query@^5.109.0",
+		"@tanstack/vue-query-devtools@^6.4.15"
+	],
+	"scripts": {},
+	"messages": {
+		"de": {},
+		"en": {}
+	}
+}
