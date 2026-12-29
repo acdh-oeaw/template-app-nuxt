@@ -1,6 +1,6 @@
 # Deployment
 
-Pushes to `main` deploy to the `production` environment, and pushes to `develop` to the `development`
+Pushes to `main` deploy to the `production` environment, and pushes to `development` to the `development`
 environment, after the [validation](../.github/workflows/validate.yaml) passes. To redeploy, like after
 changing a variable, run the [workflow](../.github/workflows/build-deploy.yaml) by hand:
 
@@ -29,7 +29,7 @@ gh workflow run build-deploy.yaml --ref main
    gh variable set PUBLIC_URL --env production --body "https://my-app.acdh-dev.oeaw.ac.at"
    ```
 
-   To also deploy the `develop` branch, create a `development` environment with its own `PUBLIC_URL`.
+   To also deploy the `development` branch, create a `development` environment with its own `PUBLIC_URL`.
 
 4. [Protect the environments](#protect-the-environments).
 5. For a domain outside of `oeaw.ac.at`, set the [certificate issuer](#domains-and-certificates).
@@ -51,7 +51,7 @@ gh api --method POST "repos/{owner}/{repo}/environments/production/deployment-br
   -f name=main
 ```
 
-For the `development` environment, do the same with the `develop` branch.
+For the `development` environment, do the same with the `development` branch.
 
 This only protects secrets which are set on the environment. Workflows on any branch can still read
 secrets of the repository and the organization, like `KUBE_CONFIG`. Also protect the branches which
@@ -63,7 +63,7 @@ gh api --method POST "repos/{owner}/{repo}/rulesets" --input - <<'EOF'
   "name": "Deployed branches",
   "target": "branch",
   "enforcement": "active",
-  "conditions": { "ref_name": { "include": ["refs/heads/main", "refs/heads/develop"], "exclude": [] } },
+  "conditions": { "ref_name": { "include": ["refs/heads/main", "refs/heads/development"], "exclude": [] } },
   "rules": [
     { "type": "deletion" },
     { "type": "non_fast_forward" },
