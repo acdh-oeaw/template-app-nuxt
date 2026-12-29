@@ -119,6 +119,8 @@ test.describe("metadata", () => {
 					"@type": "WebSite",
 					name: i18n.t("DefaultLayout.meta.title"),
 					description: i18n.t("DefaultLayout.meta.description"),
+					url: String(createUrl({ baseUrl, pathname: `/${locale}` })),
+					inLanguage: locale,
 					publisher: {
 						"@type": "Organization",
 						name: i18n.t("DefaultLayout.meta.publisher"),
@@ -133,8 +135,14 @@ test.describe("metadata", () => {
 		for (const locale of locales) {
 			const imagePath = `/${locale}/opengraph-image.png`;
 
-			const { indexPage } = await createIndexPage(locale);
+			const { indexPage, i18n } = await createIndexPage(locale);
 			await indexPage.goto();
+
+			// oxlint-disable-next-line playwright/no-raw-locators
+			await expect(indexPage.page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+				"content",
+				i18n.t("DefaultLayout.meta.title"),
+			);
 
 			// oxlint-disable-next-line playwright/no-raw-locators
 			await expect(indexPage.page.locator('meta[property="og:image"]')).toHaveAttribute(
@@ -148,6 +156,17 @@ test.describe("metadata", () => {
 
 			expect(status).toBe(200);
 			expect(contentType).toBe("image/png");
+
+			/** The size in the header of the png must be the one in the metadata. */
+			const image = await response.body();
+			const size = { width: image.readUInt32BE(16), height: image.readUInt32BE(20) };
+
+			for (const [name, value] of Object.entries({ ...size, type: contentType })) {
+				await expect(indexPage.page.locator(`meta[property="og:image:${name}"]`)).toHaveAttribute(
+					"content",
+					String(value),
+				);
+			}
 		}
 	});
 });

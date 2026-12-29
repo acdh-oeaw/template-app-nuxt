@@ -10,16 +10,18 @@ import ErrorBoundary from "#/app/components/error-boundary.vue";
 import SkipLink from "#/app/components/skip-link.vue";
 import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
+import { openGraphImage } from "#/app/config/opengraph-image.config.ts";
 import { socialMediaLinks } from "#/app/config/social-media.config.ts";
 import { serializeJsonLd } from "#/app/utils/serialize-json-ld.ts";
 import { useAppConfig, useHead, useRuntimeConfig } from "#app";
-import { useLocaleHead } from "#imports";
+import { useLocaleHead, useLocalePath } from "#imports";
 
 const env = useRuntimeConfig();
 const { app, site } = useAppConfig();
 
 const locale = useLocale();
 const t = useTranslations();
+const localePath = useLocalePath();
 
 const basePath = env.app.baseURL.replace(/\/$/, "");
 
@@ -59,9 +61,11 @@ useHead({
 					}),
 				),
 			},
+			{ property: "og:image:alt", content: t("DefaultLayout.meta.title") },
+			{ property: "og:image:type", content: openGraphImage.type },
+			{ property: "og:image:width", content: String(openGraphImage.width) },
+			{ property: "og:image:height", content: String(openGraphImage.height) },
 			{ name: "twitter:card", content: "summary_large_image" },
-			{ name: "twitter:creator", content: t("DefaultLayout.meta.twitter") },
-			{ name: "twitter:site", content: t("DefaultLayout.meta.twitter") },
 			...(i18nHead.value.meta ?? []),
 		];
 
@@ -80,6 +84,10 @@ useHead({
 			"@type": "WebSite",
 			name: t("DefaultLayout.meta.title"),
 			description: t("DefaultLayout.meta.description"),
+			url: String(
+				createUrl({ baseUrl: site.baseUrl, pathname: withBasePath(localePath({ name: "index" })) }),
+			),
+			inLanguage: locale.value,
 			publisher: {
 				"@type": "Organization",
 				name: t("DefaultLayout.meta.publisher"),
