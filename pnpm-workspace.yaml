@@ -1,5 +1,5 @@
 allowBuilds:
-  esbuild: true
+  esbuild: false
   lefthook: true
 
 autoDedupe: true
@@ -14,6 +14,12 @@ minimumReleaseAge: 1440
 # for the search feature. can be removed one day after the release, on 2026-12-30.
 minimumReleaseAgeExclude:
   - "@acdh-oeaw/typesense-lib@0.3.0"
+
+permissions:
+  '@nuxt/scripts':
+    skills: false
+  vue-router:
+    skills: false
 
 saveTypes: true
 

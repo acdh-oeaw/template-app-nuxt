@@ -16,8 +16,8 @@ const traces: Array<Buffer> = [];
 /**
  * Stands in for external services, so tests don't depend on them:
  *
- * - The Matomo server, so tests never send page views to a real one. Its `matomo.js` is empty, so the
- *   commands of the app stay in `window._paq`, where the tests read them.
+ * - The Matomo server, so tests never send page views to a real one. Its `matomo.js` is empty, so
+ *   the commands of the app stay in `window._paq`, where the tests read them.
  * - The imprint service, which responds to `/<service id>?locale=<locale>`.
  * - The OpenTelemetry collector, which returns the traces it received, so tests can read them.
  *
