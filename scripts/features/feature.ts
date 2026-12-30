@@ -41,11 +41,8 @@ export const templateSchema = v.strictObject({
 	repository: v.pipe(v.string(), v.url()),
 	/** The commit the app was created from, or last updated to. `null` in the template. */
 	commit: v.nullable(v.string()),
-	/**
-	 * The features which were added from `features/` of the template. Older apps don't have this
-	 * field.
-	 */
-	features: v.optional(v.array(v.string()), []),
+	/** The features which were added from `features/` of the template. */
+	features: v.array(v.string()),
 });
 
 export type Template = v.InferOutput<typeof templateSchema>;
