@@ -32,7 +32,7 @@ watch(
 	<!-- oxlint-disable vue/no-v-html -->
 	<div
 		v-if="imprint.data.value"
-		class="prose max-w-3xl dark:prose-invert"
+		class="prose max-w-3xl prose-neutral dark:prose-invert"
 		v-html="imprint.data.value"
 	/>
 	<!-- oxlint-enable vue/no-v-html -->

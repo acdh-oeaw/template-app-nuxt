@@ -60,7 +60,11 @@ function onReset() {
 					<span>{{ error.message }}</span>
 				</div>
 				<div>
-					<button @click="onReset">
+					<button
+						class="rounded-sm border border-neutral-500 px-3 py-1.5 hover:bg-neutral-950/5 dark:hover:bg-white/10"
+						type="button"
+						@click="onReset"
+					>
 						{{ t("ErrorPage.try-again") }}
 					</button>
 				</div>

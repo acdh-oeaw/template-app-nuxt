@@ -42,7 +42,7 @@ async function onSubmit(event: SubmitEvent) {
 </script>
 
 <template>
-	<MainContent class="container grid content-start gap-y-8 py-8">
+	<MainContent class="container grid content-start gap-y-8 py-12">
 		<PageTitle>{{ t("SearchPage.title") }}</PageTitle>
 
 		<!-- Also works before hydration, because the browser then submits the form. -->

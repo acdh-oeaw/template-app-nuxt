@@ -45,6 +45,7 @@
 		"title": "Imprint"
 	},
 	"IndexPage": {
+		"introduction": "This is the template for ACDH apps. Replace this text with a short introduction to your project.",
 		"meta": {
 			"title": "Home"
 		},
