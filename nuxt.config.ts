@@ -107,6 +107,11 @@ export default defineNuxtConfig({
 		// Traefik handles response compression at the ingress.
 		compressPublicAssets: false,
 	},
+	/** Defaults of what `NUXT_*` variables set when the server starts. */
+	runtimeConfig: {
+		/** Also sent to the browser. */
+		public: {},
+	},
 	routeRules: {
 		"/**": {
 			headers: {

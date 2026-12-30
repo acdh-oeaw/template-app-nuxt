@@ -27,7 +27,7 @@ const config = defineConfig({
 		esnext: true,
 		node: true,
 	},
-	ignorePatterns: ["content/**", "public/**"],
+	ignorePatterns: ["content/**", "features/**", "public/**"],
 	options: {
 		reportUnusedDisableDirectives: "error",
 		typeAware: true,

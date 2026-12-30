@@ -17,279 +17,8 @@ index 2b346ca..bc3a181 100644
  		<NuxtRouteAnnouncer />
  	</NuxtLayout>
  </template>
-diff --git a/app/components/vue-query-devtools.vue b/app/components/vue-query-devtools.vue
-new file mode 100644
-index 0000000..a6460c1
---- /dev/null
-+++ b/app/components/vue-query-devtools.vue
-@@ -0,0 +1,19 @@
-+<script lang="ts" setup>
-+import { defineAsyncComponent } from "vue";
-+
-+import { ClientOnly } from "#components";
-+
-+/** Only in development, so it is not part of the build. */
-+const VueQueryDevtools = import.meta.dev
-+	? defineAsyncComponent(async () => {
-+			const { VueQueryDevtools } = await import("@tanstack/vue-query-devtools");
-+			return VueQueryDevtools;
-+		})
-+	: null;
-+</script>
-+
-+<template>
-+	<ClientOnly v-if="VueQueryDevtools != null">
-+		<VueQueryDevtools button-position="bottom-left" />
-+	</ClientOnly>
-+</template>
-diff --git a/app/plugins/vue-query.ts b/app/plugins/vue-query.ts
-new file mode 100644
-index 0000000..49188fa
---- /dev/null
-+++ b/app/plugins/vue-query.ts
-@@ -0,0 +1,34 @@
-+import {
-+	dehydrate,
-+	type DehydratedState,
-+	hydrate,
-+	QueryClient,
-+	VueQueryPlugin,
-+} from "@tanstack/vue-query";
-+
-+import { defineNuxtPlugin, useState } from "#app";
-+
-+export default defineNuxtPlugin((nuxtApp) => {
-+	/** Created for each request, because a shared cache would show the data of one user to others. */
-+	const queryClient = new QueryClient({
-+		defaultOptions: {
-+			queries: {
-+				/** Otherwise, the browser would request data again which was just rendered on the server. */
-+				staleTime: 60_000,
-+			},
-+		},
-+	});
-+	const state = useState<DehydratedState | null>("vue-query", () => null);
-+
-+	nuxtApp.vueApp.use(VueQueryPlugin, { queryClient });
-+
-+	if (import.meta.server) {
-+		nuxtApp.hook("app:rendered", () => {
-+			/** Only includes successful queries. The browser repeats the others. */
-+			state.value = dehydrate(queryClient);
-+			queryClient.clear();
-+		});
-+	} else if (state.value != null) {
-+		hydrate(queryClient, state.value);
-+	}
-+});
-diff --git a/config/oxlint/vue-query.ts b/config/oxlint/vue-query.ts
-new file mode 100644
-index 0000000..06273b6
---- /dev/null
-+++ b/config/oxlint/vue-query.ts
-@@ -0,0 +1,19 @@
-+import { defineConfig } from "oxlint";
-+
-+export const vueQuery = defineConfig({
-+	jsPlugins: [{ name: "vue-query", specifier: "@tanstack/eslint-plugin-query" }],
-+	rules: {
-+		"vue-query/exhaustive-deps": "error",
-+		"vue-query/infinite-query-property-order": "error",
-+		"vue-query/mutation-property-order": "error",
-+		/** Only about renders in react. */
-+		"vue-query/no-rest-destructuring": "off",
-+		"vue-query/no-unfiltered-cache-subscribe": "error",
-+		/** Only for the dependencies of react hooks. */
-+		"vue-query/no-unstable-deps": "off",
-+		/** Needs types, which oxlint does not provide to plugins. */
-+		"vue-query/no-void-query-fn": "off",
-+		"vue-query/prefer-query-options": "error",
-+		"vue-query/stable-query-client": "error",
-+	},
-+});
-diff --git a/docs/vue-query.md b/docs/vue-query.md
-new file mode 100644
-index 0000000..3c465a2
---- /dev/null
-+++ b/docs/vue-query.md
-@@ -0,0 +1,78 @@
-+# Vue Query
-+
-+[Vue Query](https://tanstack.com/query/latest/docs/framework/vue/overview) caches data in the browser, and helps to
-+paginate, refresh and change it. For data which a page only needs once, `useFetch()` is enough.
-+
-+The [plugin](../app/plugins/vue-query.ts) creates a cache for each request on the server, and sends its content to the
-+browser with the page.
-+
-+## Define queries
-+
-+Define each query as a function in `app/queries/` which returns
-+[`queryOptions()`](https://tanstack.com/query/latest/docs/framework/vue/guides/query-options), not inline in components.
-+Every use then has the same key and types. Include everything in the
-+[key](https://tanstack.com/query/latest/docs/framework/vue/guides/query-keys) which the response depends on, like the
-+locale and the page. Pass refs, so that the query runs again when they change:
-+
-+```ts
-+import { queryOptions } from "@tanstack/vue-query";
-+import type { Ref } from "vue";
-+
-+export function getProjectsOptions(locale: Ref<string>, page: Ref<number>) {
-+	return queryOptions({
-+		queryKey: ["projects", locale, page],
-+		queryFn({ signal }) {
-+			return $fetch("/api/projects", {
-+				query: { locale: locale.value, page: page.value },
-+				signal,
-+			});
-+		},
-+	});
-+}
-+```
-+
-+## Use queries
-+
-+To render the data on the server, wait for the query there. Without this, the browser requests it:
-+
-+```ts
-+const { data, error, suspense } = useQuery(getProjectsOptions(locale, page));
-+
-+onServerPrefetch(async () => {
-+	await suspense();
-+});
-+```
-+
-+After changing data, request it again with the key from the same function:
-+
-+```ts
-+await queryClient.invalidateQueries({ queryKey: getProjectsOptions(locale, page).queryKey });
-+```
-+
-+- Everything in the cache is in the html of the page, so only request what the user may see.
-+- Data from the server counts as fresh for one minute, and is not requested again. Change `staleTime` in the plugin, or
-+  for single queries.
-+- Queries which failed on the server are repeated in the browser. Always handle `error` on the page.
-+- Call APIs which need credentials in an api route, see [environment variables](./development.md#environment-variables).
-+
-+## Tools
-+
-+In development, the button at the bottom left opens the
-+[devtools](https://tanstack.com/query/latest/docs/framework/vue/devtools), which show the queries and their data. They
-+are not part of the build.
-+
-+The [lint rules](../config/oxlint/vue-query.ts) report queries which are defined without `queryOptions()`, and keys which
-+lack something that the query uses.
-+
-+## Tests
-+
-+The page in [`e2e/lib/vue-query-page.ts`](../e2e/lib/vue-query-page.ts) only exists in the build for the
-+[end-to-end tests](./testing.md). They check that data from the server is kept, and not shared between requests.
-+
-+## Remove
-+
-+1. Replace the queries of the app.
-+2. Delete `app/plugins/vue-query.ts`, `app/components/vue-query-devtools.vue`, `config/oxlint/vue-query.ts`, `e2e/lib/vue-query-page.ts`, `e2e/tests/app/vue-query.test.ts` and this page, and
-+   the link in the readme.
-+3. Remove the devtools from `app/app.vue`, the rules from `oxlint.config.ts`, the `pages:extend` hook and
-+   `optimizeDeps` in `nuxt.config.ts`, `vue-demi` in `pnpm-workspace.yaml`, and the `@tanstack/*` packages from `package.json`.
-diff --git a/e2e/lib/vue-query-page.ts b/e2e/lib/vue-query-page.ts
-new file mode 100644
-index 0000000..095491b
---- /dev/null
-+++ b/e2e/lib/vue-query-page.ts
-@@ -0,0 +1,38 @@
-+import { queryOptions, useQuery } from "@tanstack/vue-query";
-+import { computed, defineComponent, h, onServerPrefetch } from "vue";
-+
-+import MainContent from "#/app/components/main-content.vue";
-+import { useRoute } from "#app";
-+
-+/** Only exists in the build for the end-to-end tests, see `nuxt.config.ts`. */
-+// oxlint-disable-next-line import/no-default-export -- required by nuxt.
-+export default defineComponent({
-+	setup() {
-+		const route = useRoute();
-+		const id = computed(() => (route.params as Record<string, string>).id);
-+		const { data, error, refetch, suspense } = useQuery(
-+			queryOptions({
-+				queryKey: ["e2e", id],
-+				/** Different each time, so the tests can tell whether it was called again. */
-+				queryFn() {
-+					if (id.value === "server-error" && import.meta.server) {
-+						throw new Error("Failed on the server");
-+					}
-+					return { value: crypto.randomUUID(), date: new Date(0) };
-+				},
-+			}),
-+		);
-+
-+		onServerPrefetch(async () => {
-+			await suspense();
-+		});
-+
-+		return () =>
-+			h(MainContent, () => [
-+				h("output", data.value?.value),
-+				h("p", data.value?.date.toISOString()),
-+				error.value == null ? null : h("p", { role: "alert" }, "error"),
-+				h("button", { type: "button", onClick: () => refetch() }, "Refresh"),
-+			]);
-+	},
-+});
-diff --git a/e2e/tests/app/vue-query.test.ts b/e2e/tests/app/vue-query.test.ts
-new file mode 100644
-index 0000000..59e5306
---- /dev/null
-+++ b/e2e/tests/app/vue-query.test.ts
-@@ -0,0 +1,47 @@
-+import type { APIResponse, Response } from "@playwright/test";
-+
-+import { expect, test } from "#/e2e/lib/test.ts";
-+
-+async function getServerValue(response: APIResponse | Response | null) {
-+	const html = (await response?.text()) ?? "";
-+
-+	return /<output[^>]*>(?<value>[^<]+)<\/output>/.exec(html)?.groups?.value;
-+}
-+
-+/** The page is in `e2e/lib/vue-query-page.ts`. */
-+test.describe("vue query", () => {
-+	test("should keep data from the server in the browser", async ({ createI18n, page }) => {
-+		const i18n = await createI18n("en");
-+		const value = await getServerValue(await page.goto("/en/vue-query/cached"));
-+		const output = page.getByRole("main").getByRole("status");
-+
-+		expect(value).toBeDefined();
-+		/** Only rendered after the page has hydrated. */
-+		await expect(
-+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
-+		).toBeEnabled();
-+		await expect(output).toHaveText(value!);
-+		/** Dates are still dates. */
-+		await expect(page.getByText("1970-01-01T00:00:00.000Z")).toBeVisible();
-+
-+		await page.getByRole("button", { name: "Refresh" }).click();
-+		await expect(output).not.toHaveText(value!);
-+	});
-+
-+	test("should not share data between requests", async ({ request }) => {
-+		const first = await getServerValue(await request.get("/en/vue-query/shared"));
-+		const second = await getServerValue(await request.get("/en/vue-query/shared"));
-+
-+		expect(first).toBeDefined();
-+		expect(second).toBeDefined();
-+		expect(first).not.toBe(second);
-+	});
-+
-+	test("should repeat requests in the browser which failed on the server", async ({ page }) => {
-+		const response = await page.goto("/en/vue-query/server-error");
-+
-+		expect(await getServerValue(response)).toBeUndefined();
-+		await expect(page.getByRole("main").getByRole("status")).toHaveText(/^[\da-f-]{36}$/);
-+		await expect(page.getByRole("alert")).toBeHidden();
-+	});
-+});
 diff --git a/nuxt.config.ts b/nuxt.config.ts
-index 84b3ee3..c547665 100644
+index 431c0e5..d048cb3 100644
 --- a/nuxt.config.ts
 +++ b/nuxt.config.ts
 @@ -42,6 +42,15 @@ export default defineNuxtConfig({
@@ -308,7 +37,7 @@ index 84b3ee3..c547665 100644
  			nitro: { output: { dir: fromRoot("./.e2e/output") } },
  		},
  	},
-@@ -158,6 +167,13 @@ export default defineNuxtConfig({
+@@ -163,6 +172,13 @@ export default defineNuxtConfig({
  			},
  			transformer: "lightningcss",
  		},
@@ -323,7 +52,7 @@ index 84b3ee3..c547665 100644
  	},
  });
 diff --git a/oxlint.config.ts b/oxlint.config.ts
-index 3b18793..7daa41a 100644
+index 65390aa..be70430 100644
 --- a/oxlint.config.ts
 +++ b/oxlint.config.ts
 @@ -4,6 +4,7 @@ import { base } from "#/config/oxlint/base.ts";
@@ -357,14 +86,14 @@ index 792e4ab..bec3548 100644
  autoDedupe: true
  
 diff --git a/readme.md b/readme.md
-index e425307..b9dff9b 100644
+index bdaff1c..b791cc6 100644
 --- a/readme.md
 +++ b/readme.md
-@@ -46,6 +46,7 @@ code, also for people.
-   media links
- - [Testing](./docs/testing.md): end-to-end and visual tests
- - [Internationalization](./docs/i18n.md): adding locales, and apps in one language
+@@ -52,6 +52,7 @@ code, also for people.
+ - [Tracing](./docs/tracing.md): OpenTelemetry traces
+ - [Analytics](./docs/analytics.md)
+ - [Imprint](./docs/imprint.md)
 +- [Vue Query](./docs/vue-query.md): cache, paginate and refresh data in the browser
- - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
-   checks, the Docker image, and static hosting
- - [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
+ - [Optional features](./docs/integrations.md): contact form, search with Typesense, Vue Query, and recipes for
+   editorial pages and OpenAPI
+ - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions

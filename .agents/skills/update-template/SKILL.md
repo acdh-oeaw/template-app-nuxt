@@ -16,7 +16,8 @@ app one by one, instead of merging everything.
    ```json
    {
    	"repository": "https://github.com/acdh-oeaw/template-app-nuxt.git",
-   	"commit": null
+   	"commit": null,
+   	"features": []
    }
    ```
 
@@ -38,13 +39,18 @@ app one by one, instead of merging everything.
 
 4. List the new commits with `git log --reverse --stat <commit>..<hash>`, and read the diffs of those
    which are not obvious. Sort them into:
-   - Pick: fixes and improvements of code the app still has.
-   - Skip: changes which only concern code the app removed, or the `template-setup` skill.
+   - Pick: fixes and improvements of code the app still has, and changes in `features/<name>/` of the `features` in
+     `config/template.json`, which the app added.
+   - Skip: changes which only concern code the app removed, features which it did not add,
+     `tests/available-features.test.ts`, or the `template-setup` skill.
    - Ask: changes of behavior, conventions, or infrastructure, like a new response header, or a change
      which GitHub or cluster settings must match.
 5. Show the user the three lists with a short reason for each commit, and wait for their decision.
-6. Pick the commits in order with `git cherry-pick -x <hash>`, which records where each is from. When
-   there are conflicts:
+6. Pick the commits, oldest first, with `pnpm run feature pick <hash>...`. It works like `git cherry-pick -x`, but
+   also applies what a commit changes in the features which the app added, and leaves out files which only the
+   template has. It prints changes of their dependencies, scripts, messages and steps, so make those by hand
+   afterwards, except where the app differs on purpose. When there are conflicts, resolve them, add the files, and
+   run `git cherry-pick --continue`:
    - Keep what the app changed on purpose, like names, content, design, and removed features, and
      apply the fix to it. Read both sides instead of resolving a whole file of code with `--ours` or
      `--theirs`.
@@ -54,6 +60,11 @@ app one by one, instead of merging everything.
    - In `i18n/messages/`, keep the text of the app, and add new messages in each of its locales.
    - Don't take over images in `e2e/snapshots/`. Regenerate them in step 8.
    - When nothing is left of a commit, use `git cherry-pick --skip`.
+
+   When it reports that the template does not have a feature anymore, because it became part of the template, or was
+   removed: update to the commit before that first, and set `commit`. Then remove the name of the feature from
+   `features` in `config/template.json`, so that it is code of the app, pick that commit, and keep the app's side of
+   the feature. Ask the user whether to keep a feature which the template removed.
 
    A commit can also apply without conflicts and still add files or links the app does not need, so
    check each picked commit for them.

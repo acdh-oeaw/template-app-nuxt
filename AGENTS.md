@@ -38,7 +38,7 @@ Log in server code with `logger` from `server/utils/log.ts`, not with `console`.
 - Add an end-to-end test in `e2e/tests/` for behavior which depends on the browser or the framework, like
   routing, metadata or accessibility. Add a unit test in `tests/` for logic which runs without them. Don't test
   what dependencies already guarantee
-- Add each new page to `e2e/tests/app/accessibility.test.ts`
+- Add each new page to `e2e/lib/pages.ts`, which the tests of the sitemap and accessibility use
 - Locate elements by role with `getByRole()`, not by element name or class
 - Only update visual snapshots with `pnpm run test:e2e:update-snapshots`, which runs in a container, because
   other machines render differently. Review the changed images

@@ -2,6 +2,7 @@ import { assert, createUrl } from "@acdh-oeaw/lib";
 
 import { defaultLocale, locales } from "#/app/config/i18n.config.ts";
 import { socialMediaLinks } from "#/app/config/social-media.config.ts";
+import { pages } from "#/e2e/lib/pages.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
 assert(
@@ -53,7 +54,9 @@ test.describe("app", () => {
 		expect(response.ok()).toBe(true);
 		const actual = Array.from(body.toString().matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
 		const expected = locales.flatMap((locale) =>
-			["", "/imprint"].map((path) => String(createUrl({ baseUrl, pathname: `/${locale}${path}` }))),
+			Object.values(pages).map(({ pathname }) =>
+				String(createUrl({ baseUrl, pathname: `/${locale}${pathname}` })),
+			),
 		);
 		expect(actual).toStrictEqual(expected.toSorted((a, b) => a.localeCompare(b)));
 	});

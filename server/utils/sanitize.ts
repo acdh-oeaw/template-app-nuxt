@@ -2,7 +2,15 @@
  * Names of fields and headers with credentials, in lowercase. Only matches whole names, so add
  * those of each secret which the app uses.
  */
-const redactedNames = new Set(["authorization", "cookie", "password", "set-cookie"]);
+const redactedNames = new Set([
+	"apikey",
+	"authorization",
+	"cookie",
+	"password",
+	"set-cookie",
+	"token",
+	"x-api-key",
+]);
 
 const censor = "[redacted]";
 

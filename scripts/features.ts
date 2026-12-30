@@ -1,95 +1,59 @@
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, globSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import {
+	copyFileSync,
+	cpSync,
+	existsSync,
+	globSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 
-const usage = `Usage: pnpm run feature <command> <name>
+import * as v from "valibot";
 
-  apply <name>  Add a feature to the app: applies its patch, installs its dependencies, adds its messages, and
-                deletes it from \`features/\`. With --exact, it fails instead of merging when the patch does not
-                apply cleanly.
-  edit <name>   Apply a feature to change it, keeping it in \`features/\`.
-  save <name>   Write the changes back to \`features/\`, and revert them.
+import {
+	type Feature,
+	FeatureError,
+	featureSchema,
+	getAdded,
+	getPackageName,
+	isExcluded,
+	type Messages,
+	type PackageJson,
+	type Template,
+	templateSchema,
+} from "#/scripts/features/feature.ts";
+import { git, gitBuffer, hasConflicts, splitEntries, tryGit } from "#/scripts/features/git.ts";
+import { addMessages, getAddedMessages, removeMessages } from "#/scripts/features/messages.ts";
+import {
+	getFeatureNames,
+	mergeDifference,
+	render,
+	renderCommit,
+} from "#/scripts/features/render.ts";
 
-After resolving the conflicts of a patch, run \`apply\` or \`edit\` again with --continue.`;
+const usage = `Usage: pnpm run feature <command> [name]
 
-export interface Messages {
-	[key: string]: Messages | string;
-}
+  list            List the features which the template offers.
+  add <name>      Add a feature: merges its changes, and adds its dependencies, scripts and messages.
+  remove <name>   Remove a feature which was added.
+  pick <hash>...  Cherry-pick commits of the template, with their changes to the added features.
 
-/** Everything but the description and steps is written by `save`. */
-export interface Feature {
-	description: string;
-	/** Changes which the patch cannot make, like setting a secret. */
-	steps: Array<string>;
-	dependencies: Array<string>;
-	devDependencies: Array<string>;
-	scripts: Record<string, string>;
-	/** By locale. */
-	messages: Record<string, Messages>;
-}
+  In the template:
 
-/** These change too often for a patch, so they are in `feature.json`. */
-export const excludedPaths = ["features/", "i18n/messages/", "package.json", "pnpm-lock.yaml"];
+  edit <name>     Add a feature to change it, or create a new one. Merges when its patch does not
+                  apply anymore.
+  save <name>     Write the changes to \`features/<name>/\`, and revert them.
 
-/** Independent of the git config of the user, like `diff.mnemonicPrefix`. */
-const diffOptions = [
-	"--binary",
-	"--no-color",
-	"--no-ext-diff",
-	"--src-prefix=a/",
-	"--dst-prefix=b/",
-];
+After resolving conflicts, and adding the files with \`git add\`, run the command again with
+--continue.`;
 
-class FeatureError extends Error {
-	override readonly name = "FeatureError";
-}
-
-/** Keeps existing messages, because the app can have changed them. Messages are sorted by key. */
-export function addMessages(existing: Messages, added: Messages): Messages {
-	const merged: Messages = { ...existing };
-
-	for (const [key, value] of Object.entries(added)) {
-		const current = merged[key];
-
-		if (current == null) {
-			merged[key] = value;
-		} else if (typeof current !== "string" && typeof value !== "string") {
-			merged[key] = addMessages(current, value);
-		}
-	}
-
-	return Object.fromEntries(Object.entries(merged).toSorted(([a], [b]) => (a < b ? -1 : 1)));
-}
-
-/** Returns the messages which are not in the previous ones. */
-export function getAddedMessages(previous: Messages, current: Messages): Messages {
-	const added: Messages = {};
-
-	for (const [key, value] of Object.entries(current)) {
-		const before = previous[key];
-
-		if (before == null) {
-			added[key] = value;
-		} else if (typeof before !== "string" && typeof value !== "string") {
-			const nested = getAddedMessages(before, value);
-			if (Object.keys(nested).length > 0) {
-				added[key] = nested;
-			}
-		}
-	}
-
-	return added;
-}
-
-function git(...args: Array<string>): string {
-	return execFileSync("git", args, { encoding: "utf-8", maxBuffer: 100 * 1024 * 1024 });
-}
-
-function tryGit(args: Array<string>, env: Record<string, string> = {}): boolean {
-	return spawnSync("git", args, { stdio: "inherit", env: { ...process.env, ...env } }).status === 0;
-}
+const templatePath = "config/template.json";
 
 function pnpm(...args: Array<string>): void {
 	execFileSync("pnpm", args, { stdio: "inherit" });
@@ -99,113 +63,87 @@ function readJson(path: string): unknown {
 	return JSON.parse(readFileSync(path, "utf-8"));
 }
 
+function readCommittedJson(commit: string, path: string): unknown {
+	return JSON.parse(git(["show", `${commit}:${path}`]));
+}
+
 function writeJson(path: string, value: unknown): void {
 	writeFileSync(path, `${JSON.stringify(value, null, "\t")}\n`);
+	execFileSync("pnpm", ["exec", "oxfmt", "--write", path]);
 }
 
-function getPatchPath(name: string): string {
-	return `features/${name}/changes.patch`;
+function readTemplate(): Template {
+	return v.parse(templateSchema, readJson(templatePath));
 }
 
-function readFeature(name: string): Feature {
-	const path = `features/${name}/feature.json`;
+/** The commit of the template the repository is based on, which is its own when it is the template. */
+function getTemplateCommit({ commit, repository }: Template): string {
+	if (commit == null) {
+		return git(["rev-parse", "HEAD"]);
+	}
 
-	if (!/^[a-z-]+$/.test(name) || !existsSync(path)) {
-		const names = globSync("features/*/feature.json").map((file) => basename(join(file, "..")));
+	const object = git(["cat-file", "--batch-check"], { input: `${commit}^{tree}\n` });
+
+	if (
+		object.endsWith("missing") &&
+		!tryGit(["fetch", "--quiet", "--no-tags", repository, commit])
+	) {
+		throw new FeatureError(
+			`Nothing was changed, because fetching ${commit} from ${repository} failed.`,
+		);
+	}
+
+	return commit;
+}
+
+function readFeature(commit: string, name: string): Feature {
+	const names = getFeatureNames(commit);
+
+	if (!names.includes(name)) {
 		throw new FeatureError(`Expected the name of a feature: ${names.join(", ")}.`);
 	}
 
-	return readJson(path) as Feature;
+	return v.parse(featureSchema, readCommittedJson(commit, `features/${name}/feature.json`));
 }
 
 function assertCleanWorkingTree(): void {
-	if (git("status", "--porcelain").trim() !== "") {
+	if (git(["status", "--porcelain"]) !== "") {
 		throw new FeatureError("Commit or stash your changes first.");
 	}
 }
 
-/**
- * Returns false when nothing was changed, because the files which the patch was made from are
- * missing.
- */
-function mergePatch(path: string): boolean {
-	if (tryGit(["apply", "--index", "--3way", path])) {
-		return true;
-	}
-	if (git("ls-files", "--unmerged").trim() !== "") {
-		throw new FeatureError("Resolve the conflicts, and run the command again with --continue.");
-	}
-
-	return false;
-}
-
-/**
- * Merging needs the files which the patch was made from, which an app only has from the commit of
- * the template it was created from. The patch applies to the current template, so take them from
- * there.
- */
-function mergePatchWithTemplate(path: string): boolean {
-	const { repository } = readJson("config/template.json") as { repository: string };
-	const directory = mkdtempSync(join(tmpdir(), "feature-"));
-
-	try {
-		if (!tryGit(["fetch", "--quiet", "--no-tags", repository, "main"])) {
-			throw new FeatureError(`Nothing was changed, because fetching ${repository} failed.`);
-		}
-
-		const base = git("rev-parse", "FETCH_HEAD").trim();
-		const env = { GIT_INDEX_FILE: join(directory, "index") };
-
-		if (!tryGit(["read-tree", base], env) || !tryGit(["apply", "--cached", path], env)) {
-			throw new FeatureError(
-				`Nothing was changed, because the patch is outdated. Copy it from ${repository} again.`,
-			);
-		}
-
-		const tree = execFileSync("git", ["write-tree"], {
-			encoding: "utf-8",
-			env: { ...process.env, ...env },
-		}).trim();
-		const patchPath = join(directory, "changes.patch");
-		writeFileSync(patchPath, git("diff", ...diffOptions, "--full-index", base, tree));
-
-		return mergePatch(patchPath);
-	} finally {
-		rmSync(directory, { recursive: true });
+function assertNoConflicts(): void {
+	if (hasConflicts()) {
+		throw new FeatureError(
+			"Resolve the conflicts, add the files with `git add`, and run `add`, `remove` or `edit` again with --continue.",
+		);
 	}
 }
 
-function applyPatch(name: string, isExact: boolean): void {
-	const path = getPatchPath(name);
-
-	if (isExact) {
-		if (!tryGit(["apply", "--index", path])) {
-			throw new FeatureError(
-				`The patch does not apply. Update it with \`pnpm run feature edit ${name}\`.`,
-			);
-		}
-	} else if (!mergePatch(path) && !mergePatchWithTemplate(path)) {
-		throw new FeatureError("Nothing was changed. See the errors of git above.");
-	}
-}
-
-function install(feature: Feature): void {
+function changeMessages(change: (messages: Messages, locale: string) => Messages): void {
 	for (const path of globSync("i18n/messages/*.json")) {
-		const locale = basename(path, ".json");
-		const messages = feature.messages[locale] ?? feature.messages.en ?? {};
+		writeJson(path, change(readJson(path) as Messages, basename(path, ".json")));
+	}
+}
 
-		if (feature.messages[locale] == null && feature.messages.en != null) {
-			process.stdout.write(`Translate the new messages in ${path}, which are in English.\n`);
+function changeScripts(change: (scripts: Record<string, string>) => Record<string, string>): void {
+	const packageJson = readJson("package.json") as PackageJson;
+	/** Formatting sorts them. */
+	writeJson("package.json", { ...packageJson, scripts: change(packageJson.scripts) });
+}
+
+function install(name: string, feature: Feature, template: Template, commit: string): void {
+	changeMessages((messages, locale) => {
+		const added = feature.messages[locale];
+
+		if (added == null && feature.messages.en != null) {
+			process.stdout.write(`Translate the new messages for ${locale}, which are in English.\n`);
 		}
 
-		writeJson(path, addMessages(readJson(path) as Messages, messages));
-	}
-
-	const packageJson = readJson("package.json") as { scripts: Record<string, string> };
-	const scripts = { ...packageJson.scripts, ...feature.scripts };
-	writeJson("package.json", {
-		...packageJson,
-		scripts: Object.fromEntries(Object.entries(scripts).toSorted(([a], [b]) => (a < b ? -1 : 1))),
+		return addMessages(messages, added ?? feature.messages.en ?? {});
+	});
+	changeScripts((scripts) => {
+		return { ...scripts, ...feature.scripts };
 	});
 
 	if (feature.dependencies.length > 0) {
@@ -214,80 +152,248 @@ function install(feature: Feature): void {
 	if (feature.devDependencies.length > 0) {
 		pnpm("add", "--save-dev", ...feature.devDependencies);
 	}
+
+	const features = [...template.features, name].toSorted();
+	writeJson(templatePath, { ...template, commit, features } satisfies Template);
+	git(["add", "--all"]);
 }
 
-function add(name: string, options: { isContinue: boolean; isExact: boolean }): Feature {
-	const feature = readFeature(name);
+function add(name: string, isContinue: boolean): void {
+	const template = readTemplate();
+	const commit = getTemplateCommit(template);
+	const feature = readFeature(commit, name);
 
-	if (options.isContinue) {
-		if (git("ls-files", "--unmerged").trim() !== "") {
-			throw new FeatureError("Resolve all conflicts, and add the files with `git add`.");
-		}
-		if (git("status", "--porcelain").trim() === "") {
-			throw new FeatureError("The patch is not applied. Run the command without --continue.");
-		}
-	} else {
-		assertCleanWorkingTree();
-		/** A new feature has no patch until it is saved. */
-		if (existsSync(getPatchPath(name))) {
-			applyPatch(name, options.isExact);
-		}
+	if (template.features.includes(name)) {
+		throw new FeatureError(`${name} was already added.`);
 	}
 
-	install(feature);
+	if (!isContinue) {
+		assertCleanWorkingTree();
+		mergeDifference(
+			render(commit, template.features),
+			render(commit, [...template.features, name]),
+		);
+	}
 
-	return feature;
-}
-
-function apply(name: string, options: { isContinue: boolean; isExact: boolean }): void {
-	const { steps } = add(name, options);
-
-	rmSync(`features/${name}`, { recursive: true });
-	git("add", "--all");
+	assertNoConflicts();
+	install(name, feature, template, commit);
 
 	process.stdout.write(
-		`Added ${name}. What is left to do:\n${steps.map((step) => `- ${step}\n`).join("")}`,
+		`Added ${name}. What is left to do:\n${feature.steps.map((step) => `- ${step}\n`).join("")}`,
 	);
 }
 
-function getAdded(
-	previous: Record<string, string> = {},
-	current: Record<string, string> = {},
-): Record<string, string> {
-	return Object.fromEntries(Object.entries(current).filter(([key]) => previous[key] == null));
-}
+function remove(name: string, isContinue: boolean): void {
+	const template = readTemplate();
 
-/** `save` would otherwise write conflict markers, or leave out what `edit` has not added yet. */
-function assertCompleteEdit(name: string, feature: Feature): void {
-	if (git("ls-files", "--unmerged").trim() !== "") {
+	if (!template.features.includes(name)) {
 		throw new FeatureError(
-			`Nothing was saved. Resolve the conflicts, add the files with \`git add\`, and run \`pnpm run feature edit ${name} --continue\` first.`,
+			`Expected the name of a feature which was added: ${template.features.join(", ")}.`,
 		);
 	}
 
-	const { dependencies, devDependencies, messages, scripts } = feature;
-	const hasAdditions = [dependencies, devDependencies, scripts, ...Object.values(messages)].some(
-		(additions) => Object.keys(additions).length > 0,
+	const commit = getTemplateCommit(template);
+	const feature = readFeature(commit, name);
+	const features = template.features.filter((other) => other !== name);
+
+	if (!isContinue) {
+		assertCleanWorkingTree();
+		mergeDifference(render(commit, template.features), render(commit, features));
+	}
+
+	assertNoConflicts();
+
+	/** The template, or another feature, can have added the same ones. */
+	const original = readCommittedJson(commit, "package.json") as PackageJson;
+	const others = features.map((other) => readFeature(commit, other));
+	const keptPackages = new Set([
+		...Object.keys(original.dependencies),
+		...Object.keys(original.devDependencies),
+		...others
+			.flatMap((other) => other.dependencies.concat(other.devDependencies))
+			.map((dependency) => getPackageName(dependency)),
+	]);
+	const current = readJson("package.json") as PackageJson;
+	const packages = feature.dependencies
+		.concat(feature.devDependencies)
+		.map((dependency) => getPackageName(dependency))
+		.filter(
+			(dependency) =>
+				!keptPackages.has(dependency) &&
+				(Object.hasOwn(current.dependencies, dependency) ||
+					Object.hasOwn(current.devDependencies, dependency)),
+		);
+
+	/** Locales which the template does not have were added in English. */
+	changeMessages((messages, locale) =>
+		removeMessages(messages, feature.messages[locale] ?? feature.messages.en ?? {}),
+	);
+	changeScripts((scripts) =>
+		Object.fromEntries(
+			Object.entries(scripts).filter(
+				([script]) =>
+					!Object.hasOwn(feature.scripts, script) || Object.hasOwn(original.scripts, script),
+			),
+		),
 	);
 
-	if (hasAdditions && git("diff", "HEAD", "--", "package.json", "i18n/messages/").trim() === "") {
+	if (packages.length > 0) {
+		pnpm("remove", ...packages);
+	}
+
+	writeJson(templatePath, { ...template, features } satisfies Template);
+	git(["add", "--all"]);
+
+	process.stdout.write(`Removed ${name}.\n`);
+}
+
+function pick(hashes: Array<string>): void {
+	if (hashes.length === 0) {
+		throw new FeatureError("Expected at least one commit of the template.");
+	}
+
+	assertCleanWorkingTree();
+
+	const template = readTemplate();
+	const paths = template.features.map((name) => `features/${name}/feature.json`);
+	const commits: Array<string> = [];
+
+	for (const hash of hashes) {
+		getTemplateCommit({ ...template, commit: hash });
+
+		const original = git(["rev-parse", `${hash}^{commit}`]);
+		const commit = renderCommit(original, template.features);
+
+		if (commit == null) {
+			process.stdout.write(`Skipping ${hash}, which changes nothing in this app.\n`);
+			continue;
+		}
+
+		commits.push(commit);
+
+		const difference =
+			paths.length > 0 ? git(["diff", `${original}^`, original, "--", ...paths]) : "";
+
+		if (difference !== "") {
+			process.stdout.write(`Make these changes of ${hash} by hand:\n${difference}\n`);
+		}
+	}
+
+	if (commits.length > 0 && !tryGit(["cherry-pick", ...commits])) {
 		throw new FeatureError(
-			`Nothing was saved, because the dependencies, scripts and messages are missing. Run \`pnpm run feature edit ${name} --continue\` first.`,
+			"Continue like after `git cherry-pick`, with `git cherry-pick --continue` or `--skip`.",
 		);
 	}
+}
+
+/** Copies the files of a feature to their real paths. */
+function copyFiles(directory: string): void {
+	/** Tracked files only, because globs leave out names which start with a dot. */
+	const paths = splitEntries(git(["ls-files", "-z", "--", `${directory}/`])).map((path) =>
+		path.slice(directory.length + 1),
+	);
+	const existing = paths.filter((path) => existsSync(path));
+
+	if (existing.length > 0) {
+		throw new FeatureError(
+			`Nothing was changed, because the template now has these files: ${existing.join(", ")}.`,
+		);
+	}
+
+	for (const path of paths) {
+		mkdirSync(dirname(path), { recursive: true });
+		copyFileSync(join(directory, path), path);
+	}
+}
+
+/** Not based on a commit, like `add`, because the patch can be outdated after the template changed. */
+function edit(name: string, isContinue: boolean): void {
+	if (!/^[a-z][a-z-]*$/.test(name)) {
+		throw new FeatureError("Expected a name in lowercase, like `my-feature`.");
+	}
+
+	const template = readTemplate();
+	const commit = getTemplateCommit(template);
+	const isNew = !getFeatureNames(commit).includes(name);
+	const directory = `features/${name}`;
+
+	if (!isContinue) {
+		assertCleanWorkingTree();
+		copyFiles(`${directory}/files`);
+
+		const patchPath = `${directory}/changes.patch`;
+
+		if (existsSync(patchPath) && !tryGit(["apply", "--index", "--3way", patchPath])) {
+			assertNoConflicts();
+			throw new FeatureError(
+				`The patch of ${name} could not be merged. See the errors of git above.`,
+			);
+		}
+	}
+
+	assertNoConflicts();
+
+	const feature = isNew
+		? {
+				description: "",
+				steps: [],
+				dependencies: [],
+				devDependencies: [],
+				scripts: {},
+				messages: {},
+			}
+		: readFeature(commit, name);
+
+	if (isNew) {
+		mkdirSync(directory, { recursive: true });
+		writeJson(`${directory}/feature.json`, feature);
+	}
+
+	install(name, feature, template, commit);
+
+	process.stdout.write(
+		`Change ${name}, and its description and steps in \`${directory}/feature.json\`. Then run \`pnpm run feature save ${name}\`.\n`,
+	);
+}
+
+/** New files, and changed files of the template. */
+function getChanges(): { added: Array<string>; changed: Array<string> } {
+	const fields = splitEntries(
+		git(["diff", "--cached", "--name-status", "--no-renames", "-z", "HEAD"]),
+	);
+	const added: Array<string> = [];
+	const changed: Array<string> = [];
+
+	for (let index = 0; index + 1 < fields.length; index += 2) {
+		const path = fields[index + 1]!;
+
+		if (!isExcluded(path)) {
+			(fields[index] === "A" ? added : changed).push(path);
+		}
+	}
+
+	return { added, changed };
 }
 
 function save(name: string): void {
-	interface PackageJson {
-		dependencies: Record<string, string>;
-		devDependencies: Record<string, string>;
-		scripts: Record<string, string>;
+	assertNoConflicts();
+
+	const template = readTemplate();
+	const committed = v.parse(templateSchema, readCommittedJson("HEAD", templatePath));
+
+	/** `edit` records the feature last, so its dependencies and messages would otherwise be missing. */
+	if (!template.features.includes(name) || committed.features.includes(name)) {
+		throw new FeatureError(
+			`Nothing was saved. Run \`pnpm run feature edit ${name}\` first, or finish it with --continue.`,
+		);
 	}
 
-	const feature = readFeature(name);
-	assertCompleteEdit(name, feature);
-
-	const previous = JSON.parse(git("show", "HEAD:package.json")) as PackageJson;
+	const directory = `features/${name}`;
+	const { description, steps } = v.parse(
+		v.object({ description: v.string(), steps: v.array(v.string()) }),
+		readJson(`${directory}/feature.json`),
+	);
+	const previous = readCommittedJson("HEAD", "package.json") as PackageJson;
 	const current = readJson("package.json") as PackageJson;
 
 	function getAddedPackages(field: "dependencies" | "devDependencies"): Array<string> {
@@ -296,19 +402,9 @@ function save(name: string): void {
 		);
 	}
 
-	const paths = [".", ...excludedPaths.map((path) => `:(exclude)${path}`)];
-	/** Includes new files in the diff. */
-	git("reset", "--quiet");
-	git("add", "--intent-to-add", "--", ...paths);
-	const patch = git("diff", "HEAD", ...diffOptions, "--", ...paths);
-
-	if (patch === "") {
-		throw new FeatureError("There are no changes to save.");
-	}
-
-	writeFileSync(getPatchPath(name), patch);
-	writeJson(`features/${name}/feature.json`, {
-		...feature,
+	const feature: Feature = {
+		description,
+		steps,
 		dependencies: getAddedPackages("dependencies"),
 		devDependencies: getAddedPackages("devDependencies"),
 		scripts: getAdded(previous.scripts, current.scripts),
@@ -317,42 +413,106 @@ function save(name: string): void {
 				.toSorted()
 				.map((path) => [
 					basename(path, ".json"),
-					getAddedMessages(
-						JSON.parse(git("show", `HEAD:${path}`)) as Messages,
-						readJson(path) as Messages,
-					),
+					getAddedMessages(readCommittedJson("HEAD", path) as Messages, readJson(path) as Messages),
 				]),
 		),
-	} satisfies Feature);
+	};
 
-	git("apply", "--reverse", getPatchPath(name));
-	git("reset", "--quiet");
-	git("checkout", "HEAD", "--", "package.json", "pnpm-lock.yaml", "i18n/messages/");
-	pnpm("exec", "oxfmt", "--write", `features/${name}/feature.json`);
+	git(["add", "--all"]);
+
+	const { added, changed } = getChanges();
+
+	if (added.length === 0 && changed.length === 0) {
+		throw new FeatureError("There are no changes to save.");
+	}
+
+	const others = git([
+		"diff",
+		"--cached",
+		"--name-only",
+		"HEAD",
+		"--",
+		"features/",
+		`:(exclude)${directory}/`,
+	]);
+
+	if (others !== "") {
+		throw new FeatureError(`Nothing was saved, because other features have changes:\n${others}`);
+	}
+
+	const saved = mkdtempSync(join(tmpdir(), "feature-"));
+
+	try {
+		for (const path of added) {
+			mkdirSync(dirname(join(saved, "files", path)), { recursive: true });
+			copyFileSync(path, join(saved, "files", path));
+		}
+		if (changed.length > 0) {
+			/** Independent of the git config of the user, like `diff.mnemonicPrefix`. */
+			const options = [
+				"--binary",
+				"--no-color",
+				"--no-ext-diff",
+				"--no-renames",
+				"--src-prefix=a/",
+				"--dst-prefix=b/",
+			];
+			const paths = changed.map((path) => `:(literal)${path}`);
+			writeFileSync(
+				join(saved, "changes.patch"),
+				gitBuffer(["diff", "--cached", "HEAD", ...options, "--", ...paths]),
+			);
+		}
+
+		git(["read-tree", "--reset", "-u", "HEAD"]);
+		rmSync(directory, { recursive: true, force: true });
+		cpSync(saved, directory, { recursive: true });
+	} finally {
+		rmSync(saved, { recursive: true });
+	}
+
+	writeJson(`${directory}/feature.json`, feature);
 	pnpm("install");
 
-	process.stdout.write(`Saved ${name} to \`features/${name}/\`, and reverted its changes.\n`);
+	process.stdout.write(`Saved ${name} to \`${directory}/\`, and reverted its changes.\n`);
+}
+
+function list(): void {
+	const template = readTemplate();
+	const commit = getTemplateCommit(template);
+
+	for (const name of getFeatureNames(commit)) {
+		const status = template.features.includes(name) ? " (added)" : "";
+		process.stdout.write(`${name}${status}: ${readFeature(commit, name).description}\n`);
+	}
 }
 
 function run(): void {
 	const { positionals, values } = parseArgs({
 		allowPositionals: true,
-		options: {
-			continue: { type: "boolean", default: false },
-			exact: { type: "boolean", default: false },
-		},
+		options: { continue: { type: "boolean", default: false } },
 	});
 	const [command, name = ""] = positionals;
-	const options = { isContinue: values.continue, isExact: values.exact };
 
 	switch (command) {
-		case "apply": {
-			apply(name, options);
+		case "list": {
+			list();
+			break;
+		}
+		case "add": {
+			add(name, values.continue);
+			break;
+		}
+		case "remove": {
+			remove(name, values.continue);
+			break;
+		}
+		case "pick": {
+			pick(positionals.slice(1));
 			break;
 		}
 		case "edit": {
-			add(name, options);
-			process.stdout.write(`Change ${name}, then run \`pnpm run feature save ${name}\`.\n`);
+			edit(name, values.continue);
 			break;
 		}
 		case "save": {
@@ -365,17 +525,15 @@ function run(): void {
 	}
 }
 
-if (process.argv[1] === import.meta.filename) {
-	process.chdir(join(import.meta.dirname, ".."));
+process.chdir(join(import.meta.dirname, ".."));
 
-	try {
-		run();
-	} catch (error) {
-		if (!(error instanceof FeatureError)) {
-			throw error;
-		}
-
-		process.stderr.write(`${error.message}\n`);
-		process.exitCode = 1;
+try {
+	run();
+} catch (error) {
+	if (!(error instanceof FeatureError)) {
+		throw error;
 	}
+
+	process.stderr.write(`${error.message}\n`);
+	process.exitCode = 1;
 }

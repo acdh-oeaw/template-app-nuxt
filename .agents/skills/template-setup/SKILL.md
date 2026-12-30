@@ -16,7 +16,8 @@ Check for existing branding and deployment configuration before replacing defaul
    settings can wait until they are available.
 2. Set `commit` in `config/template.json` to the commit of the template the app was created from. Find
    it with steps 2 and 3 of the [`update-template` skill](../update-template/SKILL.md), so that later
-   updates know where to start.
+   updates know where to start, and delete `features/` and `tests/available-features.test.ts`, which only the
+   template needs. Apps add features from that commit. Commit this.
 3. Update the package name, README title and description, and the locale catalogs in
    `i18n/messages/`. Update the site and manifest metadata and any starter-page copy that
    still names the template. If the user did not keep the ACDH as publisher, replace the
@@ -32,8 +33,8 @@ Check for existing branding and deployment configuration before replacing defaul
    crawler policy are build inputs. Keep changes to remote settings within the user's
    requested scope and have operators enter secrets through their usual secret store.
 5. Add [optional features](../../../docs/integrations.md) only when requested, with the
-   [`template-features` skill](../template-features/SKILL.md). Commit each on its own. Keep the
-   other patches in `features/`, so that the app can add them later. CI only tests them in the template.
+   [`template-features` skill](../template-features/SKILL.md). Commit each on its own.
+   Apps can still add others later.
 6. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
    `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
    [Docker E2E workflow](../../../docs/testing.md#visual-tests) to verify the production

@@ -3,9 +3,9 @@
 Some features are only needed by some apps, so they are not in the template. There are two kinds. Agents can add
 and remove both with the [`template-features` skill](../.agents/skills/template-features/SKILL.md).
 
-## Patches
+## Add and remove
 
-These are complete, with tests and a page in the documentation, which also says how to remove them. CI of the
+The template has these in `features/`. They are complete, with tests and a page in the documentation. CI of the
 template runs all checks and end-to-end tests with each one:
 
 - `contact-form`: contact page, which sends messages by email, with spam protection
@@ -13,15 +13,20 @@ template runs all checks and end-to-end tests with each one:
 - `vue-query`: [Vue Query](https://tanstack.com/query/latest/docs/framework/vue/overview) with server rendering, to
   cache, paginate and refresh data
 
-To add one, commit your changes, and run:
-
 ```bash
-pnpm run feature apply search
+pnpm run feature list
+pnpm run feature add search
+pnpm run feature remove search
 ```
 
-This changes the code, installs the dependencies, adds the messages, and prints what is left to do. When the app
-has changed the same code, it merges like git. Resolve the conflicts, add the files with `git add`, and run the
-command again with `--continue`.
+[`config/template.json`](../config/template.json) has the commit of the template which the app is based on, and the
+features which were added. The script fetches that commit, compares the template with and without the feature, and
+merges the difference into the app, like git. So an app only gets conflicts where it changed the same code, and does not
+need its own copy of `features/`. Resolve them, add the files with `git add`, and run the command again with
+`--continue`. `add` also prints what is left to do.
+
+The [`update-template` skill](../.agents/skills/update-template/SKILL.md) picks later commits of the template with
+`pnpm run feature pick <hash>...`, which also applies what they change in the features which were added.
 
 ## Built-in features
 
@@ -42,11 +47,18 @@ The [`.dockerignore`](../.dockerignore) only lets listed files into the Docker b
 file or folder to the root which the build needs, like `shared/`, add it there. Otherwise, the
 build works locally, but fails or lacks the files in Docker.
 
-## Change a patch
+## Change a feature
 
-This is only for the template. Each folder in [`features/`](../features/) has a `changes.patch`, and a
-`feature.json` with what changes too often for a patch: dependencies, scripts and messages. When a change of the
-template breaks a patch, or to change the feature:
+This is only for the template, where each feature is a folder in `features/`:
+
+- `feature.json`: the description, and the steps which are left to do after adding it, are written by hand. The
+  dependencies, with the version range the feature was tested with, the scripts and the messages are not
+- `files/`: the new files, at their real paths
+- `changes.patch`: the edits of files which exist without the feature. Keep them small, because each can conflict with
+  changes of an app
+
+Small changes can be made in `files/` directly. Linting, type checking and tests ignore this folder, so for others, or
+when a change of the template breaks a patch, add the feature to the template first:
 
 ```bash
 pnpm run feature edit search
@@ -55,7 +67,8 @@ pnpm run feature edit search
 pnpm run feature save search
 ```
 
-`save` writes both files, except for the description and the steps in `feature.json`, and reverts the changes.
-For a new feature, first commit a `feature.json` with empty fields, and add its name to the matrix in
-[`validate.yaml`](../.github/workflows/validate.yaml). CI of apps ignores the patches, and tests a feature which was
-added like the rest of the app.
+`save` writes the changes to `features/search/`, and reverts them. `edit` with a new name creates a feature. Then
+add its name to the matrix in [`validate.yaml`](../.github/workflows/validate.yaml).
+
+CI also checks that each patch applies exactly, that the features can be combined, and that removing one restores the
+template. CI of apps tests a feature which was added like the rest of the app.

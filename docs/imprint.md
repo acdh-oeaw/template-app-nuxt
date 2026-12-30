@@ -23,7 +23,7 @@ Websites need an imprint, so only remove the page when another imprint covers th
 3. Remove the imprint variables from `config/environment.ts`, `.env.local.example`, `e2e/lib/environment.ts`,
    `e2e/docker/compose.yaml`, and both workflows in `.github/workflows/`. `build-deploy.yaml` also checks that
    the URL of the service is set. Keep `SERVICE_ID`, which labels the deployed pods.
-4. Remove `createImprintPage` from `e2e/lib/test.ts`, and the imprint from `e2e/lib/stand-in-server.ts`.
+4. Remove `createImprintPage` from `e2e/lib/test.ts`, the page from `e2e/lib/pages.ts`, and the imprint from `e2e/lib/stand-in-server.ts`.
 5. The tests in `e2e/tests/app/` use the imprint as second page, so change them to another page of the app. Two of them
    need a page which loads data. If there is none, remove the test of the error page in `accessibility.test.ts`, and
    only expect two spans in `tracing.test.ts`.
