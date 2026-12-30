@@ -1,5 +1,6 @@
 {
 	"AppFooter": {
+		"copyright": "© {year} ACDH",
 		"links": {
 			"imprint": "Imprint"
 		},

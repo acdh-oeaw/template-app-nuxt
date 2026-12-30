@@ -5,6 +5,10 @@ page, and sets the default metadata. Pages render their own `<MainContent>`, whi
 link. For pages which need a different shell, add another
 [layout](https://nuxt.com/docs/4.x/directory-structure/app/layouts).
 
+The header shows the logo and `DefaultLayout.meta.title` from the messages. The logo has a version for
+[light](../public/assets/images/logo-light.svg) and for [dark](../public/assets/images/logo-dark.svg) mode. The
+copyright notice in the footer is `AppFooter.copyright`.
+
 ## Errors
 
 Unknown urls, and errors which a page throws, render [`error.vue`](../app/error.vue) in the layout, with the
@@ -38,7 +42,7 @@ messages. The layout adds the canonical url, links to the page in other language
 metadata of the website.
 
 The [Open Graph image](../server/routes/[locale]/opengraph-image.png.get.ts) is generated for each locale from
-the logo, and the default title and description. Its size is in
+the light logo, and the default title and description. Its size is in
 [`opengraph-image.config.ts`](../app/config/opengraph-image.config.ts), because the metadata includes it.
 
 ## Sitemap
@@ -58,7 +62,7 @@ choice, so the switcher is only rendered in the browser.
 ## Social media links
 
 [`social-media.config.ts`](../app/config/social-media.config.ts) has two kinds of profiles, which are linked in
-the footer, and added to the JSON-LD metadata as `sameAs`:
+the footer next to the name of the profile's owner, and added to the JSON-LD metadata as `sameAs`:
 
 - `project`, for profiles of the project itself. It is empty in the template.
 - `publisher`, for profiles of the publisher, whose name is `DefaultLayout.meta.publisher` in the messages.

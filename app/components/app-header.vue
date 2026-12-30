@@ -18,18 +18,44 @@ const links = computed(
 
 <template>
 	<header class="border-b border-neutral-200 dark:border-neutral-700">
-		<div class="container flex items-center justify-between gap-4 py-8">
+		<div
+			class="container flex flex-wrap items-center gap-x-8 gap-y-3 py-4 text-sm text-neutral-600 dark:text-neutral-400"
+		>
+			<NuxtLinkLocale
+				class="flex items-center gap-2.5 text-base font-semibold text-neutral-950 dark:text-white"
+				:href="{ path: '/' }"
+			>
+				<img
+					alt=""
+					class="h-7 w-6 dark:hidden"
+					height="28"
+					src="/assets/images/logo-light.svg"
+					width="24"
+				/>
+				<img
+					alt=""
+					class="hidden h-7 w-6 dark:block"
+					height="28"
+					src="/assets/images/logo-dark.svg"
+					width="24"
+				/>
+				{{ t("DefaultLayout.meta.title") }}
+			</NuxtLinkLocale>
+
 			<nav :aria-label="t('AppHeader.navigation-main')">
-				<ul class="flex items-center gap-4" role="list">
+				<ul class="flex flex-wrap items-center gap-x-6 gap-y-2" role="list">
 					<li v-for="(link, key) of links" :key="key">
-						<NuxtLinkLocale :href="link.href">
+						<NuxtLinkLocale
+							class="underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
+							:href="link.href"
+						>
 							{{ link.label }}
 						</NuxtLinkLocale>
 					</li>
 				</ul>
 			</nav>
 
-			<LocaleSwitcher />
+			<LocaleSwitcher class="ms-auto" />
 		</div>
 	</header>
 </template>
