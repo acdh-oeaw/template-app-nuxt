@@ -53,6 +53,9 @@ pnpm run test:e2e:update-snapshots
 pnpm run test:e2e:update-snapshots --project chromium
 ```
 
+Add `data-snapshot-ignore` to elements whose content changes over time, like the year in the footer. Snapshots
+leave their space empty, with the styles in [`snapshots.css`](../e2e/lib/snapshots.css).
+
 The snapshot command runs tests tagged `@visual` and updates changed and missing baselines in
 `e2e/snapshots`. The Docker command accepts other Playwright options as well. x86-64 emulation on ARM
 hosts can make runs slower.

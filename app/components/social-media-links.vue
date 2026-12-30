@@ -17,19 +17,36 @@ const profiles = computed(() =>
 </script>
 
 <template>
-	<ul
-		v-for="{ id, links, name } of profiles"
-		:key="id"
-		:aria-label="t('SocialMediaLinks.label', { name })"
-		class="-mx-1 flex flex-wrap gap-1"
-		role="list"
-	>
-		<li v-for="{ href, kind } of links" :key="href">
-			<NuxtLink class="block p-1" :href="href" :title="t(`SocialMediaLinks.links.${kind}`)">
-				<!-- Svg icons are in the server-rendered html, and visible in forced colors mode. -->
-				<Icon aria-hidden="true" class="block size-5" mode="svg" :name="socialMediaIcons[kind]" />
-				<span class="sr-only">{{ t(`SocialMediaLinks.links.${kind}`) }}</span>
-			</NuxtLink>
-		</li>
-	</ul>
+	<div v-if="profiles.length > 0" class="grid gap-y-4">
+		<div
+			v-for="{ id, links, name } of profiles"
+			:key="id"
+			class="flex flex-col gap-x-8 gap-y-2 sm:flex-row sm:items-center sm:justify-between"
+		>
+			<p class="font-medium text-neutral-950 dark:text-white">{{ name }}</p>
+
+			<ul
+				:aria-label="t('SocialMediaLinks.label', { name })"
+				class="-mx-1.5 flex flex-wrap gap-1"
+				role="list"
+			>
+				<li v-for="{ href, kind } of links" :key="href">
+					<NuxtLink
+						class="block p-1.5 hover:text-neutral-950 dark:hover:text-white"
+						:href="href"
+						:title="t(`SocialMediaLinks.links.${kind}`)"
+					>
+						<!-- Svg icons are in the server-rendered html, and visible in forced colors mode. -->
+						<Icon
+							aria-hidden="true"
+							class="block size-4.5"
+							mode="svg"
+							:name="socialMediaIcons[kind]"
+						/>
+						<span class="sr-only">{{ t(`SocialMediaLinks.links.${kind}`) }}</span>
+					</NuxtLink>
+				</li>
+			</ul>
+		</div>
+	</div>
 </template>

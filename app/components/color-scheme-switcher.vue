@@ -24,7 +24,7 @@ const colorSchemes = { system: MonitorIcon, light: SunIcon, dark: MoonIcon } as 
 		<label
 			v-for="(icon, colorScheme) of colorSchemes"
 			:key="colorScheme"
-			class="relative rounded-full p-1.5 outline-offset-2 outline-neutral-950 has-checked:bg-white has-checked:ring has-checked:ring-neutral-500 has-focus-visible:outline-2 dark:outline-white dark:has-checked:bg-neutral-700 dark:has-checked:ring-neutral-400 forced-colors:has-checked:bg-[SelectedItem] forced-colors:has-checked:text-[SelectedItemText]"
+			class="relative rounded-full p-1.5 outline-offset-2 outline-neutral-950 hover:text-neutral-950 has-checked:bg-white has-checked:text-neutral-950 has-checked:ring has-checked:ring-neutral-500 has-focus-visible:outline-2 dark:outline-white dark:hover:text-white dark:has-checked:bg-neutral-700 dark:has-checked:text-white dark:has-checked:ring-neutral-400 forced-colors:has-checked:bg-[SelectedItem] forced-colors:has-checked:text-[SelectedItemText]"
 			:title="t(`ColorSchemeSwitcher.color-schemes.${colorScheme}`)"
 		>
 			<input

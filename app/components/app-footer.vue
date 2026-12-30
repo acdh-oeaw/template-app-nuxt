@@ -9,6 +9,8 @@ import { ClientOnly, NuxtLinkLocale } from "#components";
 
 const t = useTranslations();
 
+const year = new Date().getFullYear();
+
 const links = computed(
 	() =>
 		({
@@ -19,27 +21,41 @@ const links = computed(
 
 <template>
 	<footer class="border-t border-neutral-200 dark:border-neutral-700">
-		<div class="container flex flex-wrap items-center justify-between gap-4 py-8">
-			<nav :aria-label="t('AppFooter.navigation-secondary')">
-				<ul class="flex items-center gap-4" role="list">
-					<li v-for="(link, key) of links" :key="key">
-						<NuxtLinkLocale :href="link.href">
-							{{ link.label }}
-						</NuxtLinkLocale>
-					</li>
-				</ul>
-			</nav>
+		<div class="container py-4 text-sm text-neutral-600 dark:text-neutral-400">
+			<SocialMediaLinks
+				class="mb-4 border-b border-neutral-200 pt-2 pb-6 dark:border-neutral-700"
+			/>
 
-			<SocialMediaLinks />
+			<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
+				<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+					<!-- The year in the browser can differ from the one in statically generated or cached html. -->
+					<p class="tabular-nums" data-allow-mismatch="text" data-snapshot-ignore>
+						{{ t("AppFooter.copyright", { year }) }}
+					</p>
 
-			<!-- The stored color scheme is only known in the browser. -->
-			<ClientOnly>
-				<ColorSchemeSwitcher />
-				<template #fallback>
-					<!-- Has the size of the switcher, so that the footer does not shift. -->
-					<div class="h-8.5 w-23.5" />
-				</template>
-			</ClientOnly>
+					<nav :aria-label="t('AppFooter.navigation-secondary')">
+						<ul class="flex flex-wrap items-center gap-x-6 gap-y-2" role="list">
+							<li v-for="(link, key) of links" :key="key">
+								<NuxtLinkLocale
+									class="underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
+									:href="link.href"
+								>
+									{{ link.label }}
+								</NuxtLinkLocale>
+							</li>
+						</ul>
+					</nav>
+				</div>
+
+				<!-- The stored color scheme is only known in the browser. -->
+				<ClientOnly>
+					<ColorSchemeSwitcher />
+					<template #fallback>
+						<!-- Has the size of the switcher, so that the footer does not shift. -->
+						<div class="h-8.5 w-23.5" />
+					</template>
+				</ClientOnly>
+			</div>
 		</div>
 	</footer>
 </template>

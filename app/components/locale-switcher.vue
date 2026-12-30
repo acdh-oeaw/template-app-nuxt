@@ -19,7 +19,7 @@ const route = useRoute();
 				<!-- The current locale is a link as well, so the focused element is kept when switching. -->
 				<NuxtLink
 					:aria-current="code === currentLocale ? 'page' : undefined"
-					class="underline-offset-4 aria-current-page:underline"
+					class="underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
 					:href="{ path: switchLocalePath(code), query: route.query }"
 					:hreflang="code"
 					:lang="code"

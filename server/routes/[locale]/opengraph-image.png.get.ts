@@ -17,7 +17,7 @@ async function createImages() {
 		join(process.cwd(), "public", "assets", "fonts", "inter-semibold.ttf"),
 	);
 
-	const logo = await readFile(join(process.cwd(), "public", "assets", "images", "logo.svg"));
+	const logo = await readFile(join(process.cwd(), "public", "assets", "images", "logo-light.svg"));
 	const logoSrc = `data:image/svg+xml;base64,${logo.toString("base64")}`;
 
 	const images = new Map<string, Buffer>();
