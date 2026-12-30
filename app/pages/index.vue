@@ -12,7 +12,12 @@ usePageMetadata({
 </script>
 
 <template>
-	<MainContent class="container grid content-start gap-y-8 py-8">
-		<PageTitle>{{ t("IndexPage.title") }}</PageTitle>
+	<MainContent class="container grid content-start gap-y-8 py-12">
+		<div class="grid gap-y-4">
+			<PageTitle>{{ t("IndexPage.title") }}</PageTitle>
+			<p class="max-w-prose text-lg text-neutral-600 dark:text-neutral-400">
+				{{ t("IndexPage.introduction") }}
+			</p>
+		</div>
 	</MainContent>
 </template>

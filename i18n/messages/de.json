@@ -45,6 +45,7 @@
 		"title": "Impressum"
 	},
 	"IndexPage": {
+		"introduction": "Dies ist die Vorlage für Apps des ACDH. Ersetzen Sie diesen Text durch eine kurze Einführung in Ihr Projekt.",
 		"meta": {
 			"title": "Startseite"
 		},
