@@ -28,8 +28,7 @@ pages, because errors which it catches on the server don't change the status of 
 2. Add its text to every locale in [`i18n/messages/`](../i18n/messages/).
 3. Link to it in the [header](../app/components/app-header.vue) or the
    [footer](../app/components/app-footer.vue).
-4. Add it to the [accessibility tests](../e2e/tests/app/accessibility.test.ts), and to the expected
-   [sitemap](#sitemap) in [`app.test.ts`](../e2e/tests/app/app.test.ts).
+4. Add it to [`pages.ts`](../e2e/lib/pages.ts), which the tests of the [sitemap](#sitemap) and accessibility use.
 
 ## Metadata
 

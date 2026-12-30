@@ -1,12 +1,15 @@
 import { locales } from "#/app/config/i18n.config.ts";
+import { pages } from "#/e2e/lib/pages.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
+
+const paths = Object.values(pages).map(({ pathname, search = "" }) => pathname + search);
 
 for (const colorScheme of ["light", "dark"] as const) {
 	test.describe(`accessibility in ${colorScheme} mode`, () => {
 		test.use({ colorScheme });
 
 		for (const locale of locales) {
-			for (const pathname of [`/${locale}`, `/${locale}/imprint`, `/${locale}/unknown`]) {
+			for (const pathname of [...paths, "/unknown"].map((path) => `/${locale}${path}`)) {
 				test(`${pathname} should not have detectable issues`, async ({
 					createAccessibilityScanner,
 					page,

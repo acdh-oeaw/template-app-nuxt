@@ -32,217 +32,6 @@ index 68af8ef..d30c658 100644
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
  );
  </script>
-diff --git a/app/components/highlighted-text.vue b/app/components/highlighted-text.vue
-new file mode 100644
-index 0000000..6e708cf
---- /dev/null
-+++ b/app/components/highlighted-text.vue
-@@ -0,0 +1,12 @@
-+<script lang="ts" setup>
-+defineProps<{
-+	segments: Array<{ isMatch: boolean; text: string }>;
-+}>();
-+</script>
-+
-+<template>
-+	<template v-for="({ isMatch, text }, index) of segments" :key="index">
-+		<mark v-if="isMatch">{{ text }}</mark>
-+		<template v-else>{{ text }}</template>
-+	</template>
-+</template>
-diff --git a/app/pages/search.vue b/app/pages/search.vue
-new file mode 100644
-index 0000000..24858d8
---- /dev/null
-+++ b/app/pages/search.vue
-@@ -0,0 +1,99 @@
-+<script lang="ts" setup>
-+import { computed } from "vue";
-+
-+import HighlightedText from "#/app/components/highlighted-text.vue";
-+import MainContent from "#/app/components/main-content.vue";
-+import PageTitle from "#/app/components/ui/page-title.vue";
-+import { usePageMetadata } from "#/app/composables/use-page-metadata.ts";
-+import { useTranslations } from "#/app/composables/use-translations.ts";
-+import { navigateTo, useFetch, useRoute, useSeoMeta } from "#app";
-+import { NuxtLink } from "#components";
-+import { useLocalePath } from "#imports";
-+
-+const t = useTranslations();
-+const localePath = useLocalePath();
-+const route = useRoute();
-+
-+const query = computed(() => (typeof route.query.q === "string" ? route.query.q.trim() : ""));
-+const page = computed(() => {
-+	const value = Number(route.query.page ?? 1);
-+	return Number.isInteger(value) && value > 0 ? value : 1;
-+});
-+
-+function getHref(q: string, page = 1) {
-+	return localePath({ path: "/search", query: { q, ...(page > 1 ? { page } : {}) } });
-+}
-+
-+const { data, error } = await useFetch("/api/search", { query: { q: query, page } });
-+
-+usePageMetadata({
-+	title: t("SearchPage.meta.title"),
-+});
-+
-+useSeoMeta({
-+	/** Only the page itself should be found by search engines, not its results. */
-+	robots: computed(() => (query.value === "" ? undefined : "noindex")),
-+});
-+
-+async function onSubmit(event: SubmitEvent) {
-+	const q = new FormData(event.currentTarget as HTMLFormElement).get("q");
-+	await navigateTo(getHref(typeof q === "string" ? q.trim() : ""));
-+}
-+</script>
-+
-+<template>
-+	<MainContent class="container grid content-start gap-y-8 py-8">
-+		<PageTitle>{{ t("SearchPage.title") }}</PageTitle>
-+
-+		<!-- Also works before hydration, because the browser then submits the form. -->
-+		<form
-+			:action="localePath({ path: '/search' })"
-+			class="flex flex-wrap items-end gap-4"
-+			role="search"
-+			@submit.prevent="onSubmit"
-+		>
-+			<label class="grid gap-1">
-+				{{ t("SearchPage.search-term") }}
-+				<input
-+					class="rounded-sm border border-neutral-500 bg-transparent px-3 py-1.5"
-+					maxlength="200"
-+					name="q"
-+					type="search"
-+					:value="query"
-+				/>
-+			</label>
-+			<button class="rounded-sm border border-neutral-500 px-3 py-1.5" type="submit">
-+				{{ t("SearchPage.search") }}
-+			</button>
-+		</form>
-+
-+		<div aria-live="polite">
-+			<p v-if="error">{{ t("SearchPage.error") }}</p>
-+			<p v-else-if="query !== '' && data">
-+				{{ t("SearchPage.results", { count: data.total }, data.total) }}
-+			</p>
-+		</div>
-+
-+		<template v-if="!error && data">
-+			<ul v-if="data.hits.length > 0" class="grid gap-y-6" role="list">
-+				<li v-for="hit of data.hits" :key="hit.id">
-+					<h2 class="font-semibold"><HighlightedText :segments="hit.title" /></h2>
-+					<p><HighlightedText :segments="hit.body" /></p>
-+				</li>
-+			</ul>
-+
-+			<nav v-if="data.pageCount > 1" :aria-label="t('SearchPage.pagination')" class="flex gap-4">
-+				<NuxtLink v-if="data.page > 1" :href="getHref(query, data.page - 1)" rel="prev">
-+					{{ t("SearchPage.previous-page") }}
-+				</NuxtLink>
-+				<NuxtLink
-+					v-if="data.page < data.pageCount"
-+					:href="getHref(query, data.page + 1)"
-+					rel="next"
-+				>
-+					{{ t("SearchPage.next-page") }}
-+				</NuxtLink>
-+			</nav>
-+		</template>
-+	</MainContent>
-+</template>
-diff --git a/compose.yaml b/compose.yaml
-new file mode 100644
-index 0000000..ebd5219
---- /dev/null
-+++ b/compose.yaml
-@@ -0,0 +1,12 @@
-+# services for local development.
-+services:
-+  typesense:
-+    image: typesense/typesense:30.2
-+    command: --data-dir /data --api-key local-development
-+    ports:
-+      - "127.0.0.1:8108:8108"
-+    volumes:
-+      - typesense:/data
-+
-+volumes:
-+  typesense:
-diff --git a/docs/search.md b/docs/search.md
-new file mode 100644
-index 0000000..6a340c5
---- /dev/null
-+++ b/docs/search.md
-@@ -0,0 +1,64 @@
-+# Search
-+
-+The [search page](../app/pages/search.vue) finds documents in [Typesense](https://typesense.org). It is a starting
-+point, with sample documents. The [api route](../server/api/search.get.ts) searches on the server, so the key does
-+not get to the browser. Both use [`@acdh-oeaw/typesense-lib`](https://github.com/acdh-oeaw/typesense-lib), whose
-+readme describes filters, facets and other options.
-+
-+## Local development
-+
-+Start Typesense, and index the documents:
-+
-+```bash
-+docker compose up --detach
-+pnpm run search:index
-+```
-+
-+The variables are in `.env.local.example`. The [end-to-end tests](./testing.md) index their own documents, in
-+[`e2e/lib/search.ts`](../e2e/lib/search.ts), and need Typesense as well. In the container, they start it themselves.
-+
-+## Documents
-+
-+[`collection.ts`](../server/search/collection.ts) defines the fields of a document, and which are indexed.
-+[`search-index.ts`](../scripts/search-index.ts) indexes all documents into a new collection, and then switches
-+to it, so the search keeps working. Runs must not overlap.
-+
-+The app and the collection don't change at the same time. When adding a field, index it before deploying code
-+which needs it. When removing one, deploy first.
-+
-+If not everyone may see all documents, filter them in the api route, not on the page.
-+
-+## Deployments
-+
-+Environments share a Typesense server, so each needs its own collection, and two keys which are limited to it. Ask
-+an administrator of the server for:
-+
-+- a key to search, with the action `documents:search`, for the collection
-+- a key to index, with the actions `collections:list`, `collections:create`, `collections:delete`,
-+  `documents:import`, `documents:create` and `aliases:upsert`, for the collections `my-app(_[0-9]+)?`. It can also
-+  switch the search of other apps to another collection, so keep it as safe as an admin key.
-+
-+Set the [variables and secrets](./deployment.md#variables-and-secrets) on each environment. The app does not need the
-+key to index:
-+
-+```bash
-+gh variable set K8S_SECRET_NUXT_TYPESENSE_URL --env production
-+gh variable set K8S_SECRET_NUXT_TYPESENSE_COLLECTION --env production
-+gh secret set K8S_SECRET_NUXT_TYPESENSE_API_KEY --env production
-+```
-+
-+Deployments don't index documents. Run `node ./scripts/search-index.ts` with `NUXT_TYPESENSE_URL`,
-+`NUXT_TYPESENSE_COLLECTION` and `TYPESENSE_INDEX_API_KEY` when the data changes, for example in a scheduled GitHub
-+workflow.
-+
-+## Remove
-+
-+1. Delete `app/pages/search.vue`, `app/components/highlighted-text.vue`, `server/api/search.get.ts`,
-+   `server/search/`, `scripts/search-index.ts`, `e2e/lib/search.ts`, `e2e/tests/pages/search.test.ts`, `compose.yaml`
-+   and this page.
-+2. Remove the link in the header, `typesense` in the `runtimeConfig` of `nuxt.config.ts`, `globalSetup` in
-+   `e2e/playwright.config.ts`, the service in `e2e/docker/compose.yaml`, the variables in `e2e/lib/environment.ts`
-+   and `.env.local.example`, and the page in the tests of the sitemap and accessibility.
-+3. Remove the `search:index` script and `@acdh-oeaw/typesense-lib` from `package.json`, and `SearchPage` and
-+   `AppHeader.links.search` from the messages.
-+4. Update the [snapshots](./testing.md#visual-tests), and revoke the keys.
 diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
 index b596179..f9d38b4 100644
 --- a/e2e/docker/compose.yaml
@@ -280,52 +69,16 @@ index 0d0c871..f3665a1 100644
 +	NUXT_TYPESENSE_URL: process.env.E2E_TYPESENSE_URL ?? "http://localhost:8108",
 +	TYPESENSE_INDEX_API_KEY: "local-development",
  });
-diff --git a/e2e/lib/search.ts b/e2e/lib/search.ts
-new file mode 100644
-index 0000000..a664403
---- /dev/null
-+++ b/e2e/lib/search.ts
-@@ -0,0 +1,40 @@
-+import {
-+	createTypesenseIndexClient,
-+	indexDocuments,
-+	isTypesenseHealthy,
-+} from "@acdh-oeaw/typesense-lib";
-+import { expect } from "@playwright/test";
-+
-+import { searchCollection, type SearchDocument } from "#/server/search/collection.ts";
-+
-+/** More than fit on one page of results. */
-+export const bridgeCount = 25;
-+
-+const documents: Array<SearchDocument> = [
-+	{ id: "vienna", title: "Vienna", body: "The capital of <b>Austria</b>." },
-+	...Array.from({ length: bridgeCount }, (_, index) => {
-+		return {
-+			id: `bridge-${String(index + 1)}`,
-+			title: `Bridge ${String(index + 1)}`,
-+			body: "A bridge over the Danube.",
-+		};
-+	}),
-+];
-+
-+/** Playwright runs this once before the tests. */
-+// oxlint-disable-next-line import/no-default-export -- required by playwright.
-+export default async function indexSearchDocuments(): Promise<void> {
-+	const url = process.env.NUXT_TYPESENSE_URL!;
-+
-+	await expect
-+		.poll(() => isTypesenseHealthy({ url }), {
-+			message: `Typesense is not running on ${url}. Start it with \`docker compose up --detach\`.`,
-+			timeout: 30_000,
-+		})
-+		.toBe(true);
-+
-+	await indexDocuments(searchCollection, documents, {
-+		client: createTypesenseIndexClient({ apiKey: process.env.TYPESENSE_INDEX_API_KEY!, url }),
-+		name: process.env.NUXT_TYPESENSE_COLLECTION!,
-+	});
-+}
+diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
+index 2bab34d..ce18772 100644
+--- a/e2e/lib/pages.ts
++++ b/e2e/lib/pages.ts
+@@ -5,4 +5,5 @@
+ export const pages: Record<string, { pathname: string; search?: string }> = {
+ 	index: { pathname: "" },
+ 	imprint: { pathname: "/imprint" },
++	search: { pathname: "/search", search: "?q=bridge" },
+ };
 diff --git a/e2e/playwright.config.ts b/e2e/playwright.config.ts
 index 5c2ec19..41e4e53 100644
 --- a/e2e/playwright.config.ts
@@ -338,155 +91,24 @@ index 5c2ec19..41e4e53 100644
  	snapshotDir: "../e2e/snapshots",
  	updateSnapshots: "none",
  	fullyParallel: true,
-diff --git a/e2e/tests/app/accessibility.test.ts b/e2e/tests/app/accessibility.test.ts
-index 3aafd01..978c7f6 100644
---- a/e2e/tests/app/accessibility.test.ts
-+++ b/e2e/tests/app/accessibility.test.ts
-@@ -6,7 +6,12 @@ for (const colorScheme of ["light", "dark"] as const) {
- 		test.use({ colorScheme });
- 
- 		for (const locale of locales) {
--			for (const pathname of [`/${locale}`, `/${locale}/imprint`, `/${locale}/unknown`]) {
-+			for (const pathname of [
-+				`/${locale}`,
-+				`/${locale}/imprint`,
-+				`/${locale}/search?q=bridge`,
-+				`/${locale}/unknown`,
-+			]) {
- 				test(`${pathname} should not have detectable issues`, async ({
- 					createAccessibilityScanner,
- 					page,
-diff --git a/e2e/tests/app/app.test.ts b/e2e/tests/app/app.test.ts
-index 1c0beae..9f1717e 100644
---- a/e2e/tests/app/app.test.ts
-+++ b/e2e/tests/app/app.test.ts
-@@ -53,7 +53,9 @@ test.describe("app", () => {
- 		expect(response.ok()).toBe(true);
- 		const actual = Array.from(body.toString().matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
- 		const expected = locales.flatMap((locale) =>
--			["", "/imprint"].map((path) => String(createUrl({ baseUrl, pathname: `/${locale}${path}` }))),
-+			["", "/imprint", "/search"].map((path) =>
-+				String(createUrl({ baseUrl, pathname: `/${locale}${path}` })),
-+			),
- 		);
- 		expect(actual).toStrictEqual(expected.toSorted((a, b) => a.localeCompare(b)));
- 	});
-diff --git a/e2e/tests/pages/search.test.ts b/e2e/tests/pages/search.test.ts
-new file mode 100644
-index 0000000..307ea02
---- /dev/null
-+++ b/e2e/tests/pages/search.test.ts
-@@ -0,0 +1,89 @@
-+import { locales } from "#/app/config/i18n.config.ts";
-+import { bridgeCount } from "#/e2e/lib/search.ts";
-+import { expect, test } from "#/e2e/lib/test.ts";
-+
-+/** The documents are indexed in `e2e/lib/search.ts`. */
-+test.describe("search page", () => {
-+	test("should find documents with the search form", async ({ createI18n, page }) => {
-+		for (const locale of locales) {
-+			const i18n = await createI18n(locale);
-+			await page.goto(`/${locale}`);
-+			await page.getByRole("link", { name: i18n.t("AppHeader.links.search") }).click();
-+			await expect(page.getByRole("heading", { level: 1 })).toHaveText(i18n.t("SearchPage.title"));
-+
-+			await page.getByRole("searchbox", { name: i18n.t("SearchPage.search-term") }).fill("vienna");
-+			await page.getByRole("button", { name: i18n.t("SearchPage.search") }).click();
-+
-+			await expect(page).toHaveURL(new RegExp(`/${locale}/search\\?q=vienna$`));
-+			await expect(page.getByText(i18n.t("SearchPage.results", { count: 1 }, 1))).toBeVisible();
-+			await expect(page.getByRole("heading", { level: 2 })).toHaveText("Vienna");
-+			// oxlint-disable-next-line playwright/no-raw-locators
-+			await expect(page.locator("mark")).toHaveText("Vienna");
-+			/** Html in documents is shown as text. */
-+			await expect(page.getByText("The capital of <b>Austria</b>.")).toBeVisible();
-+		}
-+	});
-+
-+	test("should page through results", async ({ createI18n, page }) => {
-+		const i18n = await createI18n("en");
-+		const hits = page.getByRole("main").getByRole("listitem");
-+		const next = page.getByRole("link", { name: i18n.t("SearchPage.next-page") });
-+		const previous = page.getByRole("link", { name: i18n.t("SearchPage.previous-page") });
-+
-+		await page.goto("/en/search?q=bridge");
-+		await expect(hits).toHaveCount(20);
-+		await expect(previous).toBeHidden();
-+
-+		await next.click();
-+		await expect(page).toHaveURL(/\?q=bridge&page=2$/);
-+		await expect(hits).toHaveCount(bridgeCount - 20);
-+		await expect(next).toBeHidden();
-+
-+		await previous.click();
-+		await expect(page).toHaveURL(/\?q=bridge$/);
-+		await expect(hits).toHaveCount(20);
-+	});
-+
-+	test("should say when nothing was found", async ({ createI18n, page }) => {
-+		const i18n = await createI18n("en");
-+		await page.goto("/en/search?q=zzzzzz");
-+
-+		await expect(page.getByText(i18n.t("SearchPage.results", { count: 0 }, 0))).toBeVisible();
-+	});
-+
-+	test("should show an error when the search fails", async ({ createI18n, page }) => {
-+		const i18n = await createI18n("en");
-+		await page.route("**/api/search?*", (route) => route.fulfill({ status: 502 }));
-+		await page.goto("/en/search");
-+		/**
-+		 * Only rendered after the page has hydrated. Before, the browser submits the form to the
-+		 * server.
-+		 */
-+		await expect(
-+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
-+		).toBeEnabled();
-+		await page.getByRole("searchbox").fill("vienna");
-+		await page.getByRole("button", { name: i18n.t("SearchPage.search") }).click();
-+
-+		await expect(page.getByText(i18n.t("SearchPage.error"))).toBeVisible();
-+	});
-+
-+	test("should only disallow indexing of results", async ({ page }) => {
-+		// oxlint-disable-next-line playwright/no-raw-locators
-+		const robots = page.locator('meta[name="robots"]');
-+
-+		await page.goto("/en/search");
-+		await expect(robots).toHaveCount(0);
-+
-+		await page.goto("/en/search?q=vienna");
-+		await expect(robots).toHaveAttribute("content", "noindex");
-+	});
-+
-+	test("should reject invalid search params", async ({ request }) => {
-+		for (const search of ["page=0", "page=a", `q=${"a".repeat(201)}`]) {
-+			const response = await request.get(`/api/search?${search}`);
-+
-+			expect(response.status()).toBe(400);
-+		}
-+	});
-+});
 diff --git a/nuxt.config.ts b/nuxt.config.ts
-index a2fe180..99397ef 100644
+index 431c0e5..bf59917 100644
 --- a/nuxt.config.ts
 +++ b/nuxt.config.ts
-@@ -107,6 +107,14 @@ export default defineNuxtConfig({
- 		// Traefik handles response compression at the ingress.
- 		compressPublicAssets: false,
- 	},
-+	runtimeConfig: {
-+		/** Set with `NUXT_TYPESENSE_*` variables when the server starts. */
+@@ -111,6 +111,11 @@ export default defineNuxtConfig({
+ 	runtimeConfig: {
+ 		/** Also sent to the browser. */
+ 		public: {},
 +		typesense: {
 +			apiKey: "",
 +			collection: "",
 +			url: "",
 +		},
-+	},
+ 	},
  	routeRules: {
  		"/**": {
- 			headers: {
 diff --git a/readme.md b/readme.md
-index e425307..1dc7aff 100644
+index bdaff1c..8c7ab90 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -49,6 +49,7 @@ code, also for people.
@@ -497,42 +119,6 @@ index e425307..1dc7aff 100644
  - [Tracing](./docs/tracing.md): OpenTelemetry traces
  - [Analytics](./docs/analytics.md)
  - [Imprint](./docs/imprint.md)
-diff --git a/scripts/search-index.ts b/scripts/search-index.ts
-new file mode 100644
-index 0000000..80c98cd
---- /dev/null
-+++ b/scripts/search-index.ts
-@@ -0,0 +1,30 @@
-+import { createTypesenseIndexClient, indexDocuments } from "@acdh-oeaw/typesense-lib";
-+import * as v from "valibot";
-+
-+import { searchCollection, type SearchDocument } from "#/server/search/collection.ts";
-+
-+/** Replace these with the data of the app. */
-+const documents: Array<SearchDocument> = [
-+	{ id: "1", title: "Vienna", body: "The capital of Austria, on the Danube." },
-+	{ id: "2", title: "Graz", body: "The second largest city of Austria, in Styria." },
-+	{ id: "3", title: "Innsbruck", body: "A city in the Alps, the capital of Tyrol." },
-+];
-+
-+const env = v.parse(
-+	v.object({
-+		NUXT_TYPESENSE_COLLECTION: v.pipe(v.string(), v.nonEmpty()),
-+		NUXT_TYPESENSE_URL: v.pipe(v.string(), v.url()),
-+		TYPESENSE_INDEX_API_KEY: v.pipe(v.string(), v.nonEmpty()),
-+	}),
-+	process.env,
-+);
-+
-+await indexDocuments(searchCollection, documents, {
-+	client: createTypesenseIndexClient({
-+		apiKey: env.TYPESENSE_INDEX_API_KEY,
-+		url: env.NUXT_TYPESENSE_URL,
-+	}),
-+	name: env.NUXT_TYPESENSE_COLLECTION,
-+});
-+
-+process.stdout.write(`Indexed ${String(documents.length)} documents.\n`);
 diff --git a/scripts/test-e2e-docker.ts b/scripts/test-e2e-docker.ts
 index 2878c0d..c9cb624 100644
 --- a/scripts/test-e2e-docker.ts
@@ -572,129 +158,27 @@ index 2878c0d..c9cb624 100644
  if (result.error) {
  	throw result.error;
  }
-diff --git a/server/api/search.get.ts b/server/api/search.get.ts
-new file mode 100644
-index 0000000..a98af57
---- /dev/null
-+++ b/server/api/search.get.ts
-@@ -0,0 +1,63 @@
-+import { createTypesenseSearchClient } from "@acdh-oeaw/typesense-lib";
-+import { createError, defineEventHandler, getQuery, useRuntimeConfig } from "nuxt/server";
-+import * as v from "valibot";
-+
-+import { searchCollection } from "#/server/search/collection.ts";
-+
-+const perPage = 20;
-+
-+const querySchema = v.object({
-+	q: v.optional(v.pipe(v.string(), v.trim(), v.maxLength(200)), ""),
-+	page: v.optional(
-+		v.pipe(v.string(), v.toNumber(), v.integer(), v.minValue(1), v.maxValue(1000)),
-+		"1",
-+	),
-+});
-+
-+const configSchema = v.object({
-+	apiKey: v.pipe(v.string(), v.nonEmpty()),
-+	collection: v.pipe(v.string(), v.nonEmpty()),
-+	url: v.pipe(v.string(), v.url()),
-+});
-+
-+export default defineEventHandler(async (event) => {
-+	const query = v.safeParse(querySchema, getQuery(event));
-+
-+	if (!query.success) {
-+		throw createError({ status: 400, message: "Invalid search params" });
-+	}
-+
-+	const { page, q } = query.output;
-+
-+	if (q === "") {
-+		return { hits: [], page: 1, pageCount: 0, total: 0 };
-+	}
-+
-+	try {
-+		const { apiKey, collection, url } = v.parse(configSchema, useRuntimeConfig().typesense);
-+		const client = createTypesenseSearchClient({ apiKey, url });
-+		const result = await client.collection(searchCollection, { name: collection }).search({
-+			q,
-+			queryBy: ["title", "body"],
-+			highlightFields: ["title", "body"],
-+			page,
-+			perPage,
-+		});
-+
-+		return {
-+			hits: result.hits.map(({ document, highlights }) => {
-+				return {
-+					id: document.id,
-+					/** Fields without a match have no highlight. */
-+					title: highlights.title ?? [{ text: document.title, isMatch: false }],
-+					body: highlights.body ?? [{ text: document.body, isMatch: false }],
-+				};
-+			}),
-+			page,
-+			pageCount: result.totalPages,
-+			total: result.found,
-+		};
-+	} catch (error) {
-+		throw createError({ status: 502, message: "Search failed", cause: error });
-+	}
-+});
-diff --git a/server/search/collection.ts b/server/search/collection.ts
-new file mode 100644
-index 0000000..fbda3a6
---- /dev/null
-+++ b/server/search/collection.ts
-@@ -0,0 +1,18 @@
-+import { defineCollection, type DocumentInputOf } from "@acdh-oeaw/typesense-lib";
-+import * as v from "valibot";
-+
-+export const searchCollection = defineCollection({
-+	/** Replaced with `NUXT_TYPESENSE_COLLECTION`, because environments share a Typesense server. */
-+	name: "documents",
-+	documentSchema: v.object({
-+		id: v.string(),
-+		title: v.string(),
-+		body: v.string(),
-+	}),
-+	fields: {
-+		title: {},
-+		body: {},
-+	},
-+});
-+
-+export type SearchDocument = DocumentInputOf<typeof searchCollection>;
 diff --git a/server/utils/sanitize.ts b/server/utils/sanitize.ts
-index f43ced8..a40cd3f 100644
+index 89debb7..f36b501 100644
 --- a/server/utils/sanitize.ts
 +++ b/server/utils/sanitize.ts
-@@ -2,7 +2,14 @@
-  * Names of fields and headers with credentials, in lowercase. Only matches whole names, so add
-  * those of each secret which the app uses.
-  */
--const redactedNames = new Set(["authorization", "cookie", "password", "set-cookie"]);
-+const redactedNames = new Set([
-+	"apikey",
-+	"authorization",
-+	"cookie",
-+	"password",
-+	"set-cookie",
+@@ -10,6 +10,7 @@ const redactedNames = new Set([
+ 	"set-cookie",
+ 	"token",
+ 	"x-api-key",
 +	"x-typesense-api-key",
-+]);
+ ]);
  
  const censor = "[redacted]";
- 
 diff --git a/tests/log.test.ts b/tests/log.test.ts
-index 401b9f6..e3816cb 100644
+index c512af5..961b348 100644
 --- a/tests/log.test.ts
 +++ b/tests/log.test.ts
-@@ -43,6 +43,8 @@ void test("redacts credentials at any depth", () => {
- 		"set-cookie": "secret",
- 		cookie: "secret",
+@@ -46,6 +46,7 @@ void test("redacts credentials at any depth", () => {
  		password: "secret",
+ 		token: "secret",
+ 		"x-api-key": "secret",
 +		"X-TYPESENSE-API-KEY": "secret",
-+		apiKey: "secret",
  	};
  	const record = log({
  		...credentials,

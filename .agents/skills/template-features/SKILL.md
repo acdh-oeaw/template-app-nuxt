@@ -9,10 +9,18 @@ Start at the app repository root. Use the recipe for the requested change and in
 app's current implementation before editing. Projects can combine features and can add
 them after initial setup.
 
-- A contact form (`contact-form`), search with Typesense (`search`) and Vue Query (`vue-query`) are tested patches. Commit or stash changes, run
-  `pnpm run feature apply <name>`, and do the steps it prints. Resolve conflicts by keeping the changes of the app, then run it again with
-  `--continue`. If `features/<name>/` is missing, copy the folder from `main` of the
-  `repository` in `config/template.json`, and commit it first. To remove it, follow the page of the feature in `docs/`.
+- The template has a contact form, search with Typesense, Vue Query and others, which `pnpm run feature list` prints.
+  See [add and remove](../../../docs/integrations.md#add-and-remove):
+  1. Check that `commit` in `config/template.json` is set. If it is `null`, find it with steps 2 and 3 of the
+     [`update-template` skill](../update-template/SKILL.md), set it, and commit that. If the list lacks a feature, the
+     template added it later, so update the app first.
+  2. Commit or stash changes, and run `pnpm run feature add <name>` or `pnpm run feature remove <name>`. Resolve
+     conflicts by keeping the changes of the app, add the files with `git add`, and run it again with `--continue`.
+  3. After adding, read the diff, and adapt the new code to what the app changed or removed. Do the steps which the
+     command printed, add new variables from `.env.local.example` to `.env.local`, and translate new messages for
+     locales which the template does not have.
+  4. After removing, delete what the app added for the feature, except for content, which needs a confirmation. Search for
+     remaining mentions, and add dependencies again which the app uses itself.
 - To remove analytics, the imprint or tracing, which are built in, follow the "Remove" section of their page in `docs/`.
 - For editorial pages, or an OpenAPI client, use the page linked in the
   [recipes](../../../docs/integrations.md#recipes).

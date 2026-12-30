@@ -66,7 +66,18 @@ jobs:
 
       - name: Add feature
         if: ${{ matrix.feature != 'none' }}
-        run: pnpm run feature apply "$FEATURE" --exact
+        run: pnpm run feature add "$FEATURE"
+        env:
+          FEATURE: ${{ matrix.feature }}
+
+      - name: Check that removing the feature restores the template
+        if: ${{ matrix.feature != 'none' }}
+        run: |
+          git -c user.name=ci -c user.email=ci@localhost commit --quiet --no-verify --message "add $FEATURE"
+          pnpm run feature remove "$FEATURE"
+          git diff --exit-code HEAD~1 -- . ":!pnpm-lock.yaml" ":!config/template.json"
+          git reset --quiet --hard
+          pnpm install --frozen-lockfile --no-runtime
         env:
           FEATURE: ${{ matrix.feature }}
 

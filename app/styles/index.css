@@ -3,6 +3,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@source not "../../features";
+
 @plugin "@tailwindcss/typography";
 
 @custom-variant aria-current-page (&[aria-current="page"]);

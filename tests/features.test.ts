@@ -1,161 +1,163 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import {
-	cpSync,
-	existsSync,
-	globSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join } from "node:path";
-import { test } from "node:test";
+import { dirname, join } from "node:path";
+import { after, before, describe, test } from "node:test";
 
-import { addMessages, excludedPaths, type Feature, getAddedMessages } from "#/scripts/features.ts";
+import { getPackageName, getPatchedPaths } from "#/scripts/features/feature.ts";
+import { git } from "#/scripts/features/git.ts";
+import { addMessages, getAddedMessages, removeMessages } from "#/scripts/features/messages.ts";
+import { mergeDifference, render, renderCommit } from "#/scripts/features/render.ts";
 
-const root = join(import.meta.dirname, "..");
-
-/** Apps can have other locales, and don't maintain the patches. */
-const skip =
-	process.env.GITHUB_REPOSITORY === "acdh-oeaw/template-app-nuxt"
-		? false
-		: "only runs in ci of the template";
-
-const names = globSync("features/*/feature.json", { cwd: root })
-	.map((path) => basename(dirname(path)))
-	.toSorted();
-
-function read(path: string): string {
-	return readFileSync(join(root, path), "utf-8");
-}
-
-void test("ci runs with each feature", { skip }, () => {
-	const workflow = read(".github/workflows/validate.yaml");
-	const matrix = /^\s+feature: .*&& '(?<names>\[.*?\])'/m.exec(workflow)?.groups?.names ?? "[]";
-	const tested = new Set(JSON.parse(matrix) as Array<string>);
-
-	assert.ok(tested.has("none"));
-	assert.deepEqual(
-		names.filter((name) => !tested.has(name)),
-		[],
-	);
+void test("reads the name of a package with a version range", () => {
+	assert.equal(getPackageName("package@^1.0.0"), "package");
+	assert.equal(getPackageName("@scope/package@^1.0.0"), "@scope/package");
 });
 
-for (const name of names) {
-	void test(`patch of ${name} leaves out what is in feature.json`, { skip }, () => {
-		const patch = read(`features/${name}/changes.patch`);
-		const paths = Array.from(patch.matchAll(/^diff --git a\/(\S+) /gm), ([, path = ""]) => path);
+void test("reads the paths of a patch, which can have spaces", () => {
+	const patch = "diff --git a/a.ts b/a.ts\ndiff --git a/b c.ts b/b c.ts\n";
+	assert.deepEqual(getPatchedPaths(patch), ["a.ts", "b c.ts"]);
+});
 
-		assert.ok(paths.length > 0);
-		assert.deepEqual(
-			paths.filter((path) => excludedPaths.some((excluded) => path.startsWith(excluded))),
-			[],
-		);
-	});
-
-	void test(`${name} has messages in every locale`, { skip }, () => {
-		const { messages } = JSON.parse(read(`features/${name}/feature.json`)) as Feature;
-
-		for (const path of globSync("i18n/messages/*.json", { cwd: root })) {
-			assert.ok(existsSync(join(root, path)));
-			assert.ok(messages[basename(path, ".json")], path);
-		}
-	});
-}
-
-void test("adds messages without replacing those of the app", () => {
+void describe("messages", () => {
 	const existing = { Header: { home: "Start" }, Page: { title: "Page" } };
 	const added = { Header: { home: "Home", about: "About" }, Main: { title: "Main" } };
-	const merged = addMessages(existing, added);
 
-	assert.equal(
-		JSON.stringify(merged),
-		JSON.stringify({
-			Header: { about: "About", home: "Start" },
+	void test("are added without replacing those of the app", () => {
+		const merged = addMessages(existing, added);
+
+		assert.equal(
+			JSON.stringify(merged),
+			JSON.stringify({
+				Header: { about: "About", home: "Start" },
+				Main: { title: "Main" },
+				Page: { title: "Page" },
+			}),
+		);
+		assert.deepEqual(getAddedMessages(existing, merged), {
+			Header: { about: "About" },
 			Main: { title: "Main" },
-			Page: { title: "Page" },
-		}),
-	);
-	assert.deepEqual(getAddedMessages(existing, merged), {
-		Header: { about: "About" },
-		Main: { title: "Main" },
+		});
+	});
+
+	void test("are removed when the app changed them, but not those which it added", () => {
+		const changed = {
+			Header: { about: "Changed", home: "Start" },
+			Main: { app: "App", title: "x" },
+		};
+
+		assert.deepEqual(removeMessages(changed, getAddedMessages(existing, added)), {
+			Header: { home: "Start" },
+			Main: { app: "App" },
+		});
 	});
 });
 
-void test("does not save an edit which is not complete", () => {
-	const directory = mkdtempSync(join(tmpdir(), "features-test-"));
-	/** Git hooks set variables which point to the repository of the app. */
-	const env = Object.fromEntries(
-		Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
-	);
+function write(path: string, content: string): void {
+	mkdirSync(dirname(path), { recursive: true });
+	writeFileSync(path, content);
+}
 
-	function run(command: string, ...args: Array<string>) {
-		return spawnSync(command, args, { cwd: directory, encoding: "utf-8", env });
+function read(path: string): string {
+	return readFileSync(path, "utf-8");
+}
+
+function commit(message: string): string {
+	git(["add", "--all"]);
+	git(["commit", "--quiet", "--no-verify", "--message", message]);
+
+	return git(["rev-parse", "HEAD"]);
+}
+
+/** A file which the template, the feature and the app change. */
+function getShared(changes: Record<number, string>): string {
+	return Array.from({ length: 20 }, (_, index) => `${changes[index] ?? String(index)}\n`).join("");
+}
+
+function writePatch(from: string, to: string): void {
+	write("shared.txt", from);
+	git(["add", "shared.txt"]);
+	write("shared.txt", to);
+	const patch = git(["diff", "--src-prefix=a/", "--dst-prefix=b/", "--", "shared.txt"]);
+	write("features/news/changes.patch", `${patch}\n`);
+	write("shared.txt", from);
+}
+
+void describe("changes of features", () => {
+	const root = process.cwd();
+	const page = "app/pages/(news)/[id].vue";
+	let directory = "";
+	/** Commits of the template: the first one, and one which changes it and its feature. */
+	let first = "";
+	let second = "";
+
+	/** Creates an app from the first commit, which changed a line itself. */
+	function createApp(): void {
+		git(["reset", "--quiet", "--hard"]);
+		git(["switch", "--quiet", "--force-create", "app", first]);
+		git(["rm", "-r", "--quiet", "features"]);
+		write("shared.txt", getShared({ 18: "app" }));
+		commit("create app");
 	}
 
-	function git(...args: Array<string>): string {
-		const config = ["user.name=Test", "user.email=test@example.com", "commit.gpgSign=false"];
-		const result = run("git", ...config.flatMap((entry) => ["-c", entry]), ...args);
-		assert.equal(result.status, 0, result.stderr);
-
-		return result.stdout;
+	function addNews(): void {
+		mergeDifference(render(first, []), render(first, ["news"]));
+		commit("add news");
 	}
 
-	function feature(...args: Array<string>) {
-		return run(process.execPath, "scripts/features.ts", ...args);
-	}
+	before(() => {
+		directory = mkdtempSync(join(tmpdir(), "features-test-"));
+		process.chdir(directory);
 
-	function write(path: string, content: string) {
-		writeFileSync(join(directory, path), content);
-	}
+		git(["init", "--quiet"]);
+		git(["config", "user.name", "Test"]);
+		git(["config", "user.email", "test@example.com"]);
+		git(["config", "commit.gpgSign", "false"]);
 
-	try {
-		for (const path of ["features/example", "i18n/messages", "scripts"]) {
-			mkdirSync(join(directory, path), { recursive: true });
-		}
-		cpSync(join(root, "scripts/features.ts"), join(directory, "scripts/features.ts"));
-		write("package.json", JSON.stringify({ type: "module" }));
-		write("i18n/messages/en.json", "{}");
-		write(
-			"features/example/feature.json",
-			JSON.stringify({
-				description: "Example",
-				steps: [],
-				dependencies: ["example@1.0.0"],
-				devDependencies: [],
-				scripts: {},
-				messages: { en: {} },
-			} satisfies Feature),
-		);
-		write("file.txt", "template\n");
-		git("init", "--quiet");
-		git("add", "--all");
-		git("commit", "--quiet", "--message", "template");
+		writePatch(getShared({}), getShared({ 10: "news" }));
+		write(`features/news/files/${page}`, "news\n");
+		first = commit("template");
 
-		write("file.txt", "feature\n");
-		const patch = git("diff", "--src-prefix=a/", "--dst-prefix=b/");
-		write("features/example/changes.patch", patch);
-		write("file.txt", "changed template\n");
-		git("add", "--all");
-		git("commit", "--quiet", "--message", "change");
+		writePatch(getShared({ 2: "template" }), getShared({ 2: "template", 10: "better news" }));
+		write(`features/news/files/${page}`, "better news\n");
+		second = commit("improve news");
+	});
 
-		assert.match(feature("edit", "example").stderr, /Resolve the conflicts/);
-		const withConflicts = feature("save", "example");
-		assert.equal(withConflicts.status, 1);
-		assert.match(withConflicts.stderr, /Nothing was saved\. Resolve the conflicts/);
-
-		write("file.txt", "resolved\n");
-		git("add", "file.txt");
-		const withoutContinue = feature("save", "example");
-		assert.equal(withoutContinue.status, 1);
-		assert.match(withoutContinue.stderr, /dependencies, scripts and messages are missing/);
-
-		assert.equal(git("diff", "HEAD", "--name-only"), "file.txt\n");
-		assert.equal(readFileSync(join(directory, "features/example/changes.patch"), "utf-8"), patch);
-	} finally {
+	after(() => {
+		process.chdir(root);
 		rmSync(directory, { recursive: true });
-	}
+	});
+
+	void test("adding keeps the changes of the app, and removing restores them", () => {
+		createApp();
+		addNews();
+
+		assert.equal(read(page), "news\n");
+		assert.equal(read("shared.txt"), getShared({ 10: "news", 18: "app" }));
+
+		mergeDifference(render(first, ["news"]), render(first, []));
+
+		assert.equal(git(["diff", "HEAD~1"]), "");
+	});
+
+	void test("picking a commit of the template also changes the added feature", () => {
+		createApp();
+		addNews();
+		git(["cherry-pick", renderCommit(second, ["news"])!]);
+
+		assert.equal(read(page), "better news\n");
+		assert.equal(read("shared.txt"), getShared({ 2: "template", 10: "better news", 18: "app" }));
+		assert.equal(
+			git(["log", "-1", "--format=%B"]),
+			`improve news\n\n(cherry picked from commit ${second})`,
+		);
+	});
+
+	void test("picking a commit of the template leaves out features which were not added", () => {
+		createApp();
+		git(["cherry-pick", renderCommit(second, [])!]);
+
+		assert.equal(read("shared.txt"), getShared({ 2: "template", 18: "app" }));
+		assert.equal(git(["ls-files"]), "shared.txt");
+	});
 });

@@ -6,11 +6,11 @@ For an API with an OpenAPI document, whose responses the app needs to cache, pag
 
 ## Add
 
-1. Add the [`vue-query` patch](../integrations.md#patches), and install the generator. It is pinned, because its
+1. Add the [`vue-query` feature](../integrations.md#add-and-remove), and install the generator. It is pinned, because its
    output can change with each version:
 
    ```bash
-   pnpm run feature apply vue-query
+   pnpm run feature add vue-query
    pnpm add -D -E @hey-api/openapi-ts
    ```
 

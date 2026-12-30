@@ -41,8 +41,11 @@ void test("redacts credentials at any depth", () => {
 	const credentials = {
 		Authorization: "secret",
 		"set-cookie": "secret",
+		apiKey: "secret",
 		cookie: "secret",
 		password: "secret",
+		token: "secret",
+		"x-api-key": "secret",
 	};
 	const record = log({
 		...credentials,
