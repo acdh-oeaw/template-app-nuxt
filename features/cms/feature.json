@@ -1,0 +1,48 @@
+{
+	"description": "Editorial content with @acdh-oeaw/cms, which editors change at /admin, and which is stored in a GitHub repository. With news pages as an example.",
+	"steps": [
+		"Replace the news in `shared/cms/config.ts` with the content of the app, or change its fields. See `docs/cms.md` for the pages, api routes and tests which belong to it.",
+		"Set the name of the app in `config/cms.ts`.",
+		"Move the link to the news from the footer to the header, if it is an important page.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images.",
+		"Before deploying, create the repository for the content and the OAuth app, and set the variables and secrets in `docs/cms.md`."
+	],
+	"dependencies": [
+		"@acdh-oeaw/cms@^0.5.0",
+		"@tiptap/vue-3@^3.35.3",
+		"@ui-sdk/core@0.1.0-beta.26",
+		"@ui-sdk/vue@0.1.0-beta.26"
+	],
+	"devDependencies": [],
+	"scripts": {},
+	"messages": {
+		"de": {
+			"AppFooter": {
+				"links": {
+					"news": "Neuigkeiten"
+				}
+			},
+			"NewsPage": {
+				"empty": "Es gibt noch keine Neuigkeiten.",
+				"meta": {
+					"title": "Neuigkeiten"
+				},
+				"title": "Neuigkeiten"
+			}
+		},
+		"en": {
+			"AppFooter": {
+				"links": {
+					"news": "News"
+				}
+			},
+			"NewsPage": {
+				"empty": "There is no news yet.",
+				"meta": {
+					"title": "News"
+				},
+				"title": "News"
+			}
+		}
+	}
+}

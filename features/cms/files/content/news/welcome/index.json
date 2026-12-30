@@ -1,0 +1,47 @@
+{
+	"publicationDate": "2026-12-01",
+	"translations": {
+		"de": {
+			"title": "Willkommen",
+			"summary": "Ein Beispiel für einen Eintrag.",
+			"content": {
+				"type": "doc",
+				"content": [
+					{
+						"type": "paragraph",
+						"content": [
+							{ "type": "text", "text": "Diesen Text kann man im " },
+							{
+								"type": "text",
+								"text": "Redaktionsbereich",
+								"marks": [{ "type": "link", "attrs": { "href": "/admin" } }]
+							},
+							{ "type": "text", "text": " bearbeiten." }
+						]
+					}
+				]
+			}
+		},
+		"en": {
+			"title": "Welcome",
+			"summary": "An example of an entry.",
+			"content": {
+				"type": "doc",
+				"content": [
+					{
+						"type": "paragraph",
+						"content": [
+							{ "type": "text", "text": "Edit this text in the " },
+							{
+								"type": "text",
+								"text": "admin interface",
+								"marks": [{ "type": "link", "attrs": { "href": "/admin" } }]
+							},
+							{ "type": "text", "text": "." }
+						]
+					}
+				]
+			}
+		}
+	}
+}

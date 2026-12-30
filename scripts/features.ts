@@ -153,6 +153,8 @@ function install(name: string, feature: Feature, template: Template, commit: str
 		pnpm("add", "--save-dev", ...feature.devDependencies);
 	}
 
+	prepare();
+
 	const features = [...template.features, name].toSorted();
 	writeJson(templatePath, { ...template, commit, features } satisfies Template);
 	git(["add", "--all"]);
@@ -241,6 +243,8 @@ function remove(name: string, isContinue: boolean): void {
 		pnpm("remove", ...packages);
 	}
 
+	prepare();
+
 	writeJson(templatePath, { ...template, features } satisfies Template);
 	git(["add", "--all"]);
 
@@ -284,6 +288,11 @@ function pick(hashes: Array<string>): void {
 			"Continue like after `git cherry-pick`, with `git cherry-pick --continue` or `--skip`.",
 		);
 	}
+}
+
+/** Updates the generated types, because `pnpm add` and `pnpm remove` don't run it. */
+function prepare(): void {
+	pnpm("run", "postinstall");
 }
 
 /** Copies the files of a feature to their real paths. */

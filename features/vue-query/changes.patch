@@ -94,6 +94,6 @@ index bdaff1c..b791cc6 100644
  - [Analytics](./docs/analytics.md)
  - [Imprint](./docs/imprint.md)
 +- [Vue Query](./docs/vue-query.md): cache, paginate and refresh data in the browser
- - [Optional features](./docs/integrations.md): contact form, search with Typesense, Vue Query, and recipes for
-   editorial pages and OpenAPI
+ - [Optional features](./docs/integrations.md): CMS, contact form, search with Typesense, Vue Query, and
+   recipes for an external CMS and OpenAPI
  - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions
