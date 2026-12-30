@@ -18,6 +18,8 @@ tests of what it affects.
 - Get all text which users see with `useTranslations()`, and add it to every locale in `i18n/messages/`
 - Only add a comment for what the code doesn't show, like a reason or a constraint. For workarounds, link to
   the upstream issue
+- In the template, don't add backwards compatibility for apps which were created from an earlier version, like
+  fallbacks for old files or options. Apps adapt when they take over a change
 
 ## Errors
 
