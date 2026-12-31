@@ -1,7 +1,8 @@
 {
-	"description": "Contact form, which sends messages by email over SMTP, with a hidden field and a rate limit against spam.",
+	"description": "Contact form, which sends messages by email over SMTP, with a hidden field and an optional rate limit against spam.",
 	"steps": [
 		"Ask which address receives the messages, and set `K8S_SECRET_NUXT_CONTACT_FORM_RECIPIENT` on each environment before deploying, see `docs/contact-form.md`. Without it, sending fails.",
+		"To limit how many messages each address can send, ask a sysadmin to approve the ingress class `traefik-proxy-protocol` for the app, and then turn on the limit, see `docs/contact-form.md`. Without it, only the hidden field protects against spam.",
 		"Check that the privacy policy of the app covers the names, email addresses and messages which people send.",
 		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images."
 	],
