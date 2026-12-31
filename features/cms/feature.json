@@ -1,11 +1,11 @@
 {
-	"description": "Editorial content with @acdh-oeaw/cms, which editors change at /admin, and which is stored in a GitHub repository. With news pages as an example.",
+	"description": "Editorial content with @acdh-oeaw/cms, which editors change at /admin, and which is stored in the GitHub repository of the app. With news pages as an example.",
 	"steps": [
 		"Replace the news in `shared/cms/config.ts` with the content of the app, or change its fields. See `docs/cms.md` for the pages, api routes and tests which belong to it.",
 		"Set the name of the app in `config/cms.ts`.",
 		"Move the link to the news from the footer to the header, if it is an important page.",
 		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images.",
-		"Before deploying, create the repository for the content and the OAuth app, and set the variables and secrets in `docs/cms.md`."
+		"Before deploying, create the OAuth app and the access token, set the variables and secrets, and let the owner of the token bypass the ruleset, see `docs/cms.md`. The app does not start without them."
 	],
 	"dependencies": [
 		"@acdh-oeaw/cms@^0.5.0",
@@ -14,7 +14,9 @@
 		"@ui-sdk/vue@0.1.0-beta.26"
 	],
 	"devDependencies": [],
-	"scripts": {},
+	"scripts": {
+		"content:check": "acdh-cms check-content --config ./shared/cms/config.ts"
+	},
 	"messages": {
 		"de": {
 			"AppFooter": {

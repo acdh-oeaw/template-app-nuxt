@@ -10,24 +10,43 @@ index 0eb560c..a15d020 100644
  
  # `tailwindcss` v4 skips paths listed in `.gitignore` (e.g. `.nuxt/`) when scanning for class names.
  !.gitignore
-diff --git a/.env.local.example b/.env.local.example
-index 5fe8299..624e9fd 100644
---- a/.env.local.example
-+++ b/.env.local.example
-@@ -15,6 +15,13 @@ NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL="https://imprint.acdh.oeaw.ac.at"
- # web crawlers
- NUXT_PUBLIC_APP_BOTS="disabled"
+diff --git a/.github/workflows/screen-reader.yaml b/.github/workflows/screen-reader.yaml
+index 21395eb..a1a5c48 100644
+--- a/.github/workflows/screen-reader.yaml
++++ b/.github/workflows/screen-reader.yaml
+@@ -15,6 +15,8 @@ on:
+     branches:
+       - main
+       - development
++    paths-ignore:
++      - "content/**"
+   workflow_dispatch:
  
-+# =================================================================================================
-+# cms
-+# =================================================================================================
+ permissions:
+diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
+index d1537fa..185e011 100644
+--- a/.github/workflows/validate.yaml
++++ b/.github/workflows/validate.yaml
+@@ -13,6 +13,9 @@ on:
+     branches:
+       - main
+       - development
++    # the deployed app reads content from github, so publishing needs no deployment.
++    paths-ignore:
++      - "content/**"
+   workflow_dispatch:
+     inputs:
+       update-snapshots:
+@@ -95,6 +98,9 @@ jobs:
+       - name: Typecheck
+         run: pnpm run types:check
+ 
++      - name: Check content
++        run: pnpm run content:check
 +
-+# directory with `content/`, the one of the app by default, see `docs/cms.md`.
-+# NUXT_CMS_DIRECTORY="../my-app-content"
-+
- # =================================================================================================
- # analytics
- # =================================================================================================
+       - name: Test
+         run: pnpm run test
+ 
 diff --git a/.gitignore b/.gitignore
 index 87d3675..778ffa9 100644
 --- a/.gitignore
@@ -188,14 +207,14 @@ index 792e4ab..6894476 100644
      skills: false
  
 diff --git a/readme.md b/readme.md
-index d9b0a53..9c90cb6 100644
+index d9b0a53..67ef7ba 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -44,6 +44,7 @@ code, also for people.
  - [Development](./docs/development.md): local setup, environment variables, CI, and security headers
  - [App shell](./docs/app-shell.md): layout, adding pages, metadata, the sitemap, color scheme, and social
    media links
-+- [CMS](./docs/cms.md): content, editors, and the repository which stores it
++- [CMS](./docs/cms.md): content, editors, and how changes are published
  - [Testing](./docs/testing.md): end-to-end and visual tests
  - [Internationalization](./docs/i18n.md): adding locales, and apps in one language
  - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
