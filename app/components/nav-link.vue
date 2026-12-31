@@ -14,7 +14,10 @@ const isExternal = computed(() => typeof href === "string" && URL.canParse(href)
 </script>
 
 <template>
-	<!-- `NuxtLinkLocale` drops the `href` of links to other websites. -->
+	<!--
+		`NuxtLinkLocale` drops the `href` of links to other websites.
+		@see https://github.com/nuxt-modules/i18n/issues/4293
+	-->
 	<component
 		:is="isExternal ? NuxtLink : NuxtLinkLocale"
 		class="underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
