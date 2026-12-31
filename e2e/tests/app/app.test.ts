@@ -176,6 +176,8 @@ test.describe("app", () => {
 
 		await indexPage.page.keyboard.press("Tab");
 		await expect(indexPage.skipLink).toBeFocused();
+		/** It links to a part of the page, so screen readers should not announce it as the current page. */
+		await expect(indexPage.skipLink).not.toHaveAttribute("aria-current", "page");
 
 		await indexPage.skipLink.click();
 		await expect(indexPage.mainContent).toBeFocused();
