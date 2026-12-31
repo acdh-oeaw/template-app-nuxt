@@ -34,10 +34,13 @@ const links = computed(
 					</p>
 
 					<nav :aria-label="t('AppFooter.navigation-secondary')">
-						<ul class="flex flex-wrap items-center gap-x-6 gap-y-2" role="list">
+						<ul
+							class="flex flex-wrap items-center gap-x-6 gap-y-2 pointer-coarse:gap-y-6"
+							role="list"
+						>
 							<li v-for="(link, key) of links" :key="key">
 								<NuxtLinkLocale
-									class="underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
+									class="touch-target -my-1 inline-block py-1 underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
 									:href="link.href"
 								>
 									{{ link.label }}

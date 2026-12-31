@@ -27,12 +27,12 @@ const profiles = computed(() =>
 
 			<ul
 				:aria-label="t('SocialMediaLinks.label', { name })"
-				class="-mx-1.5 flex flex-wrap gap-1"
+				class="-mx-1.5 flex flex-wrap gap-1 pointer-coarse:gap-3.5"
 				role="list"
 			>
 				<li v-for="{ href, kind } of links" :key="href">
 					<NuxtLink
-						class="block p-1.5 hover:text-neutral-950 dark:hover:text-white"
+						class="touch-target block p-1.5 hover:text-neutral-950 dark:hover:text-white"
 						:href="href"
 						:title="t(`SocialMediaLinks.links.${kind}`)"
 					>

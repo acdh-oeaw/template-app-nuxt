@@ -4,9 +4,16 @@ import { expect, test } from "#/e2e/lib/test.ts";
 
 const paths = Object.values(pages).map(({ pathname, search = "" }) => pathname + search);
 
-for (const colorScheme of ["light", "dark"] as const) {
-	test.describe(`accessibility in ${colorScheme} mode`, () => {
-		test.use({ colorScheme });
+const variants = [
+	{ name: "in light mode", options: { colorScheme: "light" } },
+	{ name: "in dark mode", options: { colorScheme: "dark" } },
+	/** Wrapped content can move targets closer together. */
+	{ name: "on narrow screens", options: { viewport: { width: 320, height: 800 } } },
+] as const;
+
+for (const { name, options } of variants) {
+	test.describe(`accessibility ${name}`, () => {
+		test.use(options);
 
 		for (const locale of locales) {
 			for (const pathname of [...paths, "/unknown"].map((path) => `/${locale}${path}`)) {

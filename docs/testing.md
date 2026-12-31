@@ -41,6 +41,14 @@ is a server and not a Playwright route, because the app requests the imprint on 
 [disable the http cache](https://playwright.dev/docs/api/class-browsercontext#browser-context-route)
 of the browser.
 
+## Accessibility tests
+
+The [accessibility tests](../e2e/tests/app/accessibility.test.ts) check every page with axe, in light and dark
+mode, and on narrow screens. This includes the
+[target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) of at least 24 by 24 pixels,
+but the check also accepts smaller targets with enough space around them. Give links outside of text padding, so
+that they have the size themselves.
+
 ## Visual tests
 
 Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.

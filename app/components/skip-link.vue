@@ -17,7 +17,7 @@ function onClick() {
 
 <template>
 	<NuxtLink
-		class="fixed -translate-y-full rounded-sm bg-neutral-950 px-4 py-3 text-white transition focus:translate-y-0 dark:bg-white dark:text-neutral-950"
+		class="fixed z-10 -translate-y-full rounded-sm bg-neutral-950 px-4 py-3 text-white transition focus:translate-y-0 dark:bg-white dark:text-neutral-950"
 		:href="{ hash: `#${targetId}`, query: route.query }"
 		@click="onClick"
 	>
