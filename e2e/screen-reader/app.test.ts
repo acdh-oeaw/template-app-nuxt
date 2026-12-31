@@ -4,13 +4,13 @@ import { expect } from "@playwright/test";
 import { createI18n } from "#/e2e/lib/fixtures/i18n.ts";
 
 /**
- * The order of names and roles, and the punctuation between them, differ between commands and
- * versions.
+ * Matches a single announcement with all parts. Their order, and the punctuation between them,
+ * differ between commands and versions.
  */
 function phrase(...parts: Array<string>): RegExp {
 	const escaped = parts.map((part) => part.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`));
 
-	return new RegExp(escaped.map((part) => `(?=.*${part})`).join(""), "is");
+	return new RegExp(escaped.map((part) => `(?=.*${part})`).join(""), "i");
 }
 
 /** Returns what NVDA says while the action runs. */
