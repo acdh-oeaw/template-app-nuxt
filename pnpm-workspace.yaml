@@ -18,6 +18,8 @@ minimumReleaseAgeExclude:
 permissions:
   '@nuxt/scripts':
     skills: false
+  '@ui-sdk/core':
+    skills: false
   vue-router:
     skills: false
 

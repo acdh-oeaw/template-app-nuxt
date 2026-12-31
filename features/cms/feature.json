@@ -7,12 +7,7 @@
 		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images.",
 		"Before deploying, create the OAuth app and the access token, set the variables and secrets, and let the owner of the token bypass the ruleset, see `docs/cms.md`. The app does not start without them."
 	],
-	"dependencies": [
-		"@acdh-oeaw/cms@^0.5.0",
-		"@tiptap/vue-3@^3.35.3",
-		"@ui-sdk/core@0.1.0-beta.26",
-		"@ui-sdk/vue@0.1.0-beta.26"
-	],
+	"dependencies": ["@acdh-oeaw/cms@^0.5.0", "@tiptap/vue-3@^3.35.3"],
 	"devDependencies": [],
 	"scripts": {
 		"content:check": "acdh-cms check-content --config ./shared/cms/config.ts"

@@ -8,8 +8,12 @@
 	},
 	"AppHeader": {
 		"links": {
-			"home": "Home"
+			"home": "Home",
+			"imprint": "Imprint",
+			"info": "Info",
+			"publisher": "ACDH website"
 		},
+		"menu": "Menu",
 		"navigation-main": "Main"
 	},
 	"ColorSchemeSwitcher": {
@@ -58,6 +62,9 @@
 		"description": "ACDH App",
 		"name": "ACDH App",
 		"short-name": "ACDH App"
+	},
+	"NavLink": {
+		"external": "(external link)"
 	},
 	"NotFoundPage": {
 		"meta": {

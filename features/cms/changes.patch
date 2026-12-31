@@ -62,10 +62,10 @@ index 87d3675..778ffa9 100644
  /.e2e/
  /blob-report/
 diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
-index d33f0dc..bedca02 100644
+index 0f0ffd7..628ac66 100644
 --- a/app/components/app-footer.vue
 +++ b/app/components/app-footer.vue
-@@ -15,6 +15,7 @@ const links = computed(
+@@ -16,6 +16,7 @@ const links = computed(
  	() =>
  		({
  			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
@@ -193,21 +193,8 @@ index 431c0e5..d8af8b6 100644
  		imprintPrerender,
  		siteMetadata({
  			...site,
-diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index 792e4ab..6894476 100644
---- a/pnpm-workspace.yaml
-+++ b/pnpm-workspace.yaml
-@@ -18,6 +18,8 @@ minimumReleaseAgeExclude:
- permissions:
-   '@nuxt/scripts':
-     skills: false
-+  '@ui-sdk/core':
-+    skills: false
-   vue-router:
-     skills: false
- 
 diff --git a/readme.md b/readme.md
-index d9b0a53..67ef7ba 100644
+index d25faca..9ba4fb3 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -44,6 +44,7 @@ code, also for people.

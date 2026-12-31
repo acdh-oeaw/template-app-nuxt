@@ -50,6 +50,8 @@
 		"@opentelemetry/instrumentation-undici": "^0.37.0",
 		"@opentelemetry/resources": "^3.2.0",
 		"@opentelemetry/sdk-trace": "^3.2.0",
+		"@ui-sdk/core": "0.1.0-beta.26",
+		"@ui-sdk/vue": "0.1.0-beta.26",
 		"@vueuse/core": "^15.1.0",
 		"@vueuse/nuxt": "^15.1.0",
 		"nitro": "3.0.26122300",
