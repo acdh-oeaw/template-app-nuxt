@@ -12,8 +12,8 @@ copyright notice in the footer is `AppFooter.copyright`.
 ## Errors
 
 Unknown urls, and errors which a page throws, render [`error.vue`](../app/error.vue) in the layout, with the
-status of the error. When a page does not find its record, throw a 404. Without `fatal`, Nuxt does not show the
-error page when navigating in the browser:
+status of the error. Except for a 404, it has a button which reloads the page. When a page does not find its
+record, throw a 404. Without `fatal`, Nuxt does not show the error page when navigating in the browser:
 
 ```ts
 import { createError } from "#app";

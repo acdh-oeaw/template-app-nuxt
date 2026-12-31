@@ -4,9 +4,8 @@ import { computed } from "vue";
 import MainContent from "#/app/components/main-content.vue";
 import PageTitle from "#/app/components/ui/page-title.vue";
 import { useTranslations } from "#/app/composables/use-translations.ts";
-import { clearError, useHead, useSeoMeta } from "#app";
+import { reloadNuxtApp, useHead, useSeoMeta } from "#app";
 import { NuxtLayout } from "#components";
-import { useLocalePath } from "#imports";
 
 const { error } = defineProps<{
 	error:
@@ -21,7 +20,6 @@ const { error } = defineProps<{
 }>();
 
 const t = useTranslations();
-const localePath = useLocalePath();
 
 const isNotFoundPage = computed(() => "status" in error && error.status === 404);
 
@@ -41,8 +39,9 @@ useSeoMeta({
 	},
 });
 
-function onReset() {
-	void clearError({ redirect: localePath({ name: "index" }) });
+function onRetry() {
+	/** Without `force`, it ignores retries within ten seconds after the last one. */
+	reloadNuxtApp({ force: true });
 }
 </script>
 
@@ -63,7 +62,7 @@ function onReset() {
 					<button
 						class="rounded-sm border border-neutral-500 px-3 py-1.5 hover:bg-neutral-950/5 dark:hover:bg-white/10"
 						type="button"
-						@click="onReset"
+						@click="onRetry"
 					>
 						{{ t("ErrorPage.try-again") }}
 					</button>
