@@ -26,6 +26,7 @@
 		"test:e2e": "playwright test --config ./e2e/playwright.config.ts",
 		"test:e2e:docker": "node ./scripts/test-e2e-docker.ts",
 		"test:e2e:install": "playwright install --with-deps",
+		"test:e2e:screen-reader": "playwright test --config ./e2e/screen-reader.config.ts",
 		"test:e2e:server": "node ./e2e/lib/start-server.ts",
 		"test:e2e:update-snapshots": "pnpm run test:e2e:docker --update-snapshots=changed --grep @visual",
 		"test:e2e:update-snapshots:ci": "node ./scripts/update-snapshots-ci.ts",
@@ -62,6 +63,8 @@
 	},
 	"devDependencies": {
 		"@acdh-oeaw/tsconfig": "^1.5.1",
+		"@guidepup/guidepup": "^0.41.1",
+		"@guidepup/playwright": "^0.22.0",
 		"@nuxt/devtools": "^4.4.0",
 		"@nuxt/hints": "^1.1.7",
 		"@nuxt/kit": "^4.7.1",
