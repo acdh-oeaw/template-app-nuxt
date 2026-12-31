@@ -8,6 +8,8 @@ and remove both with the [`template-features` skill](../.agents/skills/template-
 The template has these in `features/`. They are complete, with tests and a page in the documentation. CI of the
 template runs all checks and end-to-end tests with each one:
 
+- `cms`: content which editors change at `/admin`, with [`@acdh-oeaw/cms`](https://github.com/acdh-oeaw/cms), and news
+  pages as an example
 - `contact-form`: contact page, which sends messages by email, with spam protection
 - `search`: search page with [Typesense](https://typesense.org), and a script to index documents
 - `vue-query`: [Vue Query](https://tanstack.com/query/latest/docs/framework/vue/overview) with server rendering, to
@@ -38,7 +40,7 @@ the template. Their pages describe how to remove them.
 Instructions for what depends too much on the app. They are not tested with the template, so check the linked
 documentation for changes.
 
-- [CMS pages](./integrations/cms-pages.md): editorial pages from a CMS, included in the build
+- [CMS pages](./integrations/cms-pages.md): editorial pages from an external CMS, included in the build
 - [OpenAPI](./integrations/openapi.md): generated client for an API, with Vue Query
 
 ## Files in the Docker build

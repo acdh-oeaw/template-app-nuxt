@@ -1,6 +1,7 @@
 # CMS pages
 
-For editorial pages, like an about or help page, which editors write in a CMS. The build fetches the published
+For editorial pages, like an about or help page, which editors write in an external CMS. For a CMS which is part of the app,
+add the [`cms` feature](../integrations.md#add-and-remove) instead. The build fetches the published
 pages, so the app does not depend on the CMS when it runs.
 
 First check that the CMS has an API for published content, supports the locales of the app, and can trigger a

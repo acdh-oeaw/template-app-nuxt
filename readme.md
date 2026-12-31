@@ -52,8 +52,8 @@ code, also for people.
 - [Tracing](./docs/tracing.md): OpenTelemetry traces
 - [Analytics](./docs/analytics.md)
 - [Imprint](./docs/imprint.md)
-- [Optional features](./docs/integrations.md): contact form, search with Typesense, Vue Query, and recipes for
-  editorial pages and OpenAPI
+- [Optional features](./docs/integrations.md): CMS, contact form, search with Typesense, Vue Query, and
+  recipes for an external CMS and OpenAPI
 - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions
 
 ## License
