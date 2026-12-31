@@ -1,0 +1,70 @@
+name: Screen reader
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-screen-reader
+  cancel-in-progress: true
+
+# not part of the validate workflow, and not a required check, because screen reader tests are occasionally flaky, and
+# should not hold up deployments.
+on:
+  pull_request:
+    branches:
+      - main
+      - development
+  push:
+    branches:
+      - main
+      - development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nvda:
+    name: NVDA
+    # nvda only runs on windows.
+    runs-on: windows-2025
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      NUXT_PUBLIC_APP_BASE_URL: "http://localhost:3000"
+      NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: "https://imprint.acdh.oeaw.ac.at"
+      NUXT_PUBLIC_APP_SERVICE_ID: "${{ vars.SERVICE_ID }}"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm and node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          cache: true
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --no-runtime
+
+      # changes settings of windows, so that nvda starts without prompts.
+      - name: Set up screen reader automation
+        run: pnpm dlx @guidepup/setup@0.30.0 setup --ci
+
+      - name: Install NVDA
+        run: pnpm dlx @guidepup/setup@0.30.0 install nvda
+
+      - name: Run screen reader tests
+        run: pnpm run test:e2e:screen-reader
+
+      - name: Upload report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: screen-reader-report
+          path: playwright-report/
+          retention-days: 7

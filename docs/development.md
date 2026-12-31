@@ -84,6 +84,9 @@ on pull requests to `main` and `development`, and on pushes to these branches, w
 [optional feature](./integrations.md#add-and-remove). Pull requests also build the Docker image, without pushing it, because the
 end-to-end tests don't use the `Dockerfile`.
 
+[`screen-reader.yaml`](../.github/workflows/screen-reader.yaml) runs the
+[screen reader tests](./testing.md#screen-reader-tests) on its own, and does not hold up deployments.
+
 The job "All checks" passes when all others did. It is the only one to require in the
 [ruleset](./deployment.md#protect-the-environments), because the names of the others can change.
 

@@ -49,6 +49,25 @@ mode, and on narrow screens. This includes the
 but the check also accepts smaller targets with enough space around them. Give links outside of text padding, so
 that they have the size themselves.
 
+## Screen reader tests
+
+The [screen reader tests](../e2e/screen-reader/app.test.ts) check what [NVDA](https://www.nvaccess.org) says in Chrome,
+like when navigating to another page, with [Guidepup](https://www.guidepup.dev). They cover how the parts of
+the app work together, so don't add one for each page.
+
+NVDA only runs on Windows, so they have their own [workflow](../.github/workflows/screen-reader.yaml), which runs on pull
+requests. It is not a required check, because screen readers sometimes miss a key press. When a test fails, look at
+`spoken-phrases.txt` in its report, which has everything that NVDA said. On Windows, run them with:
+
+```bash
+pnpm dlx @guidepup/setup setup
+pnpm dlx @guidepup/setup install nvda
+pnpm run test:e2e:screen-reader
+```
+
+The setup changes settings of Windows, and tests need the keyboard and the focused window, so don't use the computer
+while they run.
+
 ## Visual tests
 
 Visual tests run in the same Ubuntu 26.04 x86-64 Playwright container locally and in CI.
