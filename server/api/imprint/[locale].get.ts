@@ -17,14 +17,14 @@ export default defineEventHandler(async (event) => {
 	});
 
 	const signal = AbortSignal.timeout(3000);
-	const response = await fetch(url, { signal }).catch(() => {
-		throw createError({ status: 502, message: "Failed to load imprint" });
+	const response = await fetch(url, { signal }).catch((error: unknown) => {
+		throw createError({ status: 502, message: "Failed to load imprint", cause: error });
 	});
 	if (!response.ok) {
 		throw createError({ status: response.status, message: "Failed to load imprint" });
 	}
-	const html = await response.text().catch(() => {
-		throw createError({ status: 502, message: "Failed to load imprint" });
+	const html = await response.text().catch((error: unknown) => {
+		throw createError({ status: 502, message: "Failed to load imprint", cause: error });
 	});
 
 	// The app embeds HTML from the trusted ACDH service. Serve this endpoint as plain text.
