@@ -43,10 +43,10 @@ index 87d3675..778ffa9 100644
  /.e2e/
  /blob-report/
 diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
-index b0db588..51070a0 100644
+index d33f0dc..bedca02 100644
 --- a/app/components/app-footer.vue
 +++ b/app/components/app-footer.vue
-@@ -13,6 +13,7 @@ const links = computed(
+@@ -15,6 +15,7 @@ const links = computed(
  	() =>
  		({
  			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
@@ -67,7 +67,7 @@ index 4c0c0d8..b599c00 100644
  			]);
  
 diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
-index 0d0c871..11bbca4 100644
+index 19f0de4..24c0d5a 100644
 --- a/e2e/lib/environment.ts
 +++ b/e2e/lib/environment.ts
 @@ -59,6 +59,14 @@ export const baseUrl = `http://localhost:${String(port)}`;
@@ -82,9 +82,9 @@ index 0d0c871..11bbca4 100644
 +	NUXT_CMS_GITHUB_REPOSITORY: "",
 +	NUXT_CMS_GITHUB_URL: `http://localhost:${String(standInPort)}`,
 +	NUXT_CMS_SESSION_SECRET: "only-for-end-to-end-tests-not-a-secret",
+ 	NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
  	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
  	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
- 	NUXT_PUBLIC_APP_MATOMO_ID: "1",
 diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
 index 2bab34d..c02673d 100644
 --- a/e2e/lib/pages.ts
@@ -188,7 +188,7 @@ index 792e4ab..6894476 100644
      skills: false
  
 diff --git a/readme.md b/readme.md
-index bdaff1c..e48d7db 100644
+index d9b0a53..9c90cb6 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -44,6 +44,7 @@ code, also for people.
@@ -240,10 +240,10 @@ index 89debb7..831a39a 100644
  	"token",
  	"x-api-key",
 diff --git a/tests/log.test.ts b/tests/log.test.ts
-index c512af5..5e81e2c 100644
+index c512af5..2b061b8 100644
 --- a/tests/log.test.ts
 +++ b/tests/log.test.ts
-@@ -42,8 +42,10 @@ void test("redacts credentials at any depth", () => {
+@@ -42,6 +42,8 @@ void test("redacts credentials at any depth", () => {
  		Authorization: "secret",
  		"set-cookie": "secret",
  		apiKey: "secret",
@@ -252,5 +252,3 @@ index c512af5..5e81e2c 100644
  		cookie: "secret",
  		password: "secret",
  		token: "secret",
- 		"x-api-key": "secret",
- 	};
