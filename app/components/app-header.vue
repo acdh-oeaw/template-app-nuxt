@@ -19,10 +19,10 @@ const links = computed(
 <template>
 	<header class="border-b border-neutral-200 dark:border-neutral-700">
 		<div
-			class="container flex flex-wrap items-center gap-x-8 gap-y-3 py-4 text-sm text-neutral-600 dark:text-neutral-400"
+			class="container flex flex-wrap items-center gap-x-8 gap-y-3 py-4 text-sm text-neutral-600 dark:text-neutral-400 pointer-coarse:gap-y-5"
 		>
 			<NuxtLinkLocale
-				class="flex items-center gap-2.5 text-base font-semibold text-neutral-950 dark:text-white"
+				class="touch-target flex items-center gap-2.5 text-base font-semibold text-neutral-950 dark:text-white"
 				:href="{ path: '/' }"
 			>
 				<img
@@ -43,10 +43,10 @@ const links = computed(
 			</NuxtLinkLocale>
 
 			<nav :aria-label="t('AppHeader.navigation-main')">
-				<ul class="flex flex-wrap items-center gap-x-6 gap-y-2" role="list">
+				<ul class="flex flex-wrap items-center gap-x-6 gap-y-2 pointer-coarse:gap-y-6" role="list">
 					<li v-for="(link, key) of links" :key="key">
 						<NuxtLinkLocale
-							class="underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
+							class="touch-target -my-1 inline-block py-1 underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
 							:href="link.href"
 						>
 							{{ link.label }}

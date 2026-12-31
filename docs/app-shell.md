@@ -59,6 +59,13 @@ light and dark. `@nuxtjs/color-mode` stores the choice in the browser, and sets 
 `<html>`, which the `dark:` variant in [`index.css`](../app/styles/index.css) uses. The server does not know the
 choice, so the switcher is only rendered in the browser.
 
+## Touch targets
+
+Links and controls outside of text are at least 24 by 24 pixels, which the
+[accessibility tests](./testing.md#accessibility-tests) check. On touchscreens, the `touch-target` utility in
+[`index.css`](../app/styles/index.css) extends their tap area to 44 pixels. Leave enough space between them with
+`pointer-coarse:`, so that the areas don't overlap.
+
 ## Social media links
 
 [`social-media.config.ts`](../app/config/social-media.config.ts) has two kinds of profiles, which are linked in

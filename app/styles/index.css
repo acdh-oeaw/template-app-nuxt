@@ -117,3 +117,22 @@
 @utility container {
 	@apply mx-auto w-full max-w-7xl px-8;
 }
+
+/** Extends the tap area to 44px on touchscreens, without changing the layout. */
+@utility touch-target {
+	position: relative;
+
+	@variant pointer-coarse {
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			inline-size: 100%;
+			min-inline-size: 44px;
+			block-size: 100%;
+			min-block-size: 44px;
+			transform: translate(-50%, -50%);
+		}
+	}
+}

@@ -83,11 +83,17 @@ async function onSubmit(event: SubmitEvent) {
 			</ul>
 
 			<nav v-if="data.pageCount > 1" :aria-label="t('SearchPage.pagination')" class="flex gap-4">
-				<NuxtLink v-if="data.page > 1" :href="getHref(query, data.page - 1)" rel="prev">
+				<NuxtLink
+					v-if="data.page > 1"
+					class="touch-target -my-1 inline-block py-1"
+					:href="getHref(query, data.page - 1)"
+					rel="prev"
+				>
 					{{ t("SearchPage.previous-page") }}
 				</NuxtLink>
 				<NuxtLink
 					v-if="data.page < data.pageCount"
+					class="touch-target -my-1 inline-block py-1"
 					:href="getHref(query, data.page + 1)"
 					rel="next"
 				>
