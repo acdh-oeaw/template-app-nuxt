@@ -49,13 +49,19 @@ async function sendMessage(event: RequestEvent, body: unknown): Promise<void> {
 
 	try {
 		const { recipient, trustedProxyCount } = v.parse(configSchema, useRuntimeConfig().contactForm);
-		const address =
-			getForwardedAddress(getRequestHeader(event, "x-forwarded-for") ?? null, trustedProxyCount) ??
-			getRequestIP(event) ??
-			"unknown";
 
-		if (!rateLimiter.consume(getAddressKey(address))) {
-			throw createError({ status: 429, message: "Too many messages" });
+		if (trustedProxyCount > 0) {
+			const address =
+				getForwardedAddress(
+					getRequestHeader(event, "x-forwarded-for") ?? null,
+					trustedProxyCount,
+				) ??
+				getRequestIP(event) ??
+				"unknown";
+
+			if (!rateLimiter.consume(getAddressKey(address))) {
+				throw createError({ status: 429, message: "Too many messages" });
+			}
 		}
 
 		await sendMail(createMail(result.output, recipient));

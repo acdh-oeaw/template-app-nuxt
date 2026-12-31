@@ -20,10 +20,10 @@ index 5fe8299..821ae1e 100644
  # opentelemetry
  # =================================================================================================
 diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
-index b0db588..0c3d353 100644
+index d33f0dc..f74e3c9 100644
 --- a/app/components/app-footer.vue
 +++ b/app/components/app-footer.vue
-@@ -12,6 +12,7 @@ const t = useTranslations();
+@@ -14,6 +14,7 @@ const year = new Date().getFullYear();
  const links = computed(
  	() =>
  		({
@@ -32,7 +32,7 @@ index b0db588..0c3d353 100644
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
  );
 diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
-index 0d0c871..84458a3 100644
+index 0d0c871..8c81b2a 100644
 --- a/e2e/lib/environment.ts
 +++ b/e2e/lib/environment.ts
 @@ -31,13 +31,21 @@ async function isFree(port: number): Promise<boolean> {
@@ -59,7 +59,7 @@ index 0d0c871..84458a3 100644
  			return address.port;
  		}
  	}
-@@ -48,16 +56,23 @@ export const isPortPinned = Boolean(process.env.E2E_PORT);
+@@ -48,16 +56,24 @@ export const isPortPinned = Boolean(process.env.E2E_PORT);
  
  export const port = isPortPinned ? Number(process.env.E2E_PORT) : await findFreePort();
  
@@ -77,6 +77,7 @@ index 0d0c871..84458a3 100644
  Object.assign(process.env, {
  	E2E_PORT: String(port),
 +	NUXT_CONTACT_FORM_RECIPIENT: "contact@example.com",
++	NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT: "1",
 +	NUXT_EMAIL_FROM: "noreply@example.com",
 +	NUXT_EMAIL_SMTP_HOST: "localhost",
 +	NUXT_EMAIL_SMTP_PASSWORD: "",
@@ -151,17 +152,20 @@ index 425cf03..6e39a79 100644
  execFileSync("pnpm", ["run", "build", "--envName", "e2e"], { cwd: projectRoot, stdio: "inherit" });
  
 diff --git a/nuxt.config.ts b/nuxt.config.ts
-index 431c0e5..f2c6d26 100644
+index 431c0e5..aa079da 100644
 --- a/nuxt.config.ts
 +++ b/nuxt.config.ts
-@@ -109,6 +109,19 @@ export default defineNuxtConfig({
+@@ -109,6 +109,22 @@ export default defineNuxtConfig({
  	},
  	/** Defaults of what `NUXT_*` variables set when the server starts. */
  	runtimeConfig: {
 +		contactForm: {
 +			recipient: "",
-+			/** Proxies in front of the app, which add the address of the client to `x-forwarded-for`. */
-+			trustedProxyCount: "1",
++			/**
++			 * Proxies in front of the app, which add the address of the client to `x-forwarded-for`. With
++			 * 0, messages are not limited, because the app only knows the address of the ingress.
++			 */
++			trustedProxyCount: "0",
 +		},
 +		/** The smtp server of the ÖAW accepts mails from the ACDH cluster without credentials. */
 +		email: {

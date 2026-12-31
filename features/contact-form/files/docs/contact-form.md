@@ -38,12 +38,31 @@ The form needs a server, so it does not work with [static hosting](./deployment.
 
 ## Spam
 
-Bots which fill in a hidden field get the same response as people, but nothing is sent. Each address can send 5
-messages in an hour. The limit is in memory, so it is separate for each instance of the app, and a restart resets it.
+Bots which fill in a hidden field get the same response as people, but nothing is sent.
 
-The address comes from the `x-forwarded-for` header, where the last entry is from Traefik. When another proxy is in front
-of it, all people could share its address, and the limit. Check which addresses the app receives, and when there are several,
-set `NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT` to the number of proxies which add one.
+### Rate limit
+
+The app can also limit each address to 5 messages in an hour. This is off by default, because with the ingress class
+`traefik` the app does not receive the addresses of clients, so all people would share one limit. To turn it on:
+
+1. Ask a sysadmin to approve the ingress class `traefik-proxy-protocol` for the app.
+2. After the approval, set it in [`.github/auto-deploy-values.yaml`](../.github/auto-deploy-values.yaml):
+
+   ```yaml
+   ingress:
+     className: "traefik-proxy-protocol"
+   ```
+
+3. Set the number of proxies which add an address to the `x-forwarded-for` header. This is 1 for only Traefik, and more
+   when other proxies are in front of it:
+
+   ```bash
+   gh variable set K8S_SECRET_NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT --body 1
+   ```
+
+4. Deploy, and check that the app receives the addresses of clients, and not the one of a proxy.
+
+The limit is in memory, so it is separate for each instance of the app, and a restart resets it.
 
 ## Remove
 
