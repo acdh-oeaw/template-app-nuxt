@@ -32,7 +32,7 @@ index d33f0dc..f74e3c9 100644
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
  );
 diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
-index 0d0c871..8c81b2a 100644
+index 19f0de4..6b38e94 100644
 --- a/e2e/lib/environment.ts
 +++ b/e2e/lib/environment.ts
 @@ -31,13 +31,21 @@ async function isFree(port: number): Promise<boolean> {
@@ -84,8 +84,8 @@ index 0d0c871..8c81b2a 100644
 +	NUXT_EMAIL_SMTP_PORT: String(mailPort),
 +	NUXT_EMAIL_SMTP_USERNAME: "",
  	NUXT_PUBLIC_APP_BASE_URL: baseUrl,
+ 	NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
  	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
- 	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
 diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
 index 2bab34d..1f65034 100644
 --- a/e2e/lib/pages.ts

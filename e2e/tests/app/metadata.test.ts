@@ -64,8 +64,12 @@ test.describe("metadata", () => {
 			const ogType = page.locator('meta[property="og:type"]');
 			await expect(ogType).toHaveAttribute("content", "website");
 
-			// const googleSiteVerification = page.locator('meta[name="google-site-verification"]');
-			// await expect(googleSiteVerification).toHaveAttribute("content", "");
+			// oxlint-disable-next-line playwright/no-raw-locators
+			const googleSiteVerification = page.locator('meta[name="google-site-verification"]');
+			await expect(googleSiteVerification).toHaveAttribute(
+				"content",
+				process.env.NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION!,
+			);
 
 			await expect(page).toHaveTitle(
 				[i18n.t("IndexPage.meta.title"), i18n.t("DefaultLayout.meta.title")].join(" | "),

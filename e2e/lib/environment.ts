@@ -59,6 +59,7 @@ export const baseUrl = `http://localhost:${String(port)}`;
 Object.assign(process.env, {
 	E2E_PORT: String(port),
 	NUXT_PUBLIC_APP_BASE_URL: baseUrl,
+	NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
 	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
 	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
 	NUXT_PUBLIC_APP_MATOMO_ID: "1",

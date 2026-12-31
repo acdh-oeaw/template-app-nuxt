@@ -104,9 +104,10 @@ repository. Environment values take precedence.
 | --------------------------------------------------------- | ------------------------------------------ |
 | `PUBLIC_URL`                                              | `SERVICE_ID`                               |
 | `NUXT_PUBLIC_APP_BOTS`                                    | `KUBE_NAMESPACE`                           |
-| `NUXT_PUBLIC_APP_MATOMO_ID`                               | `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL` |
-| `HELM_UPGRADE_EXTRA_ARGS`                                 | `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`    |
-| `K8S_SECRET_*` which differ, e.g. API URLs or credentials | `NUXT_PUBLIC_APP_MATOMO_BASE_URL`          |
+| `NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION`                | `NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL` |
+| `NUXT_PUBLIC_APP_MATOMO_ID`                               | `NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG`    |
+| `HELM_UPGRADE_EXTRA_ARGS`                                 | `NUXT_PUBLIC_APP_MATOMO_BASE_URL`          |
+| `K8S_SECRET_*` which differ, e.g. API URLs or credentials |                                            |
 
 Validation does not run in an environment, so it can only read repository variables.
 
@@ -150,6 +151,11 @@ Search engines may not index the app by default: responses set `x-robots-tag: no
 `robots.txt` still allows all crawlers to fetch pages, so that they can see that header. For production
 domains outside of `acdh-dev.oeaw.ac.at`, set `NUXT_PUBLIC_APP_BOTS` to `enabled` on the `production`
 environment.
+
+To verify the app in Google Search Console, prefer a domain property, which is verified with a DNS record and
+needs no change to the app. Without access to the DNS, add a URL-prefix property, choose the HTML tag method, and
+set the variable `NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION` on the `production` environment to the `content` of the
+tag. The build reads it, so run the workflow again. Keep it set, because Google checks it again regularly.
 
 ## Docker image
 
