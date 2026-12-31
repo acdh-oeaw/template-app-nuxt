@@ -7,10 +7,10 @@ readme describes filters, facets and other options.
 
 ## Local development
 
-Start Typesense, and index the documents:
+Start Typesense, one of the [local services](./development.md#local-services), and index the documents:
 
 ```bash
-docker compose up --detach
+docker compose up --detach typesense
 pnpm run search:index
 ```
 

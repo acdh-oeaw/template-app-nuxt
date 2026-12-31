@@ -32,6 +32,25 @@ index c3f65b3..946a892 100644
  			info: {
  				type: "menu",
  				label: t("AppHeader.links.info"),
+diff --git a/compose.yaml b/compose.yaml
+index af9af16..28861a1 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -7,3 +7,14 @@ services:
+     ports:
+       - "127.0.0.1:4318:4318"
+       - "127.0.0.1:16686:16686"
++
++  typesense:
++    image: typesense/typesense:30.2
++    command: --data-dir /data --api-key local-development
++    ports:
++      - "127.0.0.1:8108:8108"
++    volumes:
++      - typesense:/data
++
++volumes:
++  typesense:
 diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
 index b596179..f9d38b4 100644
 --- a/e2e/docker/compose.yaml

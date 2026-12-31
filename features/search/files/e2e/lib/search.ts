@@ -28,7 +28,7 @@ export default async function indexSearchDocuments(): Promise<void> {
 
 	await expect
 		.poll(() => isTypesenseHealthy({ url }), {
-			message: `Typesense is not running on ${url}. Start it with \`docker compose up --detach\`.`,
+			message: `Typesense is not running on ${url}. Start it with \`docker compose up --detach typesense\`.`,
 			timeout: 30_000,
 		})
 		.toBe(true);
