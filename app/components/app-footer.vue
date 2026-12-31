@@ -21,10 +21,8 @@ const links = computed(
 
 <template>
 	<footer class="border-t border-neutral-200 dark:border-neutral-700">
-		<div class="container py-4 text-sm text-neutral-600 dark:text-neutral-400">
-			<SocialMediaLinks
-				class="mb-4 border-b border-neutral-200 pt-2 pb-6 dark:border-neutral-700"
-			/>
+		<div class="container py-6 text-sm text-neutral-600 dark:text-neutral-400">
+			<SocialMediaLinks class="mb-6 sm:mb-4" />
 
 			<div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
 				<div class="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -55,7 +53,9 @@ const links = computed(
 					<ColorSchemeSwitcher />
 					<template #fallback>
 						<!-- Has the size of the switcher, so that the footer does not shift. -->
-						<div class="h-8.5 w-23.5" />
+						<div
+							class="-mx-2 h-8 w-24 pointer-coarse:-mx-3.5 pointer-coarse:h-11 pointer-coarse:w-33"
+						/>
 					</template>
 				</ClientOnly>
 			</div>
