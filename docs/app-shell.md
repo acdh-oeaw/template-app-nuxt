@@ -66,6 +66,23 @@ Links and controls outside of text are at least 24 by 24 pixels, which the
 [`index.css`](../app/styles/index.css) extends their tap area to 44 pixels. Leave enough space between them with
 `pointer-coarse:`, so that the areas don't overlap.
 
+## Accessibility statement
+
+The [accessibility page](../app/pages/accessibility.vue) says how accessible the app is, and where to report
+barriers. The template only claims what its tests check, and names WCAG 2.1 AA with partial compliance, because the
+app was not audited. The text is `AccessibilityPage` in the messages, and the address for reports and the date of the
+last review are in [`accessibility-statement.config.ts`](../app/config/accessibility-statement.config.ts).
+
+Before launching, and after larger changes, compare the statement with the app, add known barriers to
+the limitations, and set the date. Axe does not find everything, so also check in the browser that:
+
+- every page can be used with only a keyboard, and the focus is always visible
+- pages can be read without scrolling sideways at a width of 320 pixels
+- no text is cut off when the text size is doubled, or when the spacing of lines, letters and words is increased
+- titles, headings, and the names of links, buttons, images and fields describe what they are for
+
+When you did, or the app was audited or tested with a screen reader, say so in the statement.
+
 ## Social media links
 
 [`social-media.config.ts`](../app/config/social-media.config.ts) has two kinds of profiles, which are linked in

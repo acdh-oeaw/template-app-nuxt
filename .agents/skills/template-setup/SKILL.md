@@ -32,10 +32,13 @@ Check for existing branding and deployment configuration before replacing defaul
    Record any missing GitHub environment settings in the handoff. Production URL and
    crawler policy are build inputs. Keep changes to remote settings within the user's
    requested scope and have operators enter secrets through their usual secret store.
-5. Add [optional features](../../../docs/integrations.md) only when requested, with the
+5. Ask who receives reports of accessibility barriers, by default the ACDH helpdesk, and set the address and today's date in
+   `app/config/accessibility-statement.config.ts`. List comparing the
+   [accessibility statement](../../../docs/app-shell.md#accessibility-statement) with the finished app in the handoff.
+6. Add [optional features](../../../docs/integrations.md) only when requested, with the
    [`template-features` skill](../template-features/SKILL.md). Commit each on its own.
    Apps can still add others later.
-6. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
+7. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
    `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
    [Docker E2E workflow](../../../docs/testing.md#visual-tests) to verify the production
    build and browser tests. It builds the app itself, and starts it on a free port.

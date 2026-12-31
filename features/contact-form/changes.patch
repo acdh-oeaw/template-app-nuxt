@@ -20,13 +20,13 @@ index 5fe8299..821ae1e 100644
  # opentelemetry
  # =================================================================================================
 diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
-index d33f0dc..f74e3c9 100644
+index ab02d31..696a8c2 100644
 --- a/app/components/app-footer.vue
 +++ b/app/components/app-footer.vue
-@@ -14,6 +14,7 @@ const year = new Date().getFullYear();
- const links = computed(
- 	() =>
- 		({
+@@ -18,6 +18,7 @@ const links = computed(
+ 				href: { path: "/accessibility" },
+ 				label: t("AppFooter.links.accessibility"),
+ 			},
 +			contact: { href: { path: "/contact" }, label: t("AppFooter.links.contact") },
  			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
@@ -87,13 +87,13 @@ index 19f0de4..6b38e94 100644
  	NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
  	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
 diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
-index 2bab34d..1f65034 100644
+index 63844e2..d4317c9 100644
 --- a/e2e/lib/pages.ts
 +++ b/e2e/lib/pages.ts
-@@ -4,5 +4,6 @@
-  */
+@@ -5,5 +5,6 @@
  export const pages: Record<string, { pathname: string; search?: string }> = {
  	index: { pathname: "" },
+ 	accessibility: { pathname: "/accessibility" },
 +	contact: { pathname: "/contact" },
  	imprint: { pathname: "/imprint" },
  };
@@ -179,7 +179,7 @@ index 431c0e5..aa079da 100644
  		public: {},
  	},
 diff --git a/readme.md b/readme.md
-index bdaff1c..cfc2b2c 100644
+index d9b0a53..63a5dd7 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -46,6 +46,7 @@ code, also for people.
