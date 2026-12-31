@@ -69,8 +69,8 @@ Links and controls outside of text are at least 24 by 24 pixels, which the
 ## Accessibility statement
 
 The [accessibility page](../app/pages/accessibility.vue) says how accessible the app is, and where to report
-barriers. The template only claims what its tests check, and names WCAG 2.1 AA with partial compliance, because the
-app was not audited. The text is `AccessibilityPage` in the messages, and the address for reports and the date of the
+barriers. The template only claims what its tests check, and names WCAG 2.1 AA with partial compliance, because apps
+rarely have full control over all content. The text is `AccessibilityPage` in the messages, and the address for reports and the date of the
 last review are in [`accessibility-statement.config.ts`](../app/config/accessibility-statement.config.ts).
 
 Before launching, and after larger changes, compare the statement with the app, add known barriers to
