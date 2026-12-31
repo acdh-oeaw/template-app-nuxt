@@ -1,8 +1,10 @@
 <script lang="ts" setup>
 import { NavigationMenu, NavigationMenuList } from "@ui-sdk/vue/navigation-menu";
 
-/** Row of links and dropdowns, which closes dropdowns when focus moves elsewhere. */
-const { label } = defineProps<{ label: string }>();
+import type { NavigationMenuProps, NavigationMenuSlots } from "#/app/components/ui/interfaces.ts";
+
+const { label } = defineProps<NavigationMenuProps>();
+defineSlots<NavigationMenuSlots>();
 </script>
 
 <template>

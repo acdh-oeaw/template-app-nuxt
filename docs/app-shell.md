@@ -28,12 +28,19 @@ JavaScript, this navigation is always visible, also on large screens, because dr
 
 ## UI components
 
-Components in [`app/components/ui/`](../app/components/ui/) don't know about the app, so they get text as props, and links
-in slots. Those with behavior, like the dropdown, use [UI SDK](https://ui-sdk.dev/docs/vue), whose components have no
-styles. Its documentation is also in `node_modules/@ui-sdk/vue/docs/`.
+Components in [`app/components/ui/`](../app/components/ui/) are separate from the app, so that their implementation can be
+replaced:
 
-Only this folder imports the library, which the linter checks. To use another one, change the components, but keep their
-props, slots and events. UI SDK is in beta, so its version is pinned.
+- [`interfaces.ts`](../app/components/ui/interfaces.ts) defines the props, events, slots and behavior of components which need
+  JavaScript. It does not depend on a library.
+- The components implement the interfaces, currently with [UI SDK](https://ui-sdk.dev/docs/vue), whose components have no
+  styles. Its documentation is also in `node_modules/@ui-sdk/vue/docs/`. It is in beta, so its version is pinned.
+- The app only uses the components, and decides what they show and when they are open. They don't know about routes or
+  translations, and get links and text as slots and props.
+
+The linter checks that only this folder imports the library, and that it does not import the app. To use another library,
+implement the same interfaces with it. The [tests of the navigation](../e2e/tests/app/navigation.test.ts) find elements by
+role, and check the behavior, so they should pass without changes.
 
 ## Errors
 

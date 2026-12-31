@@ -1,11 +1,26 @@
 <script lang="ts" setup>
-import { Collapsible } from "@ui-sdk/vue/collapsible";
+import { Collapsible, createCollapsibleController } from "@ui-sdk/vue/collapsible";
 
-const isOpen = defineModel<boolean>("open", { default: false });
+import type {
+	CollapsibleEmits,
+	CollapsibleProps,
+	CollapsibleSlots,
+} from "#/app/components/ui/interfaces.ts";
+
+const { open } = defineProps<CollapsibleProps>();
+const emit = defineEmits<CollapsibleEmits>();
+defineSlots<CollapsibleSlots>();
+
+const controller = createCollapsibleController();
 </script>
 
 <template>
-	<Collapsible v-model:open="isOpen">
+	<Collapsible
+		:controller="controller"
+		:open="open"
+		@keydown.esc="controller.close()"
+		@update:open="emit('update:open', $event)"
+	>
 		<slot />
 	</Collapsible>
 </template>

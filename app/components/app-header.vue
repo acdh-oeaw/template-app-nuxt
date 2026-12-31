@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { MenuIcon, XIcon } from "@lucide/vue";
-import { computed, ref, useTemplateRef, watch } from "vue";
+import { computed, ref, watch } from "vue";
 
 import LocaleSwitcher from "#/app/components/locale-switcher.vue";
 import MainNavigation from "#/app/components/main-navigation.vue";
@@ -41,7 +41,6 @@ const links = computed(
 );
 
 const isMenuOpen = ref(false);
-const menuButton = useTemplateRef("menu-button");
 
 function closeMenu() {
 	isMenuOpen.value = false;
@@ -53,13 +52,6 @@ function onNavigationClick(event: MouseEvent) {
 	}
 }
 
-function onEscape() {
-	if (isMenuOpen.value) {
-		closeMenu();
-		menuButton.value?.$el.focus();
-	}
-}
-
 /** Also when going back in the history. */
 watch(() => route.fullPath, closeMenu);
 </script>
@@ -67,11 +59,7 @@ watch(() => route.fullPath, closeMenu);
 <template>
 	<header class="border-b border-neutral-200 dark:border-neutral-700">
 		<!-- Not modal, because it moves the page down instead of covering it. -->
-		<Collapsible
-			v-model:open="isMenuOpen"
-			class="text-sm text-neutral-600 dark:text-neutral-400"
-			@keydown.esc="onEscape"
-		>
+		<Collapsible v-model:open="isMenuOpen" class="text-sm text-neutral-600 dark:text-neutral-400">
 			<div
 				class="container flex flex-wrap items-center gap-x-8 gap-y-3 py-4 pointer-coarse:gap-y-5"
 			>
@@ -105,7 +93,6 @@ watch(() => route.fullPath, closeMenu);
 				<LocaleSwitcher class="ms-auto" />
 
 				<CollapsibleTrigger
-					ref="menu-button"
 					class="touch-target -m-1.5 p-1.5 hover:text-neutral-950 lg:hidden dark:hover:text-white noscript:hidden"
 				>
 					<component :is="isMenuOpen ? XIcon : MenuIcon" aria-hidden="true" class="size-5" />

@@ -6,7 +6,13 @@ import {
 	NavigationMenuTrigger,
 } from "@ui-sdk/vue/navigation-menu";
 
-const { label } = defineProps<{ label: string }>();
+import type {
+	NavigationMenuDropdownProps,
+	NavigationMenuDropdownSlots,
+} from "#/app/components/ui/interfaces.ts";
+
+const { label } = defineProps<NavigationMenuDropdownProps>();
+defineSlots<NavigationMenuDropdownSlots>();
 </script>
 
 <template>

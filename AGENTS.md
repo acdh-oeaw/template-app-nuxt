@@ -15,8 +15,9 @@ tests of what it affects.
   `#/app/components/main-content.vue`
 - Each page renders its content in `<MainContent>` from `app/components/main-content.vue`, not in `<main>`,
   because it is the target of the skip link
-- Only import the component library, `@ui-sdk/vue`, in `app/components/ui/`, and wrap what the app needs there, so that the
-  library can be replaced
+- UI components in `app/components/ui/` implement the interfaces in `interfaces.ts`, so that the component library behind
+  them, `@ui-sdk/vue`, can be replaced. Only import the library there. Don't import files of the app or Nuxt APIs there, and
+  don't expose types or options of the library
 - Get all text which users see with `useTranslations()`, and add it to every locale in `i18n/messages/`
 - Only add a comment for what the code doesn't show, like a reason or a constraint. For workarounds, link to
   the upstream issue
