@@ -2,10 +2,11 @@
 import { computed } from "vue";
 
 import ColorSchemeSwitcher from "#/app/components/color-scheme-switcher.vue";
+import NavLink from "#/app/components/nav-link.vue";
 import SocialMediaLinks from "#/app/components/social-media-links.vue";
 import { useTranslations } from "#/app/composables/use-translations.ts";
 import type { NuxtLinkProps } from "#app";
-import { ClientOnly, NuxtLinkLocale } from "#components";
+import { ClientOnly } from "#components";
 
 const t = useTranslations();
 
@@ -37,12 +38,9 @@ const links = computed(
 							role="list"
 						>
 							<li v-for="(link, key) of links" :key="key">
-								<NuxtLinkLocale
-									class="touch-target -my-1 inline-block py-1 underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
-									:href="link.href"
-								>
+								<NavLink class="touch-target -my-1 inline-block py-1" :href="link.href">
 									{{ link.label }}
-								</NuxtLinkLocale>
+								</NavLink>
 							</li>
 						</ul>
 					</nav>

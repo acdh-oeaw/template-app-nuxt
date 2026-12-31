@@ -9,6 +9,32 @@ The header shows the logo and `DefaultLayout.meta.title` from the messages. The 
 [light](../public/assets/images/logo-light.svg) and for [dark](../public/assets/images/logo-dark.svg) mode. The
 copyright notice in the footer is `AppFooter.copyright`.
 
+## Navigation
+
+`links` in the [header](../app/components/app-header.vue) has the entries of the main navigation, which are of these
+[types](../app/types/navigation.ts):
+
+- `link`: a page of the app, without the locale, like `{ path: "/imprint" }`, or the url of another website, which gets an
+  icon and a text for screen readers
+- `menu`: a dropdown with links and separators
+- `separator`: a line between entries
+
+The menu "Info" is an example. When you remove it, also change the
+[tests](../e2e/tests/app/navigation.test.ts), which use it.
+
+On screens below the `lg` breakpoint, a button opens the [navigation](../app/components/mobile-navigation.vue) below the
+header, where menus are expanded in place. It is not modal, because it moves the page down and does not cover it. Without
+JavaScript, this navigation is always visible, also on large screens, because dropdowns need JavaScript.
+
+## UI components
+
+Components in [`app/components/ui/`](../app/components/ui/) don't know about the app, so they get text as props, and links
+in slots. Those with behavior, like the dropdown, use [UI SDK](https://ui-sdk.dev/docs/vue), whose components have no
+styles. Its documentation is also in `node_modules/@ui-sdk/vue/docs/`.
+
+Only this folder imports the library, which the linter checks. To use another one, change the components, but keep their
+props, slots and events. UI SDK is in beta, so its version is pinned.
+
 ## Errors
 
 Unknown urls, and errors which a page throws, render [`error.vue`](../app/error.vue) in the layout, with the

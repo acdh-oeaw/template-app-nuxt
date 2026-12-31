@@ -106,9 +106,8 @@ test.describe("screen reader", () => {
 	test("should announce color schemes and the selected one", async ({ page, nvda }) => {
 		const i18n = await createI18n(page, "en");
 
-		/** The radio buttons are the only form fields of the page. */
 		const spoken = await listen(nvda, async () => {
-			await nvda.perform(nvda.keyboardCommands.moveToNextFormField);
+			await nvda.perform(nvda.keyboardCommands.moveToNextRadioButton);
 		});
 
 		expect(spoken).toMatch(

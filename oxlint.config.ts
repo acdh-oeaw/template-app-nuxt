@@ -37,6 +37,22 @@ const config = defineConfig({
 	},
 	overrides: [
 		{
+			/** Only `app/components/ui/` depends on the component library, so that it can be replaced. */
+			files: ["app/**"],
+			excludeFiles: ["app/components/ui/**"],
+			rules: {
+				"no-restricted-imports": [
+					"error",
+					{
+						patterns: [
+							{ group: ["./**", "../**"], message: "Use a subpath import (`#/*`)." },
+							{ group: ["@ui-sdk/**"], message: "Use a component in `app/components/ui/`." },
+						],
+					},
+				],
+			},
+		},
+		{
 			/** Nuxt and tooling load these files by their default export. */
 			files: ["*.config.ts", "app/plugins/**", "config/**", "i18n/**", "server/**"],
 			rules: {
