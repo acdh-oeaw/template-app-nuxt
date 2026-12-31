@@ -45,7 +45,9 @@ Bots which fill in a hidden field get the same response as people, but nothing i
 The app can also limit each address to 5 messages in an hour. This is off by default, because with the ingress class
 `traefik` the app does not receive the addresses of clients, so all people would share one limit. To turn it on:
 
-1. Ask a sysadmin to approve the ingress class `traefik-proxy-protocol` for the app.
+1. Ask a sysadmin to approve the ingress class `traefik-proxy-protocol` for the app. The proxy in front of the cluster
+   must send the host there. Otherwise, the url responds with a 404 page of the cluster, and cert-manager gets no
+   certificate.
 2. After the approval, set it in [`.github/auto-deploy-values.yaml`](../.github/auto-deploy-values.yaml):
 
    ```yaml
@@ -53,14 +55,23 @@ The app can also limit each address to 5 messages in an hour. This is off by def
      className: "traefik-proxy-protocol"
    ```
 
-3. Set the number of proxies which add an address to the `x-forwarded-for` header. This is 1 for only Traefik, and more
-   when other proxies are in front of it:
+   When the app was already deployed with another class, delete its certificate after deploying the change, so that
+   cert-manager creates it again with the new class. Otherwise, renewals can fail, which only shows when the old
+   certificate expires. Find its name with `kubectl get certificate -n <namespace>`, and delete it with
+   `kubectl delete certificate <name> -n <namespace>`.
+
+3. Set the number of addresses which trusted proxies add to the `x-forwarded-for` header. This is 1 on the ACDH cluster,
+   although there is another proxy in front of it, because Traefik replaces the header:
 
    ```bash
    gh variable set K8S_SECRET_NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT --body 1
    ```
 
-4. Deploy, and check that the app receives the addresses of clients, and not the one of a proxy.
+   When TLS is terminated before the cluster, like for a path on `www.oeaw.ac.at`, that proxy can add another address, so
+   check the header which the app receives first.
+
+4. Deploy, check that the app receives the addresses of clients, and not the one of a proxy, and send a test message.
+   When the number is higher than the number of addresses in the header, sending fails, and the reason is in the logs.
 
 The limit is in memory, so it is separate for each instance of the app, and a restart resets it.
 

@@ -116,6 +116,19 @@ test.describe("contact page", () => {
 		expect(await getMails(token)).toHaveLength(5);
 	});
 
+	test("should not send messages when the address of the client is missing", async ({
+		request,
+	}) => {
+		const token = randomUUID();
+		/** Does not use the headers of the browser context. */
+		const response = await request.post("/api/contact", {
+			data: { name: "Ada", email: "ada@example.com", message: token },
+		});
+
+		expect(response.status()).toBe(502);
+		expect(await getMails(token)).toHaveLength(0);
+	});
+
 	test.describe("without javascript", () => {
 		test.use({ javaScriptEnabled: false });
 

@@ -2,7 +2,6 @@ import {
 	createError,
 	defineEventHandler,
 	getRequestHeader,
-	getRequestIP,
 	isNuxtError,
 	readBody,
 	sendRedirect,
@@ -51,13 +50,17 @@ async function sendMessage(event: RequestEvent, body: unknown): Promise<void> {
 		const { recipient, trustedProxyCount } = v.parse(configSchema, useRuntimeConfig().contactForm);
 
 		if (trustedProxyCount > 0) {
-			const address =
-				getForwardedAddress(
-					getRequestHeader(event, "x-forwarded-for") ?? null,
-					trustedProxyCount,
-				) ??
-				getRequestIP(event) ??
-				"unknown";
+			const address = getForwardedAddress(
+				getRequestHeader(event, "x-forwarded-for") ?? null,
+				trustedProxyCount,
+			);
+
+			/** The address of the connection is the one of a proxy, so all people would share one limit. */
+			if (address == null) {
+				throw new Error(
+					"No client address in `x-forwarded-for`, check `NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT`",
+				);
+			}
 
 			if (!rateLimiter.consume(getAddressKey(address))) {
 				throw createError({ status: 429, message: "Too many messages" });
