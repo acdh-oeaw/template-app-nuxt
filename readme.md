@@ -53,7 +53,7 @@ code, also for people.
 - [Analytics](./docs/analytics.md)
 - [Imprint](./docs/imprint.md)
 - [Optional features](./docs/integrations.md): CMS, contact form, search with Typesense, Vue Query, and
-  recipes for an external CMS and OpenAPI
+  a recipe for an external CMS
 - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions
 
 ## License
