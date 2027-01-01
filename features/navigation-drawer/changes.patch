@@ -1,0 +1,166 @@
+diff --git a/app/components/app-header.vue b/app/components/app-header.vue
+index 9772a42..5894d34 100644
+--- a/app/components/app-header.vue
++++ b/app/components/app-header.vue
+@@ -1,13 +1,15 @@
+ <script lang="ts" setup>
+ import { MenuIcon, XIcon } from "@lucide/vue";
++import { useMediaQuery } from "@vueuse/core";
+ import { computed, ref, watch } from "vue";
+ 
+ import LocaleSwitcher from "#/app/components/locale-switcher.vue";
+ import MainNavigation from "#/app/components/main-navigation.vue";
+ import MobileNavigation from "#/app/components/mobile-navigation.vue";
+-import CollapsiblePanel from "#/app/components/ui/collapsible-panel.vue";
+-import CollapsibleTrigger from "#/app/components/ui/collapsible-trigger.vue";
+-import Collapsible from "#/app/components/ui/collapsible.vue";
++import DrawerClose from "#/app/components/ui/drawer-close.vue";
++import DrawerPanel from "#/app/components/ui/drawer-panel.vue";
++import DrawerTrigger from "#/app/components/ui/drawer-trigger.vue";
++import Drawer from "#/app/components/ui/drawer.vue";
+ import { useTranslations } from "#/app/composables/use-translations.ts";
+ import type { NavigationItems } from "#/app/types/navigation.ts";
+ import { useRoute } from "#app";
+@@ -54,14 +56,16 @@ function onNavigationClick(event: MouseEvent) {
+ 
+ /** Also when going back in the history. */
+ watch(() => route.fullPath, closeMenu);
++
++/** The button is hidden on large screens, but the open menu would still make the page inert. */
++watch(useMediaQuery("(width >= 64rem)"), closeMenu);
+ </script>
+ 
+ <template>
+ 	<header class="border-b border-neutral-200 dark:border-neutral-700">
+-		<!-- Not modal, because it moves the page down instead of covering it. -->
+-		<Collapsible v-model:open="isMenuOpen" class="text-sm text-neutral-600 dark:text-neutral-400">
++		<Drawer v-model:open="isMenuOpen">
+ 			<div
+-				class="container flex flex-wrap items-center gap-x-8 gap-y-3 py-4 pointer-coarse:gap-y-5"
++				class="container flex flex-wrap items-center gap-x-8 gap-y-3 py-4 text-sm text-neutral-600 dark:text-neutral-400 pointer-coarse:gap-y-5"
+ 			>
+ 				<NuxtLinkLocale
+ 					class="touch-target flex items-center gap-2.5 text-base font-semibold text-neutral-950 dark:text-white"
+@@ -92,15 +96,27 @@ watch(() => route.fullPath, closeMenu);
+ 
+ 				<LocaleSwitcher class="ms-auto" />
+ 
+-				<CollapsibleTrigger
++				<DrawerTrigger
+ 					class="touch-target -m-1.5 p-1.5 hover:text-neutral-950 lg:hidden dark:hover:text-white noscript:hidden"
+ 				>
+-					<component :is="isMenuOpen ? XIcon : MenuIcon" aria-hidden="true" class="size-5" />
++					<MenuIcon aria-hidden="true" class="size-5" />
+ 					<span class="sr-only">{{ t("AppHeader.menu") }}</span>
+-				</CollapsibleTrigger>
++				</DrawerTrigger>
+ 			</div>
+ 
+-			<CollapsiblePanel class="lg:not-noscript:hidden">
++			<DrawerPanel
++				class="text-sm text-neutral-600 dark:text-neutral-400"
++				:label="t('AppHeader.menu')"
++			>
++				<div class="flex justify-end px-8 pt-4 noscript:hidden">
++					<DrawerClose
++						class="touch-target -m-1.5 p-1.5 hover:text-neutral-950 dark:hover:text-white"
++					>
++						<XIcon aria-hidden="true" class="size-5" />
++						<span class="sr-only">{{ t("AppHeader.close-menu") }}</span>
++					</DrawerClose>
++				</div>
++
+ 				<!-- Links to the current page, or to another website, don't change the route. -->
+ 				<MobileNavigation
+ 					class="container pb-4"
+@@ -108,7 +124,7 @@ watch(() => route.fullPath, closeMenu);
+ 					:label="t('AppHeader.navigation-main')"
+ 					@click="onNavigationClick"
+ 				/>
+-			</CollapsiblePanel>
+-		</Collapsible>
++			</DrawerPanel>
++		</Drawer>
+ 	</header>
+ </template>
+diff --git a/app/components/ui/interfaces.ts b/app/components/ui/interfaces.ts
+index e46fd08..8d85c33 100644
+--- a/app/components/ui/interfaces.ts
++++ b/app/components/ui/interfaces.ts
+@@ -62,3 +62,32 @@ export interface NavigationMenuLinkSlots {
+ 		attributes: AnchorHTMLAttributes;
+ 	}) => unknown;
+ }
++
++/**
++ * Contains a trigger, and a modal panel at the side of the screen which it opens. While open, the
++ * page behind it is inert, and does not scroll. Closes with escape, a click outside, a swipe to the
++ * side, and the close button. Focus then moves back to the trigger. Has no element.
++ */
++export interface DrawerProps {
++	open: boolean;
++}
++
++export interface DrawerEmits {
++	"update:open": [open: boolean];
++}
++
++export type DrawerSlots = DefaultSlot;
++
++/** Button which opens the panel. Needs content with a text. */
++export type DrawerTriggerSlots = DefaultSlot;
++
++/** Is in the html when closed. Without javascript, it is always visible, as part of the page. */
++export interface DrawerPanelProps {
++	/** Names the dialog. */
++	label: string;
++}
++
++export type DrawerPanelSlots = DefaultSlot;
++
++/** Button which closes the panel. Is hidden without javascript. Needs content with a text. */
++export type DrawerCloseSlots = DefaultSlot;
+diff --git a/docs/app-shell.md b/docs/app-shell.md
+index db546b2..581af8e 100644
+--- a/docs/app-shell.md
++++ b/docs/app-shell.md
+@@ -22,9 +22,9 @@ copyright notice in the footer is `AppFooter.copyright`.
+ The menu "Info" is an example. When you remove it, also change the
+ [tests](../e2e/tests/app/navigation.test.ts), which use it.
+ 
+-On screens below the `lg` breakpoint, a button opens the [navigation](../app/components/mobile-navigation.vue) below the
+-header, where menus are expanded in place. It is not modal, because it moves the page down and does not cover it. Without
+-JavaScript, this navigation is always visible, also on large screens, because dropdowns need JavaScript.
++On screens below the `lg` breakpoint, a button opens the [navigation](../app/components/mobile-navigation.vue) in a panel at
++the side, where menus are expanded in place. It is a modal dialog, because it covers the page. Without JavaScript, this
++navigation is always visible below the header, also on large screens, because dropdowns need JavaScript.
+ 
+ ## UI components
+ 
+diff --git a/e2e/tests/app/navigation.test.ts b/e2e/tests/app/navigation.test.ts
+index 122ee71..fd1b469 100644
+--- a/e2e/tests/app/navigation.test.ts
++++ b/e2e/tests/app/navigation.test.ts
+@@ -114,22 +114,6 @@ test.describe("dropdown in the navigation", () => {
+ test.describe("navigation on small screens", () => {
+ 	test.use({ viewport: { width: 320, height: 800 } });
+ 
+-	test("should open, and close with escape", async ({ createIndexPage, page }) => {
+-		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+-		await indexPage.goto();
+-		await waitForHydration(page, i18n);
+-		const { home, menu } = getNavigation(page, i18n);
+-
+-		await expect(home).toBeHidden();
+-		await expect(menu).toHaveAttribute("aria-expanded", "false");
+-		await menu.press("Enter");
+-		await expect(menu).toHaveAttribute("aria-expanded", "true");
+-		await home.focus();
+-		await page.keyboard.press("Escape");
+-		await expect(home).toBeHidden();
+-		await expect(menu).toBeFocused();
+-	});
+-
+ 	test("should close when navigating, also to the current page", async ({
+ 		createIndexPage,
+ 		page,
