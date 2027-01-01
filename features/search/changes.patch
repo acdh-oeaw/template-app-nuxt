@@ -1,0 +1,203 @@
+diff --git a/.env.local.example b/.env.local.example
+index 5fe8299..7010ea3 100644
+--- a/.env.local.example
++++ b/.env.local.example
+@@ -31,6 +31,17 @@ NUXT_PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
+ # OTEL_EXPORTER_OTLP_ENDPOINT="http://localhost:4318"
+ # OTEL_SERVICE_NAME="template-app-nuxt"
+ 
++# =================================================================================================
++# search
++# =================================================================================================
++
++# the server in `compose.yaml`, see `docs/search.md`.
++NUXT_TYPESENSE_URL="http://localhost:8108"
++NUXT_TYPESENSE_COLLECTION="template-app-nuxt"
++NUXT_TYPESENSE_API_KEY="local-development"
++# only for `pnpm run search:index`
++TYPESENSE_INDEX_API_KEY="local-development"
++
+ # =================================================================================================
+ # end-to-end tests
+ # =================================================================================================
+diff --git a/app/components/app-header.vue b/app/components/app-header.vue
+index c3f65b3..946a892 100644
+--- a/app/components/app-header.vue
++++ b/app/components/app-header.vue
+@@ -20,6 +20,7 @@ const links = computed(
+ 	() =>
+ 		({
+ 			home: { type: "link", href: { path: "/" }, label: t("AppHeader.links.home") },
++			search: { type: "link", href: { path: "/search" }, label: t("AppHeader.links.search") },
+ 			info: {
+ 				type: "menu",
+ 				label: t("AppHeader.links.info"),
+diff --git a/compose.yaml b/compose.yaml
+index af9af16..28861a1 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -7,3 +7,14 @@ services:
+     ports:
+       - "127.0.0.1:4318:4318"
+       - "127.0.0.1:16686:16686"
++
++  typesense:
++    image: typesense/typesense:30.2
++    command: --data-dir /data --api-key local-development
++    ports:
++      - "127.0.0.1:8108:8108"
++    volumes:
++      - typesense:/data
++
++volumes:
++  typesense:
+diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
+index b596179..f9d38b4 100644
+--- a/e2e/docker/compose.yaml
++++ b/e2e/docker/compose.yaml
+@@ -22,9 +22,18 @@ services:
+       NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION:
+       NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL:
+       NUXT_PUBLIC_APP_SERVICE_ID:
++      E2E_TYPESENSE_URL: http://typesense:8108
++    depends_on:
++      - typesense
+     volumes:
+       - ../..:/source:ro
+       - ../snapshots:/snapshots
+       - ../../playwright-report:/playwright-report
+       - ../../test-results:/test-results
+     entrypoint: ["sh", "/source/e2e/docker/run.sh"]
++
++  typesense:
++    image: typesense/typesense:30.2
++    command: --data-dir /data --api-key local-development
++    tmpfs:
++      - /data
+diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
+index 19f0de4..5b74f49 100644
+--- a/e2e/lib/environment.ts
++++ b/e2e/lib/environment.ts
+@@ -65,4 +65,9 @@ Object.assign(process.env, {
+ 	NUXT_PUBLIC_APP_MATOMO_ID: "1",
+ 	OTEL_EXPORTER_OTLP_ENDPOINT: `http://localhost:${String(standInPort)}`,
+ 	OTEL_SERVICE_NAME: "e2e",
++	NUXT_TYPESENSE_API_KEY: "local-development",
++	/** Separate from the collection for local development. */
++	NUXT_TYPESENSE_COLLECTION: "e2e",
++	NUXT_TYPESENSE_URL: process.env.E2E_TYPESENSE_URL ?? "http://localhost:8108",
++	TYPESENSE_INDEX_API_KEY: "local-development",
+ });
+diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
+index 2bab34d..ce18772 100644
+--- a/e2e/lib/pages.ts
++++ b/e2e/lib/pages.ts
+@@ -5,4 +5,5 @@
+ export const pages: Record<string, { pathname: string; search?: string }> = {
+ 	index: { pathname: "" },
+ 	imprint: { pathname: "/imprint" },
++	search: { pathname: "/search", search: "?q=bridge" },
+ };
+diff --git a/e2e/playwright.config.ts b/e2e/playwright.config.ts
+index 5f8b039..b48f8c8 100644
+--- a/e2e/playwright.config.ts
++++ b/e2e/playwright.config.ts
+@@ -7,6 +7,7 @@ import { baseUrl, isPortPinned } from "#/e2e/lib/environment.ts";
+ 
+ export default defineConfig({
+ 	testDir: "../e2e",
++	globalSetup: "./lib/search.ts",
+ 	snapshotDir: "../e2e/snapshots",
+ 	updateSnapshots: "none",
+ 	fullyParallel: true,
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index 431c0e5..bf59917 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -111,6 +111,11 @@ export default defineNuxtConfig({
+ 	runtimeConfig: {
+ 		/** Also sent to the browser. */
+ 		public: {},
++		typesense: {
++			apiKey: "",
++			collection: "",
++			url: "",
++		},
+ 	},
+ 	routeRules: {
+ 		"/**": {
+diff --git a/readme.md b/readme.md
+index d25faca..dd0ea9a 100644
+--- a/readme.md
++++ b/readme.md
+@@ -49,6 +49,7 @@ code, also for people.
+ - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
+   checks, the Docker image, and static hosting
+ - [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
++- [Search](./docs/search.md): Typesense, and how to index documents
+ - [Tracing](./docs/tracing.md): OpenTelemetry traces
+ - [Analytics](./docs/analytics.md)
+ - [Imprint](./docs/imprint.md)
+diff --git a/scripts/test-e2e-docker.ts b/scripts/test-e2e-docker.ts
+index 2878c0d..c9cb624 100644
+--- a/scripts/test-e2e-docker.ts
++++ b/scripts/test-e2e-docker.ts
+@@ -1,4 +1,5 @@
+ import { execFileSync, spawnSync } from "node:child_process";
++import { createHash } from "node:crypto";
+ import { mkdirSync } from "node:fs";
+ import { join } from "node:path";
+ import { fileURLToPath } from "node:url";
+@@ -20,10 +21,15 @@ for (const directory of ["e2e/snapshots", "playwright-report", "test-results"])
+ 	mkdirSync(join(projectRoot, directory), { recursive: true });
+ }
+ 
++/** Different for each checkout, so that stopping the services does not stop those of another one. */
++const project = `e2e-${createHash("sha256").update(projectRoot).digest("hex").slice(0, 8)}`;
++
+ const result = spawnSync(
+ 	"docker",
+ 	[
+ 		"compose",
++		"--project-name",
++		project,
+ 		"--file",
+ 		"e2e/docker/compose.yaml",
+ 		"run",
+@@ -45,6 +51,12 @@ const result = spawnSync(
+ 		},
+ 	},
+ );
++/** `--rm` only removes the container of the tests. */
++spawnSync(
++	"docker",
++	["compose", "--project-name", project, "--file", "e2e/docker/compose.yaml", "down"],
++	{ cwd: projectRoot, stdio: "inherit" },
++);
+ if (result.error) {
+ 	throw result.error;
+ }
+diff --git a/server/utils/sanitize.ts b/server/utils/sanitize.ts
+index 89debb7..f36b501 100644
+--- a/server/utils/sanitize.ts
++++ b/server/utils/sanitize.ts
+@@ -10,6 +10,7 @@ const redactedNames = new Set([
+ 	"set-cookie",
+ 	"token",
+ 	"x-api-key",
++	"x-typesense-api-key",
+ ]);
+ 
+ const censor = "[redacted]";
+diff --git a/tests/log.test.ts b/tests/log.test.ts
+index c512af5..961b348 100644
+--- a/tests/log.test.ts
++++ b/tests/log.test.ts
+@@ -46,6 +46,7 @@ void test("redacts credentials at any depth", () => {
+ 		password: "secret",
+ 		token: "secret",
+ 		"x-api-key": "secret",
++		"X-TYPESENSE-API-KEY": "secret",
+ 	};
+ 	const record = log({
+ 		...credentials,

@@ -1,5 +1,6 @@
 {
 	"AppFooter": {
+		"copyright": "© {year} ACDH",
 		"links": {
 			"imprint": "Imprint"
 		},
@@ -7,23 +8,27 @@
 	},
 	"AppHeader": {
 		"links": {
-			"home": "Home"
+			"home": "Home",
+			"imprint": "Imprint",
+			"info": "Info",
+			"publisher": "ACDH website"
 		},
+		"menu": "Menu",
 		"navigation-main": "Main"
 	},
-	"ColorSchemeToggle": {
-		"change-color-scheme": "Change color scheme",
+	"ColorSchemeSwitcher": {
 		"color-schemes": {
 			"dark": "Dark",
 			"light": "Light",
 			"system": "System"
-		}
+		},
+		"label": "Color scheme"
 	},
 	"DefaultLayout": {
 		"meta": {
 			"description": "ACDH App",
-			"title": "ACDH App",
-			"twitter": "{'@acdh_oeaw'}"
+			"publisher": "Austrian Centre for Digital Humanities",
+			"title": "ACDH App"
 		},
 		"skip-to-main-content": "Skip to main content"
 	},
@@ -44,24 +49,39 @@
 		"title": "Imprint"
 	},
 	"IndexPage": {
+		"introduction": "This is the template for ACDH apps. Replace this text with a short introduction to your project.",
 		"meta": {
 			"title": "Home"
 		},
 		"title": "Home"
 	},
 	"LocaleSwitcher": {
-		"current-locale": "Current language: {locale}",
-		"switch-locale": "Switch language to {locale}"
+		"label": "Language"
 	},
 	"Manifest": {
 		"description": "ACDH App",
 		"name": "ACDH App",
 		"short-name": "ACDH App"
 	},
+	"NavLink": {
+		"external": "(external link)"
+	},
 	"NotFoundPage": {
 		"meta": {
 			"title": "Page not found"
 		},
 		"title": "Page not found"
+	},
+	"SocialMediaLinks": {
+		"label": "Social media of {name}",
+		"links": {
+			"bluesky": "Bluesky",
+			"github": "GitHub",
+			"instagram": "Instagram",
+			"linkedin": "LinkedIn",
+			"mastodon": "Mastodon",
+			"website": "Website",
+			"youtube": "YouTube"
+		}
 	}
 }

@@ -13,8 +13,15 @@ export default defineConfig({
 	forbidOnly: isCI,
 	retries: isCI ? 2 : 0,
 	maxFailures: 10,
+	/** Need a screen reader, see `screen-reader.config.ts`. */
+	testIgnore: "screen-reader/**",
 	workers: isCI ? 1 : undefined,
 	reporter: isCI ? [["github"], ["html", { open: "never" }]] : [["html"]],
+	expect: {
+		toHaveScreenshot: {
+			stylePath: join(import.meta.dirname, "lib", "snapshots.css"),
+		},
+	},
 	use: {
 		baseURL: baseUrl,
 		screenshot: "on-first-failure",

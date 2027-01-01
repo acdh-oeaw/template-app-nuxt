@@ -1,9 +1,7 @@
 <script lang="ts" setup>
-import { computed } from "vue";
-
 import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
-import { type Locale, locales } from "#/app/config/i18n.config.ts";
+import { files as locales } from "#/app/config/i18n.config.ts";
 import { useRoute } from "#app";
 import { NuxtLink } from "#components";
 import { useSwitchLocalePath } from "#imports";
@@ -12,40 +10,24 @@ const currentLocale = useLocale();
 const t = useTranslations();
 const switchLocalePath = useSwitchLocalePath();
 const route = useRoute();
-
-const names = computed(() => {
-	const names = {} as Record<Locale, Intl.DisplayNames>;
-
-	for (const locale of locales) {
-		names[locale] = new Intl.DisplayNames(locale, { type: "language" });
-	}
-
-	return names;
-});
 </script>
 
 <template>
-	<div class="flex items-center gap-2">
-		<template v-for="(locale, index) of locales" :key="locale">
-			<span v-if="index !== 0" aria-hidden="true">|</span>
-
-			<NuxtLink
-				v-if="locale !== currentLocale"
-				:href="{ path: switchLocalePath(locale), query: route.query }"
-				:hreflang="locale"
-			>
-				<span class="sr-only">
-					{{ t("LocaleSwitcher.switch-locale", { locale: names[currentLocale].of(locale) }) }}
-					<span :lang="locale"> ({{ names[locale].of(locale) }})</span>
-				</span>
-				<span aria-hidden="true">{{ locale.toUpperCase() }}</span>
-			</NuxtLink>
-			<span v-else>
-				<span class="sr-only">
-					{{ t("LocaleSwitcher.current-locale", { locale: names[locale].of(locale) }) }}
-				</span>
-				<span aria-hidden="true">{{ locale.toUpperCase() }}</span>
-			</span>
-		</template>
-	</div>
+	<nav :aria-label="t('LocaleSwitcher.label')">
+		<ul class="flex items-center gap-3 pointer-coarse:gap-6.5" role="list">
+			<li v-for="{ code, name } of locales" :key="code">
+				<!-- The current locale is a link as well, so the focused element is kept when switching. -->
+				<NuxtLink
+					:aria-current="code === currentLocale ? 'page' : undefined"
+					class="touch-target -mx-1.5 -my-1 inline-block px-1.5 py-1 underline-offset-4 hover:text-neutral-950 dark:hover:text-white aria-current-page:text-neutral-950 aria-current-page:underline dark:aria-current-page:text-white"
+					:href="{ path: switchLocalePath(code), query: route.query }"
+					:hreflang="code"
+					:lang="code"
+				>
+					<!-- The visible text is part of the accessible name, so it works with voice control. -->
+					{{ code.toUpperCase() }} <span class="sr-only">{{ name }}</span>
+				</NuxtLink>
+			</li>
+		</ul>
+	</nav>
 </template>

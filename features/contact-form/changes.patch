@@ -1,0 +1,233 @@
+diff --git a/.env.local.example b/.env.local.example
+index 5fe8299..821ae1e 100644
+--- a/.env.local.example
++++ b/.env.local.example
+@@ -23,6 +23,16 @@ NUXT_PUBLIC_APP_BOTS="disabled"
+ NUXT_PUBLIC_APP_MATOMO_BASE_URL="https://matomo.acdh.oeaw.ac.at"
+ # NUXT_PUBLIC_APP_MATOMO_ID=
+ 
++# =================================================================================================
++# contact form
++# =================================================================================================
++
++# mailpit, see `docs/contact-form.md`.
++NUXT_CONTACT_FORM_RECIPIENT="contact@example.com"
++NUXT_EMAIL_FROM="noreply@example.com"
++NUXT_EMAIL_SMTP_HOST="localhost"
++NUXT_EMAIL_SMTP_PORT="1025"
++
+ # =================================================================================================
+ # opentelemetry
+ # =================================================================================================
+diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
+index d33f0dc..f74e3c9 100644
+--- a/app/components/app-footer.vue
++++ b/app/components/app-footer.vue
+@@ -14,6 +14,7 @@ const year = new Date().getFullYear();
+ const links = computed(
+ 	() =>
+ 		({
++			contact: { href: { path: "/contact" }, label: t("AppFooter.links.contact") },
+ 			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
+ 		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
+ );
+diff --git a/compose.yaml b/compose.yaml
+index af9af16..efe3e7c 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -2,6 +2,12 @@
+ name: template-app-nuxt
+ 
+ services:
++  mailpit:
++    image: axllent/mailpit:v1.35.1
++    ports:
++      - "127.0.0.1:1025:1025"
++      - "127.0.0.1:8025:8025"
++
+   jaeger:
+     image: jaegertracing/jaeger:2.23.0
+     ports:
+diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
+index 19f0de4..6b38e94 100644
+--- a/e2e/lib/environment.ts
++++ b/e2e/lib/environment.ts
+@@ -31,13 +31,21 @@ async function isFree(port: number): Promise<boolean> {
+ 	}
+ }
+ 
+-/** Finds a free port for the app, where the next port is free as well, for the stand-in server. */
++/**
++ * Finds a free port for the app, where the next two ports are free as well, for the stand-in
++ * servers.
++ */
+ async function findFreePort(): Promise<number> {
+ 	for (;;) {
+ 		const server = await listen(0);
+ 		const address = server.address();
+ 		server.close();
+-		if (address != null && typeof address === "object" && (await isFree(address.port + 1))) {
++		if (
++			address != null &&
++			typeof address === "object" &&
++			(await isFree(address.port + 1)) &&
++			(await isFree(address.port + 2))
++		) {
+ 			return address.port;
+ 		}
+ 	}
+@@ -48,16 +56,24 @@ export const isPortPinned = Boolean(process.env.E2E_PORT);
+ 
+ export const port = isPortPinned ? Number(process.env.E2E_PORT) : await findFreePort();
+ 
+-if (!Number.isInteger(port) || port < 1 || port > 65_534) {
+-	throw new Error("E2E_PORT must be an integer between 1 and 65534.");
++if (!Number.isInteger(port) || port < 1 || port > 65_533) {
++	throw new Error("E2E_PORT must be an integer between 1 and 65533.");
+ }
+ 
+ export const standInPort = port + 1;
++export const mailPort = port + 2;
+ export const baseUrl = `http://localhost:${String(port)}`;
+ 
+ /** Test workers and the web server inherit these, so the build and the tests use the same settings. */
+ Object.assign(process.env, {
+ 	E2E_PORT: String(port),
++	NUXT_CONTACT_FORM_RECIPIENT: "contact@example.com",
++	NUXT_CONTACT_FORM_TRUSTED_PROXY_COUNT: "1",
++	NUXT_EMAIL_FROM: "noreply@example.com",
++	NUXT_EMAIL_SMTP_HOST: "localhost",
++	NUXT_EMAIL_SMTP_PASSWORD: "",
++	NUXT_EMAIL_SMTP_PORT: String(mailPort),
++	NUXT_EMAIL_SMTP_USERNAME: "",
+ 	NUXT_PUBLIC_APP_BASE_URL: baseUrl,
+ 	NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
+ 	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
+diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
+index 2bab34d..1f65034 100644
+--- a/e2e/lib/pages.ts
++++ b/e2e/lib/pages.ts
+@@ -4,5 +4,6 @@
+  */
+ export const pages: Record<string, { pathname: string; search?: string }> = {
+ 	index: { pathname: "" },
++	contact: { pathname: "/contact" },
+ 	imprint: { pathname: "/imprint" },
+ };
+diff --git a/e2e/lib/stand-in-server.ts b/e2e/lib/stand-in-server.ts
+index 9ab5068..a2dec70 100644
+--- a/e2e/lib/stand-in-server.ts
++++ b/e2e/lib/stand-in-server.ts
+@@ -1,5 +1,7 @@
+ import { createServer } from "node:http";
+ 
++import { mails } from "#/e2e/lib/mail-server.ts";
++
+ /** With elements which the app styles, like headings and links. */
+ const imprints: Record<string, string> = {
+ 	de: `<h2>Offenlegung</h2>
+@@ -20,6 +22,7 @@ const traces: Array<Buffer> = [];
+  *   the commands of the app stay in `window._paq`, where the tests read them.
+  * - The imprint service, which responds to `/<service id>?locale=<locale>`.
+  * - The OpenTelemetry collector, which returns the traces it received, so tests can read them.
++ * - The inbox of the mail server, which returns the mails it received.
+  *
+  * It is a server and not a Playwright route, because the app requests the imprint on the server,
+  * and every page loads the tracker, so every test would need the route, and setting a route
+@@ -46,6 +49,8 @@ export const standInServer = createServer((request, response) => {
+ 		response
+ 			.writeHead(200, { "content-type": "application/octet-stream" })
+ 			.end(Buffer.concat(traces));
++	} else if (pathname === "/mails") {
++		response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(mails));
+ 	} else if (imprint != null) {
+ 		response.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(imprint);
+ 	} else {
+diff --git a/e2e/lib/start-server.ts b/e2e/lib/start-server.ts
+index 425cf03..6e39a79 100644
+--- a/e2e/lib/start-server.ts
++++ b/e2e/lib/start-server.ts
+@@ -3,7 +3,8 @@ import { once } from "node:events";
+ import { join } from "node:path";
+ import { pathToFileURL } from "node:url";
+ 
+-import { baseUrl, isPortPinned, port, standInPort } from "#/e2e/lib/environment.ts";
++import { baseUrl, isPortPinned, mailPort, port, standInPort } from "#/e2e/lib/environment.ts";
++import { mailServer } from "#/e2e/lib/mail-server.ts";
+ import { standInServer } from "#/e2e/lib/stand-in-server.ts";
+ 
+ if (!isPortPinned) {
+@@ -21,6 +22,10 @@ await once(standInServer, "listening");
+ /** Do not keep the process running when the app shuts down. */
+ standInServer.unref();
+ 
++mailServer.listen(mailPort);
++await once(mailServer.server, "listening");
++mailServer.server.unref();
++
+ /** The `e2e` environment in `nuxt.config.ts` sets separate build directories. */
+ execFileSync("pnpm", ["run", "build", "--envName", "e2e"], { cwd: projectRoot, stdio: "inherit" });
+ 
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index 431c0e5..aa079da 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -109,6 +109,22 @@ export default defineNuxtConfig({
+ 	},
+ 	/** Defaults of what `NUXT_*` variables set when the server starts. */
+ 	runtimeConfig: {
++		contactForm: {
++			recipient: "",
++			/**
++			 * Proxies in front of the app, which add the address of the client to `x-forwarded-for`. With
++			 * 0, messages are not limited, because the app only knows the address of the ingress.
++			 */
++			trustedProxyCount: "0",
++		},
++		/** The smtp server of the ÖAW accepts mails from the ACDH cluster without credentials. */
++		email: {
++			from: "noreply@oeaw.ac.at",
++			smtpHost: "smtp.oeaw.ac.at",
++			smtpPassword: "",
++			smtpPort: "587",
++			smtpUsername: "",
++		},
+ 		/** Also sent to the browser. */
+ 		public: {},
+ 	},
+diff --git a/readme.md b/readme.md
+index bdaff1c..cfc2b2c 100644
+--- a/readme.md
++++ b/readme.md
+@@ -46,6 +46,7 @@ code, also for people.
+   media links
+ - [Testing](./docs/testing.md): end-to-end and visual tests
+ - [Internationalization](./docs/i18n.md): adding locales, and apps in one language
++- [Contact form](./docs/contact-form.md): mail server, recipient and spam protection
+ - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
+   checks, the Docker image, and static hosting
+ - [Logging](./docs/logging.md): the logger, credentials, and logs of deployments
+diff --git a/server/utils/sanitize.ts b/server/utils/sanitize.ts
+index 89debb7..3e946f8 100644
+--- a/server/utils/sanitize.ts
++++ b/server/utils/sanitize.ts
+@@ -8,6 +8,7 @@ const redactedNames = new Set([
+ 	"cookie",
+ 	"password",
+ 	"set-cookie",
++	"smtppassword",
+ 	"token",
+ 	"x-api-key",
+ ]);
+diff --git a/tests/log.test.ts b/tests/log.test.ts
+index c512af5..7c12f6f 100644
+--- a/tests/log.test.ts
++++ b/tests/log.test.ts
+@@ -44,6 +44,7 @@ void test("redacts credentials at any depth", () => {
+ 		apiKey: "secret",
+ 		cookie: "secret",
+ 		password: "secret",
++		smtpPassword: "secret",
+ 		token: "secret",
+ 		"x-api-key": "secret",
+ 	};

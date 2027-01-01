@@ -58,6 +58,8 @@ test.describe("i18n", () => {
 		const i18n = await createI18n("de");
 		const response = await page.goto("/de/unknown");
 		expect(response?.status()).toBe(404);
+		// oxlint-disable-next-line playwright/no-raw-locators
+		await expect(page.locator("html")).toHaveAttribute("lang", "de");
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
 		/** The error page renders inside the default layout. */
 		await expect(
@@ -78,9 +80,7 @@ test.describe("i18n", () => {
 			[i18nDe.t("ImprintPage.meta.title"), i18nDe.t("DefaultLayout.meta.title")].join(" | "),
 		);
 
-		await page
-			.getByRole("link", { name: i18nDe.t("LocaleSwitcher.switch-locale", { locale: "Englisch" }) })
-			.click();
+		await page.getByRole("link", { name: "EN English" }).click();
 
 		const i18nEn = await createI18n("en");
 
@@ -88,6 +88,40 @@ test.describe("i18n", () => {
 		await expect(page.getByRole("heading", { name: i18nEn.t("ImprintPage.title") })).toBeVisible();
 		await expect(page).toHaveTitle(
 			[i18nEn.t("ImprintPage.meta.title"), i18nEn.t("DefaultLayout.meta.title")].join(" | "),
+		);
+	});
+
+	test("should mark current locale, and keep focus when switching locale", async ({
+		createI18n,
+		createIndexPage,
+		page,
+	}) => {
+		const { indexPage, i18n: i18nEn } = await createIndexPage("en");
+		await indexPage.goto();
+		/** Only rendered after the page has hydrated. */
+		await expect(
+			page.getByRole("radio", { name: i18nEn.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
+
+		const switcherEn = page.getByRole("navigation", { name: i18nEn.t("LocaleSwitcher.label") });
+		await expect(switcherEn.getByRole("link", { name: "EN English" })).toHaveAttribute(
+			"aria-current",
+			"page",
+		);
+		const link = switcherEn.getByRole("link", { name: "DE Deutsch" });
+		await expect(link).not.toHaveAttribute("aria-current");
+		await link.press("Enter");
+
+		const i18nDe = await createI18n("de");
+		await expect(page).toHaveURL("/de");
+		await expect(page.getByRole("heading", { name: i18nDe.t("IndexPage.title") })).toBeVisible();
+
+		const switcherDe = page.getByRole("navigation", { name: i18nDe.t("LocaleSwitcher.label") });
+		const currentLink = switcherDe.getByRole("link", { name: "DE Deutsch" });
+		await expect(currentLink).toBeFocused();
+		await expect(currentLink).toHaveAttribute("aria-current", "page");
+		await expect(switcherDe.getByRole("link", { name: "EN English" })).not.toHaveAttribute(
+			"aria-current",
 		);
 	});
 

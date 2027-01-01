@@ -1,0 +1,260 @@
+diff --git a/.dockerignore b/.dockerignore
+index 0eb560c..a15d020 100644
+--- a/.dockerignore
++++ b/.dockerignore
+@@ -6,6 +6,7 @@
+ !patches/
+ !public/
+ !server/
++!shared/
+ 
+ # `tailwindcss` v4 skips paths listed in `.gitignore` (e.g. `.nuxt/`) when scanning for class names.
+ !.gitignore
+diff --git a/.github/workflows/screen-reader.yaml b/.github/workflows/screen-reader.yaml
+index 21395eb..a1a5c48 100644
+--- a/.github/workflows/screen-reader.yaml
++++ b/.github/workflows/screen-reader.yaml
+@@ -15,6 +15,8 @@ on:
+     branches:
+       - main
+       - development
++    paths-ignore:
++      - "content/**"
+   workflow_dispatch:
+ 
+ permissions:
+diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
+index d1537fa..185e011 100644
+--- a/.github/workflows/validate.yaml
++++ b/.github/workflows/validate.yaml
+@@ -13,6 +13,9 @@ on:
+     branches:
+       - main
+       - development
++    # the deployed app reads content from github, so publishing needs no deployment.
++    paths-ignore:
++      - "content/**"
+   workflow_dispatch:
+     inputs:
+       update-snapshots:
+@@ -95,6 +98,9 @@ jobs:
+       - name: Typecheck
+         run: pnpm run types:check
+ 
++      - name: Check content
++        run: pnpm run content:check
++
+       - name: Test
+         run: pnpm run test
+ 
+diff --git a/.gitignore b/.gitignore
+index 87d3675..778ffa9 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -28,6 +28,9 @@ dist
+ .nitro/
+ .output/
+ 
++# drafts of the cms in local development
++/.cms/
++
+ # playwright
+ /.e2e/
+ /blob-report/
+diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
+index 0f0ffd7..628ac66 100644
+--- a/app/components/app-footer.vue
++++ b/app/components/app-footer.vue
+@@ -16,6 +16,7 @@ const links = computed(
+ 	() =>
+ 		({
+ 			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
++			news: { href: { path: "/news" }, label: t("AppFooter.links.news") },
+ 		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
+ );
+ </script>
+diff --git a/config/site-metadata.ts b/config/site-metadata.ts
+index 4c0c0d8..b599c00 100644
+--- a/config/site-metadata.ts
++++ b/config/site-metadata.ts
+@@ -27,7 +27,6 @@ export default function siteMetadata({ baseUrl, bots, dynamicSitemapPaths }: Opt
+ 			addPrerenderRoutes([
+ 				"/manifest.webmanifest",
+ 				"/robots.txt",
+-				"/sitemap.xml",
+ 				...locales.map((locale) => `/${locale}/opengraph-image.png`),
+ 			]);
+ 
+diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
+index 19f0de4..24c0d5a 100644
+--- a/e2e/lib/environment.ts
++++ b/e2e/lib/environment.ts
+@@ -59,6 +59,14 @@ export const baseUrl = `http://localhost:${String(port)}`;
+ Object.assign(process.env, {
+ 	E2E_PORT: String(port),
+ 	NUXT_PUBLIC_APP_BASE_URL: baseUrl,
++	NUXT_CMS_DIRECTORY: ".e2e/cms",
++	NUXT_CMS_EDITORS: "editor",
++	NUXT_CMS_GITHUB_API_URL: `http://localhost:${String(standInPort)}`,
++	NUXT_CMS_GITHUB_CLIENT_ID: "e2e",
++	NUXT_CMS_GITHUB_CLIENT_SECRET: "e2e",
++	NUXT_CMS_GITHUB_REPOSITORY: "",
++	NUXT_CMS_GITHUB_URL: `http://localhost:${String(standInPort)}`,
++	NUXT_CMS_SESSION_SECRET: "only-for-end-to-end-tests-not-a-secret",
+ 	NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION: "e2e-google-site-verification",
+ 	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
+ 	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
+diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
+index 2bab34d..c02673d 100644
+--- a/e2e/lib/pages.ts
++++ b/e2e/lib/pages.ts
+@@ -3,6 +3,8 @@
+  * used for the latter, for pages which show more with search params.
+  */
+ export const pages: Record<string, { pathname: string; search?: string }> = {
++	news: { pathname: "/news" },
++	"news-entry": { pathname: "/news/welcome" },
+ 	index: { pathname: "" },
+ 	imprint: { pathname: "/imprint" },
+ };
+diff --git a/e2e/lib/stand-in-server.ts b/e2e/lib/stand-in-server.ts
+index 9ab5068..2c28da8 100644
+--- a/e2e/lib/stand-in-server.ts
++++ b/e2e/lib/stand-in-server.ts
+@@ -19,6 +19,7 @@ const traces: Array<Buffer> = [];
+  * - The Matomo server, so tests never send page views to a real one. Its `matomo.js` is empty, so
+  *   the commands of the app stay in `window._paq`, where the tests read them.
+  * - The imprint service, which responds to `/<service id>?locale=<locale>`.
++ * - The sign-in with GitHub for the cms, which signs in as `editor` without asking.
+  * - The OpenTelemetry collector, which returns the traces it received, so tests can read them.
+  *
+  * It is a server and not a Playwright route, because the app requests the imprint on the server,
+@@ -35,6 +36,19 @@ export const standInServer = createServer((request, response) => {
+ 		response.writeHead(200, { "content-type": "text/javascript" }).end();
+ 	} else if (pathname === "/matomo.php") {
+ 		response.writeHead(204).end();
++	} else if (pathname === "/login/oauth/authorize") {
++		const callback = new URL(searchParams.get("redirect_uri") ?? "");
++		callback.searchParams.set("code", "e2e");
++		callback.searchParams.set("state", searchParams.get("state") ?? "");
++		response.writeHead(302, { location: String(callback) }).end();
++	} else if (pathname === "/login/oauth/access_token") {
++		response
++			.writeHead(200, { "content-type": "application/json" })
++			.end(JSON.stringify({ access_token: "e2e" }));
++	} else if (pathname === "/user") {
++		response
++			.writeHead(200, { "content-type": "application/json" })
++			.end(JSON.stringify({ id: 1, login: "editor", name: "Editor" }));
+ 	} else if (pathname === "/v1/traces" && request.method === "POST") {
+ 		request.on("data", (chunk: Buffer) => {
+ 			traces.push(chunk);
+diff --git a/e2e/lib/start-server.ts b/e2e/lib/start-server.ts
+index 425cf03..d928cf5 100644
+--- a/e2e/lib/start-server.ts
++++ b/e2e/lib/start-server.ts
+@@ -1,5 +1,6 @@
+ import { execFileSync } from "node:child_process";
+ import { once } from "node:events";
++import { cpSync, rmSync } from "node:fs";
+ import { join } from "node:path";
+ import { pathToFileURL } from "node:url";
+ 
+@@ -24,6 +25,12 @@ standInServer.unref();
+ /** The `e2e` environment in `nuxt.config.ts` sets separate build directories. */
+ execFileSync("pnpm", ["run", "build", "--envName", "e2e"], { cwd: projectRoot, stdio: "inherit" });
+ 
++/** Tests save drafts, so give them a copy of the content. */
++rmSync(join(projectRoot, ".e2e/cms"), { force: true, recursive: true });
++cpSync(join(projectRoot, "e2e/content"), join(projectRoot, ".e2e/cms/content"), {
++	recursive: true,
++});
++
+ await import(pathToFileURL(join(projectRoot, ".e2e/output/server/index.mjs")).href);
+ 
+ process.stdout.write(`Test server is running at ${baseUrl}\n`);
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index 431c0e5..d8af8b6 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
+ import { defineNuxtConfig } from "nuxt/config";
+ 
+ import { defaultLocale, files } from "#/app/config/i18n.config.ts";
++import cms from "#/config/cms.ts";
+ import { app, site } from "#/config/environment.ts";
+ import imprintPrerender from "#/config/imprint-prerender.ts";
+ import siteMetadata from "#/config/site-metadata.ts";
+@@ -96,6 +97,7 @@ export default defineNuxtConfig({
+ 		"@nuxtjs/color-mode",
+ 		"@nuxtjs/i18n",
+ 		"@vueuse/nuxt",
++		cms,
+ 		imprintPrerender,
+ 		siteMetadata({
+ 			...site,
+diff --git a/readme.md b/readme.md
+index d25faca..9ba4fb3 100644
+--- a/readme.md
++++ b/readme.md
+@@ -44,6 +44,7 @@ code, also for people.
+ - [Development](./docs/development.md): local setup, environment variables, CI, and security headers
+ - [App shell](./docs/app-shell.md): layout, adding pages, metadata, the sitemap, color scheme, and social
+   media links
++- [CMS](./docs/cms.md): content, editors, and how changes are published
+ - [Testing](./docs/testing.md): end-to-end and visual tests
+ - [Internationalization](./docs/i18n.md): adding locales, and apps in one language
+ - [Deployment](./docs/deployment.md): set up deployments, variables and secrets, domains, health
+diff --git a/server/routes/sitemap.xml.get.ts b/server/routes/sitemap.xml.get.ts
+index 7eaf2e5..8010b25 100644
+--- a/server/routes/sitemap.xml.get.ts
++++ b/server/routes/sitemap.xml.get.ts
+@@ -1,14 +1,18 @@
++import { getContentPaths } from "@acdh-oeaw/cms";
+ import { createUrl } from "@acdh-oeaw/lib";
+ import { defineEventHandler } from "nuxt/server";
+ 
++import { cms } from "#/server/cms/server.ts";
++import { config } from "#/shared/cms/config.ts";
+ import site from "#site-metadata";
+ 
+-export default defineEventHandler((event) => {
++export default defineEventHandler(async (event) => {
++	const paths = [...site.paths, ...(await getContentPaths(config, cms.createReader()))];
+ 	event.res.headers.set("content-type", "application/xml");
+ 	return [
+ 		'<?xml version="1.0" encoding="UTF-8"?>',
+ 		'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+-		...site.paths.flatMap((pathname) => {
++		...paths.toSorted().flatMap((pathname) => {
+ 			const url = String(createUrl({ baseUrl: site.baseUrl, pathname }));
+ 			return ["<url>", `<loc>${url.replaceAll("&", "&amp;")}</loc>`, "</url>"];
+ 		}),
+diff --git a/server/utils/sanitize.ts b/server/utils/sanitize.ts
+index 89debb7..831a39a 100644
+--- a/server/utils/sanitize.ts
++++ b/server/utils/sanitize.ts
+@@ -5,8 +5,10 @@
+ const redactedNames = new Set([
+ 	"apikey",
+ 	"authorization",
++	"clientsecret",
+ 	"cookie",
+ 	"password",
++	"sessionsecret",
+ 	"set-cookie",
+ 	"token",
+ 	"x-api-key",
+diff --git a/tests/log.test.ts b/tests/log.test.ts
+index c512af5..2b061b8 100644
+--- a/tests/log.test.ts
++++ b/tests/log.test.ts
+@@ -42,6 +42,8 @@ void test("redacts credentials at any depth", () => {
+ 		Authorization: "secret",
+ 		"set-cookie": "secret",
+ 		apiKey: "secret",
++		clientSecret: "secret",
++		sessionSecret: "secret",
+ 		cookie: "secret",
+ 		password: "secret",
+ 		token: "secret",

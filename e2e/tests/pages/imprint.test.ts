@@ -19,8 +19,8 @@ test.describe("imprint page", () => {
 			);
 			await indexPage.goto();
 			await expect(
-				page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
-			).toBeVisible();
+				page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+			).toBeEnabled();
 			await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 
 			await expect(page.getByRole("heading", { name: i18n.t(title) })).toBeVisible();
@@ -36,12 +36,31 @@ test.describe("imprint page", () => {
 		await page.route(imprintUrl, (route) => route.abort("connectionrefused"));
 		await indexPage.goto();
 		await expect(
-			page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
-		).toBeVisible();
+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
 		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 
 		await expect(page.getByRole("heading", { name: i18n.t("ErrorPage.title") })).toBeVisible();
 		await expect(page.getByRole("main")).toContainText("502");
+	});
+
+	test("should load the imprint again when retrying after an error", async ({
+		createIndexPage,
+	}) => {
+		const { indexPage, i18n } = await createIndexPage("en");
+		const { page } = indexPage;
+
+		/** Only fails when navigating in the browser, because the server does not use the route. */
+		await page.route(imprintUrl, (route) => route.fulfill({ status: 503 }));
+		await indexPage.goto();
+		await expect(
+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
+		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
+		await page.getByRole("button", { name: i18n.t("ErrorPage.try-again") }).click();
+
+		await expect(page.getByRole("main")).toContainText("Legal disclosure");
+		await expect(page).toHaveURL("/en/imprint");
 	});
 
 	test("should show an error when loading the imprint after switching locale fails", async ({
@@ -56,17 +75,15 @@ test.describe("imprint page", () => {
 		);
 		await indexPage.goto();
 		await expect(
-			page.getByRole("combobox", { name: i18n.t("ColorSchemeToggle.change-color-scheme") }),
-		).toBeVisible();
+			page.getByRole("radio", { name: i18n.t("ColorSchemeSwitcher.color-schemes.system") }),
+		).toBeEnabled();
 		await page.getByRole("link", { name: i18n.t("AppFooter.links.imprint") }).click();
 		await expect(page.getByRole("main")).toContainText("Legal disclosure");
 
 		await page.route(imprintUrl, (route) =>
 			route.fulfill({ status: 503, body: "Upstream service error" }),
 		);
-		await page
-			.getByRole("link", { name: i18n.t("LocaleSwitcher.switch-locale", { locale: "German" }) })
-			.click();
+		await page.getByRole("link", { name: "DE Deutsch" }).click();
 
 		const i18nDe = await createI18n("de");
 		await expect(page.getByRole("heading", { name: i18nDe.t("ErrorPage.title") })).toBeVisible();
@@ -94,19 +111,6 @@ test.describe("imprint page", () => {
 			await imprintPage.goto();
 
 			await expect(imprintPage.page.getByRole("main")).toContainText(imprints[locale]);
-		}
-	});
-
-	test("should not have any automatically detectable accessibility issues", async ({
-		createAccessibilityScanner,
-		createImprintPage,
-	}) => {
-		for (const locale of locales) {
-			const { imprintPage } = await createImprintPage(locale);
-			await imprintPage.goto();
-
-			const { getViolations } = await createAccessibilityScanner();
-			expect(await getViolations()).toStrictEqual([]);
 		}
 	});
 

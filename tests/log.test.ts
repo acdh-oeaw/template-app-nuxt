@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { test } from "node:test";
+import { mock, test } from "node:test";
+
+import { trace } from "@opentelemetry/api";
 
 import { createLogger } from "#/server/utils/log.ts";
 
@@ -39,10 +41,11 @@ void test("redacts credentials at any depth", () => {
 	const credentials = {
 		Authorization: "secret",
 		"set-cookie": "secret",
+		apiKey: "secret",
+		cookie: "secret",
+		password: "secret",
+		token: "secret",
 		"x-api-key": "secret",
-		access_token: "secret",
-		dbPassword: "secret",
-		clientSecret: "secret",
 	};
 	const record = log({
 		...credentials,
@@ -50,23 +53,23 @@ void test("redacts credentials at any depth", () => {
 		request: new Request("https://example.com/api?q=1", {
 			headers: { authorization: "secret", accept: "text/html" },
 		}),
-		response: new Response(null, { status: 404, headers: { "x-api-key": "secret" } }),
+		response: new Response(null, { status: 404, headers: { "set-cookie": "secret" } }),
 	});
 
 	assert.doesNotMatch(JSON.stringify(record), /"secret"/);
 	assert.partialDeepStrictEqual(record, {
-		dbPassword: "[redacted]",
+		password: "[redacted]",
 		request: {
 			method: "GET",
 			url: "https://example.com/api?q=1",
 			headers: { authorization: "[redacted]", accept: "text/html" },
 		},
-		response: { status: 404, headers: { "x-api-key": "[redacted]" } },
+		response: { status: 404, headers: { "set-cookie": "[redacted]" } },
 	});
 });
 
 void test("keeps fields with names similar to credentials", () => {
-	const fields = { tokenCount: 1, maxTokens: 2, cookieConsent: true, secretary: "Ada" };
+	const fields = { tokenCount: 1, nextPageToken: "abc", hasPassword: true, secretary: "Ada" };
 
 	assert.partialDeepStrictEqual(log(fields), fields);
 });
@@ -120,7 +123,9 @@ void test("logs circular references, bigints, dates and urls", () => {
 
 void test("filters by level, and adds the fields of child loggers", () => {
 	const records = capture((logger) => {
-		const child = logger.child({ requestId: "abc", token: "secret" }).child({ component: "api" });
+		const child = logger
+			.child({ requestId: "abc", password: "secret" })
+			.child({ component: "api" });
 		child.info("Info");
 		child.warn({ id: 1 }, "Warn");
 		logger.error("Error");
@@ -131,7 +136,7 @@ void test("filters by level, and adds the fields of child loggers", () => {
 		{
 			level: "warn",
 			requestId: "abc",
-			token: "[redacted]",
+			password: "[redacted]",
 			component: "api",
 			id: 1,
 			msg: "Warn",
@@ -162,4 +167,20 @@ void test("ignores a closed stdout", { timeout: 10_000 }, async () => {
 
 	assert.equal(errors, "");
 	assert.equal(code, 0);
+});
+
+void test("adds the active span to records", () => {
+	const span = trace.wrapSpanContext({
+		traceId: "0af7651916cd43dd8448eb211c80319c",
+		spanId: "b7ad6b7169203331",
+		traceFlags: 1,
+	});
+	const getActiveSpan = mock.method(trace, "getActiveSpan", () => span);
+	const record = log({});
+	getActiveSpan.mock.restore();
+
+	assert.equal(record.trace_id, "0af7651916cd43dd8448eb211c80319c");
+	assert.equal(record.span_id, "b7ad6b7169203331");
+	assert.equal(record.trace_flags, "01");
+	assert.equal("trace_id" in log({}), false);
 });

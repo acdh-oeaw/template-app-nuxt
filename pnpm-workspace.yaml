@@ -1,5 +1,5 @@
 allowBuilds:
-  esbuild: true
+  esbuild: false
   lefthook: true
 
 autoDedupe: true
@@ -10,6 +10,14 @@ lockfile:
   includeResolutionSettings: true
 
 minimumReleaseAge: 1440
+
+permissions:
+  '@nuxt/scripts':
+    skills: false
+  '@ui-sdk/core':
+    skills: false
+  vue-router:
+    skills: false
 
 saveTypes: true
 

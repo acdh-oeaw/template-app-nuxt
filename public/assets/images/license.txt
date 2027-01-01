@@ -1,0 +1,17 @@
+The logos in this folder, and the following icons, are not covered by the MIT
+license of this repository:
+
+- public/android-chrome-192x192.png
+- public/android-chrome-512x512.png
+- public/apple-icon.png
+- public/favicon.ico
+- public/icon-maskable.svg
+- public/icon.svg
+
+All logos are the property and/or trademarks of their respective owners. They
+are included only to identify this project, the organisations behind it, and
+its partners and funders, and no rights to use, copy, modify or distribute them
+are granted.
+
+If you fork or reuse this repository, you must remove or replace these files,
+unless their owners have authorised you to use them.

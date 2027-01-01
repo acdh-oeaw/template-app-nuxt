@@ -51,7 +51,7 @@ export default defineNuxtConfig({
 	},
 	colorMode: {
 		classSuffix: "",
-		dataValue: "ui-color-scheme",
+		dataValue: "color-scheme",
 	},
 	compatibilityDate: "2026-11-11",
 	components: { dirs: [] },
@@ -103,12 +103,34 @@ export default defineNuxtConfig({
 		// Traefik handles response compression at the ingress.
 		compressPublicAssets: false,
 	},
+	/** Defaults of what `NUXT_*` variables set when the server starts. */
+	runtimeConfig: {
+		/** Also sent to the browser. */
+		public: {},
+	},
 	routeRules: {
-		...(site.bots === "enabled"
-			? {}
-			: { "/**": { headers: { "x-robots-tag": "noindex, nofollow" } } }),
+		"/**": {
+			headers: {
+				/**
+				 * Does not limit scripts, which would need a nonce for inline scripts. To allow another
+				 * site to embed the app, add it to `frame-ancestors`.
+				 */
+				"content-security-policy": "base-uri 'self'; frame-ancestors 'self'; object-src 'none'",
+				"referrer-policy": "strict-origin-when-cross-origin",
+				"x-content-type-options": "nosniff",
+				...(site.bots === "enabled" ? {} : { "x-robots-tag": "noindex, nofollow" }),
+			},
+		},
 		/** Keep serving the imprint when the imprint service is temporarily unavailable. */
 		"/api/imprint/**": { swr: 3600 },
+	},
+	/**
+	 * Publishes requests and `useAsyncData` calls to diagnostics channels, see
+	 * `server/utils/tracing.ts`.
+	 */
+	tracingChannel: {
+		db0: false,
+		unstorage: false,
 	},
 	typescript: {
 		shim: false,

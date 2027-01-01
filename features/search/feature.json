@@ -1,0 +1,56 @@
+{
+	"description": "Search page with Typesense, which searches on the server, with a script to index documents, and a server for local development. A starting point, with sample documents.",
+	"steps": [
+		"Replace the sample documents in `scripts/search-index.ts`, and the fields in `server/search/collection.ts`, with the data of the app. Change the documents of the tests in `e2e/lib/search.ts` as well.",
+		"Set `NUXT_TYPESENSE_COLLECTION` in `.env.local.example` and `.env.local` to the name of the repository.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the header has a new link, and review the images.",
+		"Before deploying, create the API keys, and set the variables and secrets in `docs/search.md`."
+	],
+	"dependencies": ["@acdh-oeaw/typesense-lib@^0.3.0"],
+	"devDependencies": [],
+	"scripts": {
+		"search:index": "node --env-file=.env.local ./scripts/search-index.ts"
+	},
+	"messages": {
+		"de": {
+			"AppHeader": {
+				"links": {
+					"search": "Suche"
+				}
+			},
+			"SearchPage": {
+				"error": "Die Suche ist derzeit nicht verfügbar.",
+				"meta": {
+					"title": "Suche"
+				},
+				"next-page": "Nächste Seite",
+				"pagination": "Ergebnisseiten",
+				"previous-page": "Vorherige Seite",
+				"results": "Keine Ergebnisse | {count} Ergebnis | {count} Ergebnisse",
+				"search": "Suchen",
+				"search-term": "Suchbegriff",
+				"title": "Suche"
+			}
+		},
+		"en": {
+			"AppHeader": {
+				"links": {
+					"search": "Search"
+				}
+			},
+			"SearchPage": {
+				"error": "The search is currently not available.",
+				"meta": {
+					"title": "Search"
+				},
+				"next-page": "Next page",
+				"pagination": "Pages of results",
+				"previous-page": "Previous page",
+				"results": "No results | {count} result | {count} results",
+				"search": "Search",
+				"search-term": "Search term",
+				"title": "Search"
+			}
+		}
+	}
+}

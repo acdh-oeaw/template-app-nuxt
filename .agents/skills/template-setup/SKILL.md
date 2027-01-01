@@ -9,30 +9,36 @@ Start at the repository root. A fresh copy uses `@acdh-oeaw/app` in `package.jso
 Check for existing branding and deployment configuration before replacing defaults.
 
 1. Gather the missing app details in one round. Ask for the package or repository name,
-   supported locales and default locale, the app title and description in each locale, and
-   the Redmine service ID. Use any details already supplied. Production and development URLs,
-   Kubernetes namespaces, and analytics settings can wait until they are available.
-2. Update the package name, README title and description, and the locale catalogs in
+   supported locales and default locale, the app title and description in each locale, the
+   Redmine service ID, and whether to keep the ACDH as publisher, with its social media
+   links, and the social media links of the project itself, if it has any. Use any details
+   already supplied. Production and development URLs, Kubernetes namespaces, and analytics
+   settings can wait until they are available.
+2. Set `commit` in `config/template.json` to the commit of the template the app was created from. Find
+   it with steps 2 and 3 of the [`update-template` skill](../update-template/SKILL.md), so that later
+   updates know where to start, and delete `features/` and `tests/available-features.test.ts`, which only the
+   template needs. Apps add features from that commit. Commit this.
+3. Update the package name, the `name` in `compose.yaml`, README title and description, and the locale catalogs in
    `i18n/messages/`. Update the site and manifest metadata and any starter-page copy that
-   still names the template. Replace logos and icons when the project supplies branding.
-   Keep the translation catalog even for a single-locale app. For one language with
-   unprefixed URLs, follow the [single-locale checklist](../../../docs/contributing.md#single-locale-apps),
+   still names the template. If the user did not keep the ACDH as publisher, replace the
+   `publisher` links in `app/config/social-media.config.ts`, and `DefaultLayout.meta.publisher`
+   in the catalogs. Add profiles of the project itself to `project`. Replace logos and icons when the project supplies branding. Keep the
+   translation catalog even for a single-locale app. For one language with unprefixed URLs, follow the [single-locale checklist](../../../docs/i18n.md#single-locale-apps),
    including its sitemap and Playwright changes.
-3. Follow the [local development and deployment guide](../../../docs/contributing.md)
-   for configuration. Create `.env.local` from `.env.local.example` if it is missing.
+4. Follow the [development](../../../docs/development.md) and
+   [deployment](../../../docs/deployment.md) guides for configuration. Create `.env.local` from `.env.local.example` if it is missing.
    Set `NUXT_PUBLIC_APP_SERVICE_ID` to the Redmine service ID. Installing dependencies and
    validation in CI fail without it, so ask for it instead of using a placeholder.
    Record any missing GitHub environment settings in the handoff. Production URL and
    crawler policy are build inputs. Keep changes to remote settings within the user's
    requested scope and have operators enter secrets through their usual secret store.
-4. Apply optional integrations only when requested. Use the
-   [integration recipes](../../../docs/integrations.md) for editorial pages, OpenAPI with
-   Vue Query, or Typesense. Apps can add these integrations after setup.
-5. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
+5. Add [optional features](../../../docs/integrations.md) only when requested, with the
+   [`template-features` skill](../template-features/SKILL.md). Commit each on its own.
+   Apps can still add others later.
+6. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`,
    `pnpm run styles:check`, `pnpm run types:check`, and `pnpm test`. Use the
-   [Docker E2E workflow](../../../docs/contributing.md#how-to-test) to verify the production
-   build and browser tests. If running Playwright directly, build the app first and choose
-   an unused `PORT`, because the local runner can reuse a server already listening there.
+   [Docker E2E workflow](../../../docs/testing.md#visual-tests) to verify the production
+   build and browser tests. It builds the app itself, and starts it on a free port.
    If branding or routing changes affect screenshots, regenerate them using the documented
    snapshot workflow and review the changes before accepting them.
 

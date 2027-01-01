@@ -22,7 +22,7 @@ jobs:
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
             ENVIRONMENT="production"
             APP_NAME_SUFFIX=""
-          elif [ "$GITHUB_REF" = "refs/heads/develop" ]; then
+          elif [ "$GITHUB_REF" = "refs/heads/development" ]; then
             ENVIRONMENT="development"
             APP_NAME_SUFFIX="-development"
           else
@@ -34,6 +34,7 @@ jobs:
     outputs:
       environment: "${{ steps.environment.outputs.ENVIRONMENT }}"
       app_name: "frontend${{ steps.environment.outputs.APP_NAME_SUFFIX }}"
+      otel_service_name: "${{ github.event.repository.name }}${{ steps.environment.outputs.APP_NAME_SUFFIX }}"
       registry: ghcr.io
       image: ${{ github.repository }}
 
@@ -85,12 +86,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # resolves the version ranges in `devEngines` to exact versions, the same way as the validate workflow.
       - name: Install pnpm and node.js
         id: setup
-        uses: pnpm/setup@v3
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
           install: false
@@ -103,11 +106,31 @@ jobs:
           echo "node=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
           echo "pnpm=$(pnpm --version)" >> "$GITHUB_OUTPUT"
 
+      # all variables starting with `NUXT_PUBLIC_`, which the build validates. variables which are not set
+      # in github are left out, so they use the default in the schema.
+      - name: Create build environment
+        id: build_env
+        env:
+          PUBLIC_URL: ${{ needs.vars.outputs.public_url }}
+          SERVICE_ID: ${{ needs.vars.outputs.service_id }}
+          VARIABLES: ${{ toJSON(vars) }}
+        run: |
+          file="$RUNNER_TEMP/build.env"
+          jq --null-input --raw-output '
+            (env.VARIABLES | fromjson)
+            + { NUXT_PUBLIC_APP_BASE_URL: env.PUBLIC_URL, NUXT_PUBLIC_APP_SERVICE_ID: env.SERVICE_ID }
+            | to_entries[]
+            | select(.key | startswith("NUXT_PUBLIC_"))
+            | "\(.key)=\(.value | @sh)"
+          ' > "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "hash=$(sha256sum "$file" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+
       - name: Set up docker buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to the container registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ needs.env.outputs.registry }}
           username: ${{ github.actor }}
@@ -115,15 +138,17 @@ jobs:
 
       - name: Extract metadata (tags, labels) for Docker
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ needs.env.outputs.registry }}/${{ needs.env.outputs.image }}
+          # environments build different images of the same commit, so the commit is not a unique tag.
+          # the prefix must match `container_tags_prefix` in the `deploy` job.
           tags: |
-            type=raw,value={{sha}}
+            type=raw,value={{sha}},prefix=${{ needs.env.outputs.environment }}-
             type=ref,event=branch
 
       - name: Build and push docker image
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: true
@@ -132,14 +157,10 @@ jobs:
           build-args: |
             "NODE_VERSION=${{ steps.versions.outputs.node }}"
             "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
-            "NUXT_PUBLIC_APP_BASE_URL=${{ needs.vars.outputs.public_url }}"
-            "NUXT_PUBLIC_APP_BOTS=${{ vars.NUXT_PUBLIC_APP_BOTS }}"
-            "NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION=${{ vars.NUXT_PUBLIC_APP_GOOGLE_SITE_VERIFICATION }}"
-            "NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG=${{ vars.NUXT_PUBLIC_APP_IMPRINT_CUSTOM_CONFIG }}"
-            "NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL=${{ vars.NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL }}"
-            "NUXT_PUBLIC_APP_MATOMO_BASE_URL=${{ vars.NUXT_PUBLIC_APP_MATOMO_BASE_URL }}"
-            "NUXT_PUBLIC_APP_MATOMO_ID=${{ vars.NUXT_PUBLIC_APP_MATOMO_ID }}"
-            "NUXT_PUBLIC_APP_SERVICE_ID=${{ needs.vars.outputs.service_id }}"
+            "BUILD_ENV_HASH=${{ steps.build_env.outputs.hash }}"
+            "OTEL_SERVICE_NAME=${{ needs.env.outputs.otel_service_name }}"
+          secret-files: |
+            "build_env=${{ steps.build_env.outputs.file }}"
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -151,6 +172,7 @@ jobs:
     with:
       environment: ${{ needs.env.outputs.environment }}
       DOCKER_TAG: ${{ needs.env.outputs.registry }}/${{ needs.env.outputs.image }}
+      container_tags_prefix: "${{ needs.env.outputs.environment }}-"
       APP_NAME: "${{ needs.env.outputs.app_name }}"
       APP_ROOT: "/"
       SERVICE_ID: "${{ needs.vars.outputs.service_id }}"

@@ -3,10 +3,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@source not "../../features";
+
 @plugin "@tailwindcss/typography";
 
 @custom-variant aria-current-page (&[aria-current="page"]);
-@custom-variant dark (&:where([data-ui-color-scheme="dark"], [data-ui-color-scheme="dark"] *));
+@custom-variant dark (&:where([data-color-scheme="dark"], [data-color-scheme="dark"] *));
 
 @layer base {
 	:root {
@@ -36,11 +38,11 @@
 	}
 
 	:root,
-	[data-ui-color-scheme="light"] {
+	[data-color-scheme="light"] {
 		color-scheme: light;
 	}
 
-	[data-ui-color-scheme="dark"] {
+	[data-color-scheme="dark"] {
 		color-scheme: dark;
 	}
 
@@ -114,4 +116,23 @@
 
 @utility container {
 	@apply mx-auto w-full max-w-7xl px-8;
+}
+
+/** Extends the tap area to 44px on touchscreens, without changing the layout. */
+@utility touch-target {
+	position: relative;
+
+	@variant pointer-coarse {
+		&::before {
+			content: "";
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: 50%;
+			inline-size: 100%;
+			min-inline-size: 44px;
+			block-size: 100%;
+			min-block-size: 44px;
+			transform: translate(-50%, -50%);
+		}
+	}
 }

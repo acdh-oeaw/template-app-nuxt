@@ -1,0 +1,99 @@
+diff --git a/app/app.vue b/app/app.vue
+index 2b346ca..bc3a181 100644
+--- a/app/app.vue
++++ b/app/app.vue
+@@ -1,5 +1,6 @@
+ <script lang="ts" setup>
+ import TailwindIndicator from "#/app/components/tailwind-indicator.vue";
++import VueQueryDevtools from "#/app/components/vue-query-devtools.vue";
+ import { NuxtLayout, NuxtLoadingIndicator, NuxtPage, NuxtRouteAnnouncer } from "#components";
+ </script>
+ 
+@@ -8,6 +9,7 @@ import { NuxtLayout, NuxtLoadingIndicator, NuxtPage, NuxtRouteAnnouncer } from "
+ 		<NuxtPage />
+ 		<NuxtLoadingIndicator class="bg-neutral-950 dark:bg-white" :color="false" />
+ 		<TailwindIndicator />
++		<VueQueryDevtools />
+ 		<NuxtRouteAnnouncer />
+ 	</NuxtLayout>
+ </template>
+diff --git a/nuxt.config.ts b/nuxt.config.ts
+index 431c0e5..d048cb3 100644
+--- a/nuxt.config.ts
++++ b/nuxt.config.ts
+@@ -42,6 +42,15 @@ export default defineNuxtConfig({
+ 		/** Keeps the build for the end-to-end tests apart from the dev server and regular builds. */
+ 		e2e: {
+ 			buildDir: ".e2e/nuxt",
++			hooks: {
++				"pages:extend"(pages) {
++					pages.push({
++						name: "e2e-vue-query",
++						path: "/vue-query/:id",
++						file: fromRoot("./e2e/lib/vue-query-page.ts"),
++					});
++				},
++			},
+ 			nitro: { output: { dir: fromRoot("./.e2e/output") } },
+ 		},
+ 	},
+@@ -163,6 +172,13 @@ export default defineNuxtConfig({
+ 			},
+ 			transformer: "lightningcss",
+ 		},
++		optimizeDeps: {
++			/**
++			 * Pre-bundling breaks these in development, because `@nuxtjs/i18n` leaves out
++			 * `@vue/devtools-api`, which they import, and which is then loaded as commonjs.
++			 */
++			exclude: ["@tanstack/vue-query", "@tanstack/vue-query-devtools"],
++		},
+ 		plugins: [tailwindcss()],
+ 	},
+ });
+diff --git a/oxlint.config.ts b/oxlint.config.ts
+index 65390aa..be70430 100644
+--- a/oxlint.config.ts
++++ b/oxlint.config.ts
+@@ -4,6 +4,7 @@ import { base } from "#/config/oxlint/base.ts";
+ import { playwright } from "#/config/oxlint/playwright.ts";
+ import { regexp } from "#/config/oxlint/regexp.ts";
+ import { tailwindcss, settings as tailwindcssSettings } from "#/config/oxlint/tailwindcss.ts";
++import { vueQuery } from "#/config/oxlint/vue-query.ts";
+ import { vue } from "#/config/oxlint/vue.ts";
+ 
+ /**
+@@ -20,7 +21,7 @@ const config = defineConfig({
+ 		style: "off",
+ 		suspicious: "off",
+ 	},
+-	extends: [base, playwright, regexp, tailwindcss, vue],
++	extends: [base, playwright, regexp, tailwindcss, vue, vueQuery],
+ 	env: {
+ 		browser: true,
+ 		builtin: true,
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index 792e4ab..bec3548 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -1,6 +1,8 @@
+ allowBuilds:
+   esbuild: false
+   lefthook: true
++  # only needed for vue 2.
++  vue-demi: false
+ 
+ autoDedupe: true
+ 
+diff --git a/readme.md b/readme.md
+index bdaff1c..b791cc6 100644
+--- a/readme.md
++++ b/readme.md
+@@ -52,6 +52,7 @@ code, also for people.
+ - [Tracing](./docs/tracing.md): OpenTelemetry traces
+ - [Analytics](./docs/analytics.md)
+ - [Imprint](./docs/imprint.md)
++- [Vue Query](./docs/vue-query.md): cache, paginate and refresh data in the browser
+ - [Optional features](./docs/integrations.md): CMS, contact form, search with Typesense, Vue Query, and
+   a recipe for an external CMS
+ - [Upgrading](./docs/upgrading.md): updates from the template, and of GitHub Actions

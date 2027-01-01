@@ -1,6 +1,8 @@
 import { assert, createUrl } from "@acdh-oeaw/lib";
 
 import { defaultLocale, locales } from "#/app/config/i18n.config.ts";
+import { socialMediaLinks } from "#/app/config/social-media.config.ts";
+import { pages } from "#/e2e/lib/pages.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
 assert(
@@ -33,6 +35,18 @@ test.describe("app", () => {
 		});
 	}
 
+	test("should set security headers", async ({ request }) => {
+		for (const pathname of ["/en", "/en/unknown", "/favicon.ico", "/api/health/live"]) {
+			const response = await request.get(pathname);
+			const headers = response.headers();
+
+			expect(headers["content-security-policy"]).toContain("frame-ancestors 'self'");
+			expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+			expect(headers["x-content-type-options"]).toBe("nosniff");
+			expect(headers).not.toHaveProperty("x-powered-by");
+		}
+	});
+
 	test("should serve a sitemap.xml", async ({ request }) => {
 		const response = await request.get("/sitemap.xml");
 		const body = await response.body();
@@ -40,7 +54,9 @@ test.describe("app", () => {
 		expect(response.ok()).toBe(true);
 		const actual = Array.from(body.toString().matchAll(/<loc>([^<]+)<\/loc>/g), ([, url]) => url);
 		const expected = locales.flatMap((locale) =>
-			["", "/imprint"].map((path) => String(createUrl({ baseUrl, pathname: `/${locale}${path}` }))),
+			Object.values(pages).map(({ pathname }) =>
+				String(createUrl({ baseUrl, pathname: `/${locale}${pathname}` })),
+			),
 		);
 		expect(actual).toStrictEqual(expected.toSorted((a, b) => a.localeCompare(b)));
 	});
@@ -98,7 +114,7 @@ test.describe("app", () => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 			// oxlint-disable-next-line playwright/no-raw-locators
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "light");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "light");
 		});
 	});
 
@@ -109,7 +125,7 @@ test.describe("app", () => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 			// oxlint-disable-next-line playwright/no-raw-locators
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "light");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "light");
 		});
 	});
 
@@ -120,7 +136,37 @@ test.describe("app", () => {
 			const { indexPage } = await createIndexPage(defaultLocale);
 			await indexPage.goto();
 			// oxlint-disable-next-line playwright/no-raw-locators
-			await expect(indexPage.page.locator("html")).toHaveAttribute("data-ui-color-scheme", "dark");
+			await expect(indexPage.page.locator("html")).toHaveAttribute("data-color-scheme", "dark");
+		});
+	});
+
+	test.describe("should support switching color scheme", () => {
+		test.use({ colorScheme: "light" });
+
+		test("and keep it when reloading", async ({ createIndexPage }) => {
+			const { indexPage, i18n } = await createIndexPage(defaultLocale);
+			const { page } = indexPage;
+			await indexPage.goto();
+
+			// oxlint-disable-next-line playwright/no-raw-locators
+			const html = page.locator("html");
+			const switcher = page.getByRole("radiogroup", { name: i18n.t("ColorSchemeSwitcher.label") });
+			const system = switcher.getByRole("radio", {
+				name: i18n.t("ColorSchemeSwitcher.color-schemes.system"),
+			});
+			const dark = switcher.getByRole("radio", {
+				name: i18n.t("ColorSchemeSwitcher.color-schemes.dark"),
+			});
+
+			await expect(system).toBeChecked();
+
+			await dark.press("Space");
+			await expect(dark).toBeChecked();
+			await expect(html).toHaveAttribute("data-color-scheme", "dark");
+
+			await page.reload();
+			await expect(dark).toBeChecked();
+			await expect(html).toHaveAttribute("data-color-scheme", "dark");
 		});
 	});
 
@@ -130,6 +176,8 @@ test.describe("app", () => {
 
 		await indexPage.page.keyboard.press("Tab");
 		await expect(indexPage.skipLink).toBeFocused();
+		/** It links to a part of the page, so screen readers should not announce it as the current page. */
+		await expect(indexPage.skipLink).not.toHaveAttribute("aria-current", "page");
 
 		await indexPage.skipLink.click();
 		await expect(indexPage.mainContent).toBeFocused();
@@ -165,5 +213,28 @@ test.describe("app", () => {
 
 		await expect(homeLink).not.toHaveAttribute("aria-current", "page");
 		await expect(imprintLink).toHaveAttribute("aria-current", "page");
+	});
+
+	test("should link to social media profiles in footer", async ({ createIndexPage }) => {
+		const { indexPage, i18n } = await createIndexPage(defaultLocale);
+		await indexPage.goto();
+
+		const profiles = [
+			{ name: i18n.t("DefaultLayout.meta.title"), links: socialMediaLinks.project },
+			{ name: i18n.t("DefaultLayout.meta.publisher"), links: socialMediaLinks.publisher },
+		];
+
+		for (const { links, name } of profiles) {
+			const list = indexPage.page
+				.getByRole("contentinfo")
+				.getByRole("list", { name: i18n.t("SocialMediaLinks.label", { name }), exact: true });
+			await expect(list.getByRole("link")).toHaveCount(links.length);
+
+			for (const { href, kind } of links) {
+				await expect(
+					list.getByRole("link", { name: i18n.t(`SocialMediaLinks.links.${kind}`) }),
+				).toHaveAttribute("href", href);
+			}
+		}
 	});
 });

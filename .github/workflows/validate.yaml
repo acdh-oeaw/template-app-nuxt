@@ -2,17 +2,17 @@ name: Validate
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-validate
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/development' }}
 
 on:
   pull_request:
     branches:
       - main
-      - develop
+      - development
   push:
     branches:
       - main
-      - develop
+      - development
   workflow_dispatch:
     inputs:
       update-snapshots:
@@ -25,14 +25,17 @@ permissions:
 
 jobs:
   validate:
-    name: Validate
+    name: ${{ matrix.feature == 'none' && format('Validate ({0})', matrix.os) || format('Validate with {0} ({1})', matrix.feature, matrix.os) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
 
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         os: [ubuntu-26.04]
+        # `none`, and in the template also each feature in `features/`. apps don't test features which they did not
+        # add, and those which they did are part of the app.
+        feature: ${{ fromJSON(github.repository == 'acdh-oeaw/template-app-nuxt' && '["none", "cms", "contact-form", "search", "vue-query"]' || '["none"]') }}
 
     env:
       NUXT_PUBLIC_APP_BASE_URL: "http://localhost:3000"
@@ -50,16 +53,35 @@ jobs:
           fi
 
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install pnpm and node.js
-        uses: pnpm/setup@v3
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           cache: true
           install: false
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --no-runtime
+
+      - name: Add feature
+        if: ${{ matrix.feature != 'none' }}
+        run: pnpm run feature add "$FEATURE"
+        env:
+          FEATURE: ${{ matrix.feature }}
+
+      - name: Check that removing the feature restores the template
+        if: ${{ matrix.feature != 'none' }}
+        run: |
+          git -c user.name=ci -c user.email=ci@localhost commit --quiet --no-verify --message "add $FEATURE"
+          pnpm run feature remove "$FEATURE"
+          git diff --exit-code HEAD~1 -- . ":!pnpm-lock.yaml" ":!config/template.json"
+          git reset --quiet --hard
+          pnpm install --frozen-lockfile --no-runtime
+        env:
+          FEATURE: ${{ matrix.feature }}
 
       - name: Format
         run: pnpm run format:check
@@ -77,23 +99,100 @@ jobs:
         run: pnpm run test
 
       - name: Run e2e tests
-        run: pnpm run test:e2e:docker ${{ inputs.update-snapshots && '--update-snapshots=changed' || '' }}
+        # features can change how pages look, and have no snapshots.
+        run: pnpm run test:e2e:docker ${{ matrix.feature != 'none' && '--grep-invert @visual' || inputs.update-snapshots && '--update-snapshots=changed' || '' }}
 
       - name: Upload snapshots
-        uses: actions/upload-artifact@v7
-        if: ${{ success() && inputs.update-snapshots }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ success() && inputs.update-snapshots && matrix.feature == 'none' }}
         with:
           name: snapshots
           path: e2e/snapshots/
           if-no-files-found: error
           retention-days: 7
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: playwright-report
+          name: playwright-report${{ matrix.feature != 'none' && format('-{0}', matrix.feature) || '' }}
           path: playwright-report/
           retention-days: 30
+
+  # the e2e tests don't use the `Dockerfile`, so this finds files which it, or `.dockerignore`, miss.
+  # pushes build the image to deploy it.
+  image:
+    name: Build docker image
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm and node.js
+        id: setup
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          install: false
+
+      - name: Get pnpm and node.js versions
+        id: versions
+        env:
+          NODE_VERSION: "${{ steps.setup.outputs.runtime-version }}"
+        run: |
+          echo "node=${NODE_VERSION#v}" >> "$GITHUB_OUTPUT"
+          echo "pnpm=$(pnpm --version)" >> "$GITHUB_OUTPUT"
+
+      - name: Create build environment
+        id: build_env
+        run: |
+          file="$RUNNER_TEMP/build.env"
+          printf '%s\n' \
+            "NUXT_PUBLIC_APP_BASE_URL='http://localhost:3000'" \
+            "NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL='https://imprint.acdh.oeaw.ac.at'" \
+            "NUXT_PUBLIC_APP_SERVICE_ID='1'" \
+            > "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "hash=$(sha256sum "$file" | cut -d " " -f 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Set up docker buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: Build docker image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: false
+          build-args: |
+            "NODE_VERSION=${{ steps.versions.outputs.node }}"
+            "PNPM_VERSION=${{ steps.versions.outputs.pnpm }}"
+            "BUILD_ENV_HASH=${{ steps.build_env.outputs.hash }}"
+          secret-files: |
+            "build_env=${{ steps.build_env.outputs.file }}"
+          cache-from: type=gha
+
+  # the only check which the ruleset of the repository needs to require, so that it does not have to list features.
+  # always runs, because a skipped job counts as a passed check.
+  checks:
+    name: All checks
+    if: ${{ always() }}
+    needs: [validate, image]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Check results
+        env:
+          VALIDATE: ${{ needs.validate.result }}
+          IMAGE: ${{ needs.image.result }}
+          # pushes build the image to deploy it.
+          EXPECTED_IMAGE: ${{ github.event_name == 'pull_request' && 'success' || 'skipped' }}
+        run: |
+          echo "validate: $VALIDATE, image: $IMAGE"
+          [ "$VALIDATE" = "success" ] && [ "$IMAGE" = "$EXPECTED_IMAGE" ]
 
   build-deploy:
     if: ${{ github.event_name == 'push' }}

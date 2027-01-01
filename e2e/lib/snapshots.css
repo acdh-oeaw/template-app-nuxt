@@ -1,0 +1,4 @@
+/** Hides what changes over time, like the year in the footer, and keeps its space. */
+[data-snapshot-ignore] {
+	visibility: hidden !important;
+}
