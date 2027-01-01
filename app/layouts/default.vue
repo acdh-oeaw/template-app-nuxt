@@ -10,7 +10,7 @@ import SkipLink from "#/app/components/skip-link.vue";
 import { useLocale } from "#/app/composables/use-locale.ts";
 import { useTranslations } from "#/app/composables/use-translations.ts";
 import { openGraphImage } from "#/app/config/opengraph-image.config.ts";
-import { socialMediaLinks } from "#/app/config/social-media.config.ts";
+import { getProfileUrls, socialMediaLinks } from "#/app/config/social-media.config.ts";
 import { serializeJsonLd } from "#/app/utils/serialize-json-ld.ts";
 import { useAppConfig, useHead, useRuntimeConfig } from "#app";
 import { useLocaleHead, useLocalePath } from "#imports";
@@ -87,11 +87,11 @@ useHead({
 				createUrl({ baseUrl: site.baseUrl, pathname: withBasePath(localePath({ name: "index" })) }),
 			),
 			inLanguage: locale.value,
-			sameAs: socialMediaLinks.project.map(({ href }) => href),
+			sameAs: getProfileUrls(socialMediaLinks.project),
 			publisher: {
 				"@type": "Organization",
 				name: t("DefaultLayout.meta.publisher"),
-				sameAs: socialMediaLinks.publisher.map(({ href }) => href),
+				sameAs: getProfileUrls(socialMediaLinks.publisher),
 			},
 		};
 
