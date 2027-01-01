@@ -34,6 +34,11 @@ To add a type of content:
 Published entries with a `preview` are in the [sitemap](./app-shell.md#sitemap), which is therefore created on request, and
 not in the build. An entry which is not translated to a language responds with 404 in this language.
 
+The latest 20 published news are also in an RSS feed for each language, at [`/en/rss.xml`](../server/routes/[locale]/rss.xml.get.ts),
+for feed readers and other websites. To add other types of content, read them there as well, and sort all entries by date.
+To remove the feed, delete the route, its link in the [layout](../app/layouts/default.vue), the one with the kind `rss` in
+[`social-media.config.ts`](../app/config/social-media.config.ts), and its test.
+
 Name and logo of the admin interface are in [`config/cms.ts`](../config/cms.ts).
 
 ## Deployments

@@ -24,7 +24,7 @@ index 21395eb..a1a5c48 100644
  
  permissions:
 diff --git a/.github/workflows/validate.yaml b/.github/workflows/validate.yaml
-index d1537fa..185e011 100644
+index d63d881..1652dba 100644
 --- a/.github/workflows/validate.yaml
 +++ b/.github/workflows/validate.yaml
 @@ -13,6 +13,9 @@ on:
@@ -73,6 +73,36 @@ index 0f0ffd7..628ac66 100644
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
  );
  </script>
+diff --git a/app/config/social-media.config.ts b/app/config/social-media.config.ts
+index 3c60893..bb790fb 100644
+--- a/app/config/social-media.config.ts
++++ b/app/config/social-media.config.ts
+@@ -24,7 +24,7 @@ interface SocialMediaLinks {
+ 
+ /** Shown in the footer, and added to the json-ld metadata as `sameAs`, except feeds. */
+ export const socialMediaLinks: SocialMediaLinks = {
+-	project: [],
++	project: [{ kind: "rss", href: "/rss.xml" }],
+ 	publisher: [
+ 		{ kind: "bluesky", href: "https://bsky.app/profile/acdh-oeaw.bsky.social" },
+ 		{ kind: "github", href: "https://github.com/acdh-oeaw" },
+diff --git a/app/layouts/default.vue b/app/layouts/default.vue
+index 3f866fb..c60fc4e 100644
+--- a/app/layouts/default.vue
++++ b/app/layouts/default.vue
+@@ -42,6 +42,12 @@ useHead({
+ 		{ href: withBasePath("/apple-icon.png"), rel: "apple-touch-icon" },
+ 		{ href: withBasePath("/manifest.webmanifest"), rel: "manifest" },
+ 		{ href: inter, rel: "preload", as: "font", type: "font/woff2", crossorigin: "anonymous" },
++		{
++			href: withBasePath(`/${locale.value}/rss.xml`),
++			rel: "alternate",
++			title: t("DefaultLayout.meta.title"),
++			type: "application/rss+xml",
++		},
+ 		...(i18nHead.value.link ?? []),
+ 	]),
+ 	meta: computed(() => {
 diff --git a/config/site-metadata.ts b/config/site-metadata.ts
 index 4c0c0d8..b599c00 100644
 --- a/config/site-metadata.ts

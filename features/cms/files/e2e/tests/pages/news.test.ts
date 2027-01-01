@@ -27,6 +27,57 @@ test.describe("news", () => {
 	});
 });
 
+test.describe("rss feed", () => {
+	test("should have the news in each language", async ({ createI18n, page, request }) => {
+		for (const locale of locales) {
+			const i18n = await createI18n(locale);
+			const pathname = `/${locale}/rss.xml`;
+
+			await page.goto(`/${locale}`);
+			// oxlint-disable-next-line playwright/no-raw-locators
+			await expect(page.locator('link[type="application/rss+xml"]')).toHaveAttribute(
+				"href",
+				pathname,
+			);
+			await expect(
+				page.getByRole("link", { name: i18n.t("SocialMediaLinks.links.rss") }),
+			).toHaveAttribute("href", pathname);
+
+			const response = await request.get(pathname);
+			expect(response.status()).toBe(200);
+			expect(response.headers()["content-type"]).toContain("application/rss+xml");
+
+			/** The browser only parses it without errors when it is valid xml. */
+			const feed = await page.evaluate(
+				(xml) => {
+					const document = new DOMParser().parseFromString(xml, "application/xml");
+					const item = [...document.querySelectorAll("item")].at(-1);
+
+					return {
+						language: document.querySelector("language")?.textContent,
+						link: item?.querySelector("link")?.textContent,
+						publicationDate: item?.querySelector("pubDate")?.textContent,
+						title: item?.querySelector("title")?.textContent,
+					};
+				},
+				await response.text(),
+			);
+
+			expect(feed).toStrictEqual({
+				language: locale,
+				link: `${process.env.NUXT_PUBLIC_APP_BASE_URL!}/${locale}/news/welcome`,
+				publicationDate: "Tue, 01 Dec 2026 00:00:00 GMT",
+				title: titles[locale],
+			});
+		}
+	});
+
+	test("should respond with 404 for unknown locales", async ({ request }) => {
+		const response = await request.get("/fr/rss.xml");
+		expect(response.status()).toBe(404);
+	});
+});
+
 test.describe("cms", () => {
 	test("should only show drafts to editors", async ({ browser, page }, testInfo) => {
 		/** Browsers run at the same time, with the same content. */
@@ -50,6 +101,8 @@ test.describe("cms", () => {
 		const visitor = await browser.newContext();
 		const response = await visitor.request.get(`/en/news/${id}`);
 		expect(response.status()).toBe(404);
+		const feed = await page.request.get("/en/rss.xml?preview");
+		expect(await feed.text()).not.toContain(id);
 		const preview = await visitor.request.get(`/en/news/${id}?preview`);
 		expect(preview.url()).toContain("/admin/login");
 		await visitor.close();
