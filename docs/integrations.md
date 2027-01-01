@@ -11,6 +11,8 @@ template runs all checks and end-to-end tests with each one:
 - `cms`: content which editors change at `/admin`, with [`@acdh-oeaw/cms`](https://github.com/acdh-oeaw/cms), and news
   pages as an example
 - `contact-form`: contact page, which sends messages by email, with spam protection
+- `navigation-drawer`: side panel for the navigation on small screens, which covers the page, instead of the menu below the
+  header
 - `search`: search page with [Typesense](https://typesense.org), and a script to index documents
 - `vue-query`: [Vue Query](https://tanstack.com/query/latest/docs/framework/vue/overview) with server rendering, to
   cache, paginate and refresh data
