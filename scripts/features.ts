@@ -180,8 +180,14 @@ function add(name: string, isContinue: boolean): void {
 	assertNoConflicts();
 	install(name, feature, template, commit);
 
+	const steps = [...feature.steps];
+
+	if (git(["diff", "--cached", "--name-only", "HEAD", "--", ".env.local.example"]) !== "") {
+		steps.unshift("Run `pnpm run env:sync`, which adds the new variables to `.env.local`.");
+	}
+
 	process.stdout.write(
-		`Added ${name}. What is left to do:\n${feature.steps.map((step) => `- ${step}\n`).join("")}`,
+		`Added ${name}. What is left to do:\n${steps.map((step) => `- ${step}\n`).join("")}`,
 	);
 }
 
