@@ -10,6 +10,9 @@ lockfile:
   includeResolutionSettings: true
 
 minimumReleaseAge: 1440
+# for the cms feature. can be removed one day after the release, on 2027-01-02.
+minimumReleaseAgeExclude:
+  - "@acdh-oeaw/cms@0.9.0"
 
 permissions:
   '@nuxt/scripts':
