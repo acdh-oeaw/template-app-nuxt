@@ -17,7 +17,7 @@ them after initial setup.
   2. Commit or stash changes, and run `pnpm run feature add <name>` or `pnpm run feature remove <name>`. Resolve
      conflicts by keeping the changes of the app, add the files with `git add`, and run it again with `--continue`.
   3. After adding, read the diff, and adapt the new code to what the app changed or removed. Do the steps which the
-     command printed, add new variables from `.env.local.example` to `.env.local`, and translate new messages for
+     command printed, add new variables to `.env.local` with `pnpm run env:sync`, and translate new messages for
      locales which the template does not have.
   4. After removing, delete what the app added for the feature, except for content, which needs a confirmation. Search for
      remaining mentions, and add dependencies again which the app uses itself.

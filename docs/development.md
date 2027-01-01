@@ -44,6 +44,13 @@ issue in Redmine.
 | NUXT_PUBLIC_APP_MATOMO_ID                | false    |            | ACDH Matomo analytics ID                 |
 | NUXT_PUBLIC_APP_SERVICE_ID               | true     |            | ACDH service ID for the imprint endpoint |
 
+After adding a feature, or an update from the template, `.env.local.example` can have new variables. Add them to
+`.env.local`, without changing the variables which it has, with:
+
+```bash
+pnpm run env:sync
+```
+
 For validation and deployments, set them in GitHub, see
 [Set up deployments](./deployment.md#set-up-deployments).
 
