@@ -21,11 +21,11 @@ Spans are sent every five seconds, and when the server stops.
 
 ## Local development
 
-Start [Jaeger](https://www.jaegertracing.io), and uncomment the OpenTelemetry variables in `.env.local`. Traces
+Start [Jaeger](https://www.jaegertracing.io), one of the [local services](./development.md#local-services), and uncomment the OpenTelemetry variables in `.env.local`. Traces
 are shown on <http://localhost:16686>.
 
 ```bash
-docker run --rm -p 16686:16686 -p 4318:4318 jaegertracing/jaeger:2.23.0
+docker compose up --detach jaeger
 ```
 
 ## Add spans
@@ -58,5 +58,7 @@ To only disable tracing, see [Deployments](#deployments). To remove the code:
 4. Remove the `OTEL_*` variables from the `Dockerfile`, `.env.local.example` and `e2e/lib/environment.ts`,
    `otel_service_name` and `OTEL_SERVICE_NAME` from `.github/workflows/build-deploy.yaml`, and the collector from
    `e2e/lib/stand-in-server.ts`.
-5. Remove tracing from the other documentation, and delete the GitHub variable
+5. Remove `jaeger` from `compose.yaml`, or delete the file and the section about local services in
+   `docs/development.md` when there are no other services.
+6. Remove tracing from the other documentation, and delete the GitHub variable
    `K8S_SECRET_OTEL_EXPORTER_OTLP_ENDPOINT`, if it is set.

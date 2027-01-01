@@ -76,6 +76,22 @@ types, and enums at startup. If a setting also needs a refinement such as a none
 reuse its Valibot schema to validate the resolved value in a server startup plugin.
 [Nuxt Runtime Config validation](https://nuxt.com/docs/4.x/guide/going-further/runtime-config#validating-with-a-schema)
 
+## Local services
+
+[`compose.yaml`](../compose.yaml) has the services which the app can use in local development, like
+[Jaeger](./tracing.md#local-development). [Optional features](./integrations.md) add theirs. Start all of them, or only
+some by name, with:
+
+```bash
+docker compose up --detach
+```
+
+They are only reachable from the same computer. Stop them with `docker compose down`, which keeps their data. Add
+`--volumes` to delete it.
+
+The `name` in the file keeps containers and volumes of different apps apart, so it should be the name of the repository.
+Apps use the same ports, so stop the services of one before starting those of another.
+
 ## Continuous integration
 
 [`validate.yaml`](../.github/workflows/validate.yaml) runs the static checks, unit tests and end-to-end tests
