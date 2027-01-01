@@ -18,7 +18,7 @@ Check for existing branding and deployment configuration before replacing defaul
    it with steps 2 and 3 of the [`update-template` skill](../update-template/SKILL.md), so that later
    updates know where to start, and delete `features/` and `tests/available-features.test.ts`, which only the
    template needs. Apps add features from that commit. Commit this.
-3. Update the package name, README title and description, and the locale catalogs in
+3. Update the package name, the `name` in `compose.yaml`, README title and description, and the locale catalogs in
    `i18n/messages/`. Update the site and manifest metadata and any starter-page copy that
    still names the template. If the user did not keep the ACDH as publisher, replace the
    `publisher` links in `app/config/social-media.config.ts`, and `DefaultLayout.meta.publisher`

@@ -21,17 +21,36 @@ index 5fe8299..7010ea3 100644
  # end-to-end tests
  # =================================================================================================
 diff --git a/app/components/app-header.vue b/app/components/app-header.vue
-index 8d9a60a..1403f68 100644
+index c3f65b3..946a892 100644
 --- a/app/components/app-header.vue
 +++ b/app/components/app-header.vue
-@@ -12,6 +12,7 @@ const links = computed(
+@@ -20,6 +20,7 @@ const links = computed(
  	() =>
  		({
- 			home: { href: { path: "/" }, label: t("AppHeader.links.home") },
-+			search: { href: { path: "/search" }, label: t("AppHeader.links.search") },
- 		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
- );
- </script>
+ 			home: { type: "link", href: { path: "/" }, label: t("AppHeader.links.home") },
++			search: { type: "link", href: { path: "/search" }, label: t("AppHeader.links.search") },
+ 			info: {
+ 				type: "menu",
+ 				label: t("AppHeader.links.info"),
+diff --git a/compose.yaml b/compose.yaml
+index af9af16..28861a1 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -7,3 +7,14 @@ services:
+     ports:
+       - "127.0.0.1:4318:4318"
+       - "127.0.0.1:16686:16686"
++
++  typesense:
++    image: typesense/typesense:30.2
++    command: --data-dir /data --api-key local-development
++    ports:
++      - "127.0.0.1:8108:8108"
++    volumes:
++      - typesense:/data
++
++volumes:
++  typesense:
 diff --git a/e2e/docker/compose.yaml b/e2e/docker/compose.yaml
 index b596179..f9d38b4 100644
 --- a/e2e/docker/compose.yaml
@@ -70,17 +89,17 @@ index 19f0de4..5b74f49 100644
 +	TYPESENSE_INDEX_API_KEY: "local-development",
  });
 diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
-index 63844e2..6a25056 100644
+index 2bab34d..ce18772 100644
 --- a/e2e/lib/pages.ts
 +++ b/e2e/lib/pages.ts
-@@ -6,4 +6,5 @@ export const pages: Record<string, { pathname: string; search?: string }> = {
+@@ -5,4 +5,5 @@
+ export const pages: Record<string, { pathname: string; search?: string }> = {
  	index: { pathname: "" },
- 	accessibility: { pathname: "/accessibility" },
  	imprint: { pathname: "/imprint" },
 +	search: { pathname: "/search", search: "?q=bridge" },
  };
 diff --git a/e2e/playwright.config.ts b/e2e/playwright.config.ts
-index c1ad851..65dbfa5 100644
+index 5f8b039..b48f8c8 100644
 --- a/e2e/playwright.config.ts
 +++ b/e2e/playwright.config.ts
 @@ -7,6 +7,7 @@ import { baseUrl, isPortPinned } from "#/e2e/lib/environment.ts";
@@ -108,7 +127,7 @@ index 431c0e5..bf59917 100644
  	routeRules: {
  		"/**": {
 diff --git a/readme.md b/readme.md
-index d9b0a53..9604729 100644
+index d25faca..dd0ea9a 100644
 --- a/readme.md
 +++ b/readme.md
 @@ -49,6 +49,7 @@ code, also for people.

@@ -41,7 +41,6 @@ Instructions for what depends too much on the app. They are not tested with the 
 documentation for changes.
 
 - [CMS pages](./integrations/cms-pages.md): editorial pages from an external CMS, included in the build
-- [OpenAPI](./integrations/openapi.md): generated client for an API, with Vue Query
 
 ## Files in the Docker build
 

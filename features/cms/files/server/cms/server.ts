@@ -42,7 +42,7 @@ function createStorage(): ContentStorage {
 	}
 
 	/** Changes in the container would be lost with the next deployment. */
-	throw new Error("Set `NUXT_CMS_GITHUB_REPOSITORY` to the repository with the content.");
+	throw new Error("Set `NUXT_CMS_GITHUB_REPOSITORY` to the repository of the app.");
 }
 
 function createAuth(): AuthOptions {

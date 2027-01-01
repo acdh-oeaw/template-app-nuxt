@@ -31,6 +31,23 @@ index ab02d31..696a8c2 100644
  			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
  );
+diff --git a/compose.yaml b/compose.yaml
+index af9af16..efe3e7c 100644
+--- a/compose.yaml
++++ b/compose.yaml
+@@ -2,6 +2,12 @@
+ name: template-app-nuxt
+ 
+ services:
++  mailpit:
++    image: axllent/mailpit:v1.35.1
++    ports:
++      - "127.0.0.1:1025:1025"
++      - "127.0.0.1:8025:8025"
++
+   jaeger:
+     image: jaegertracing/jaeger:2.23.0
+     ports:
 diff --git a/e2e/lib/environment.ts b/e2e/lib/environment.ts
 index 19f0de4..6b38e94 100644
 --- a/e2e/lib/environment.ts

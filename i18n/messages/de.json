@@ -39,8 +39,13 @@
 	},
 	"AppHeader": {
 		"links": {
-			"home": "Startseite"
+			"accessibility": "Barrierefreiheit",
+			"home": "Startseite",
+			"imprint": "Impressum",
+			"info": "Info",
+			"publisher": "Website des ACDH"
 		},
+		"menu": "Menü",
 		"navigation-main": "Hauptnavigation"
 	},
 	"ColorSchemeSwitcher": {
@@ -89,6 +94,9 @@
 		"description": "ACDH App",
 		"name": "ACDH App",
 		"short-name": "ACDH App"
+	},
+	"NavLink": {
+		"external": "(externer Link)"
 	},
 	"NotFoundPage": {
 		"meta": {

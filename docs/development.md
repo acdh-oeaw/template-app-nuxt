@@ -76,6 +76,22 @@ types, and enums at startup. If a setting also needs a refinement such as a none
 reuse its Valibot schema to validate the resolved value in a server startup plugin.
 [Nuxt Runtime Config validation](https://nuxt.com/docs/4.x/guide/going-further/runtime-config#validating-with-a-schema)
 
+## Local services
+
+[`compose.yaml`](../compose.yaml) has the services which the app can use in local development, like
+[Jaeger](./tracing.md#local-development). [Optional features](./integrations.md) add theirs. Start all of them, or only
+some by name, with:
+
+```bash
+docker compose up --detach
+```
+
+They are only reachable from the same computer. Stop them with `docker compose down`, which keeps their data. Add
+`--volumes` to delete it.
+
+The `name` in the file keeps containers and volumes of different apps apart, so it should be the name of the repository.
+Apps use the same ports, so stop the services of one before starting those of another.
+
 ## Continuous integration
 
 [`validate.yaml`](../.github/workflows/validate.yaml) runs the static checks, unit tests and end-to-end tests
@@ -83,6 +99,9 @@ on pull requests to `main` and `development`, and on pushes to these branches, w
 [deploy](./deployment.md). In the template, they also run with each
 [optional feature](./integrations.md#add-and-remove). Pull requests also build the Docker image, without pushing it, because the
 end-to-end tests don't use the `Dockerfile`.
+
+[`screen-reader.yaml`](../.github/workflows/screen-reader.yaml) runs the
+[screen reader tests](./testing.md#screen-reader-tests) on its own, and does not hold up deployments.
 
 The job "All checks" passes when all others did. It is the only one to require in the
 [ruleset](./deployment.md#protect-the-environments), because the names of the others can change.

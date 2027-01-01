@@ -6,10 +6,10 @@ without JavaScript.
 
 ## Local development
 
-Start [Mailpit](https://mailpit.axllent.org), which shows all mails on http://localhost:8025, and never delivers them:
+Start [Mailpit](https://mailpit.axllent.org), one of the [local services](./development.md#local-services), which shows all mails on http://localhost:8025, and never delivers them:
 
 ```bash
-docker run --rm --publish 1025:1025 --publish 8025:8025 axllent/mailpit:v1.35.1
+docker compose up --detach mailpit
 ```
 
 The variables are in `.env.local.example`. The [end-to-end tests](./testing.md) don't need Mailpit, because they start

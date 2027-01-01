@@ -1,6 +1,6 @@
 ---
 name: template-features
-description: Add or remove documented optional features in an existing ACDH Nuxt app. Use for a contact form, CMS-backed pages, OpenAPI, Vue Query, Typesense, or locale-prefixed routing.
+description: Add or remove documented optional features in an existing ACDH Nuxt app. Use for a contact form, CMS-backed pages, Vue Query, Typesense, or locale-prefixed routing.
 ---
 
 # Change an optional feature in an ACDH Nuxt app
@@ -22,7 +22,7 @@ them after initial setup.
   4. After removing, delete what the app added for the feature, except for content, which needs a confirmation. Search for
      remaining mentions, and add dependencies again which the app uses itself.
 - To remove analytics, the imprint or tracing, which are built in, follow the "Remove" section of their page in `docs/`.
-- For editorial pages from an external CMS, or an OpenAPI client, use the page linked in the
+- For editorial pages from an external CMS, use the page linked in the
   [recipes](../../../docs/integrations.md#recipes).
 - To remove locale prefixes for a single-language app, follow the
   [single-locale checklist](../../../docs/i18n.md#single-locale-apps). Keep the

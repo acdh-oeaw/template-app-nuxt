@@ -37,6 +37,44 @@ const config = defineConfig({
 	},
 	overrides: [
 		{
+			/**
+			 * The app only depends on the interfaces of the ui components, not on the library behind
+			 * them.
+			 */
+			files: ["app/**"],
+			excludeFiles: ["app/components/ui/**"],
+			rules: {
+				"no-restricted-imports": [
+					"error",
+					{
+						patterns: [
+							{ group: ["./**", "../**"], message: "Use a subpath import (`#/*`)." },
+							{ group: ["@ui-sdk/**"], message: "Use a component in `app/components/ui/`." },
+						],
+					},
+				],
+			},
+		},
+		{
+			/** The ui components don't depend on the app, or on Nuxt. */
+			files: ["app/components/ui/**"],
+			rules: {
+				"no-restricted-imports": [
+					"error",
+					{
+						patterns: [
+							{ group: ["./**", "../**"], message: "Use a subpath import (`#/*`)." },
+							{
+								/** Nuxt aliases, and all files but those in this folder. */
+								regex: "^#([^/]|/[^a]|/app/(components/[^/]+$|composables/|config/|types/|utils/))",
+								message: "Pass what the component needs as props or slots.",
+							},
+						],
+					},
+				],
+			},
+		},
+		{
 			/** Nuxt and tooling load these files by their default export. */
 			files: ["*.config.ts", "app/plugins/**", "config/**", "i18n/**", "server/**"],
 			rules: {
