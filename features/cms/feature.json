@@ -4,7 +4,7 @@
 		"Replace the news in `shared/cms/config.ts` with the content of the app, or change its fields. See `docs/cms.md` for the pages, api routes and tests which belong to it.",
 		"Set the name of the app in `config/cms.ts`.",
 		"Move the link to the news from the footer to the header, if it is an important page.",
-		"Run `pnpm run test:e2e:update-snapshots`, because the footer has a new link, and review the images.",
+		"Run `pnpm run test:e2e:update-snapshots`, because the footer has new links, and review the images.",
 		"Before deploying, create the OAuth app and the access token, set the variables and secrets, and let the owner of the token bypass the ruleset, see `docs/cms.md`. The app does not start without them."
 	],
 	"dependencies": ["@acdh-oeaw/cms@^0.9.0", "@tiptap/vue-3@^3.35.3"],
