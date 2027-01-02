@@ -190,8 +190,8 @@ importers:
   .:
     dependencies:
       '@acdh-oeaw/lib':
-        specifier: ^0.3.7
-        version: 0.3.7
+        specifier: ^2.0.0
+        version: 2.0.0
       '@fontsource-variable/inter':
         specifier: ^6.0.1
         version: 6.0.1
@@ -370,9 +370,9 @@ importers:
 
 packages:
 
-  '@acdh-oeaw/lib@0.3.7':
-    resolution: {integrity: sha512-ayIAgoslwm60grK0H2g5D2rust5PS3+35gMqNILmQN3AT4Vr4MGepSTxu9nko8It8E8wcN+OG8DTkfiKz9vrPg==}
-    engines: {node: '>=22'}
+  '@acdh-oeaw/lib@2.0.0':
+    resolution: {integrity: sha512-IF90KyxXSkzaLwt2hOk8CijncKCtMOW0FN0YcF0Gsz+xLw6gJaIamaD22GmcUEoi0/8ycZW5yVwU+X6qCpgqag==}
+    engines: {node: '>=26.12.0'}
 
   '@acdh-oeaw/tsconfig@1.5.1':
     resolution: {integrity: sha512-/tY4cU7Mq6YAxs5cG3ZaLYJfH3k8rmn4kEHw9Yn4lxdPUOQhVyAe1wrqr6+jakWCiZJRFKszcUSH1/M5BkzPeA==}
@@ -2759,6 +2759,9 @@ packages:
 
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
+
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -5960,7 +5963,9 @@ packages:
 
 snapshots:
 
-  '@acdh-oeaw/lib@0.3.7': {}
+  '@acdh-oeaw/lib@2.0.0':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
 
   '@acdh-oeaw/tsconfig@1.5.1(typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.3)':
     dependencies:
@@ -8368,6 +8373,8 @@ snapshots:
   '@sindresorhus/merge-streams@4.0.0': {}
 
   '@speed-highlight/core@1.2.24': {}
+
+  '@standard-schema/spec@1.1.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:

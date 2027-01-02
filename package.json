@@ -34,7 +34,7 @@
 		"types:check": "nuxt typecheck --dotenv ./.env.local"
 	},
 	"dependencies": {
-		"@acdh-oeaw/lib": "^0.3.7",
+		"@acdh-oeaw/lib": "^2.0.0",
 		"@fontsource-variable/inter": "^6.0.1",
 		"@iconify-json/lucide": "^1.2.170",
 		"@iconify-json/simple-icons": "^1.2.108",
