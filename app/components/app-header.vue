@@ -24,6 +24,11 @@ const links = computed(
 				type: "menu",
 				label: t("AppHeader.links.info"),
 				items: {
+					accessibility: {
+						type: "link",
+						href: { path: "/accessibility" },
+						label: t("AppHeader.links.accessibility"),
+					},
 					imprint: {
 						type: "link",
 						href: { path: "/imprint" },

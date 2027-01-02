@@ -62,12 +62,12 @@ index 87d3675..778ffa9 100644
  /.e2e/
  /blob-report/
 diff --git a/app/components/app-footer.vue b/app/components/app-footer.vue
-index 0f0ffd7..628ac66 100644
+index 83a2cf6..c6ba287 100644
 --- a/app/components/app-footer.vue
 +++ b/app/components/app-footer.vue
-@@ -16,6 +16,7 @@ const links = computed(
- 	() =>
- 		({
+@@ -20,6 +20,7 @@ const links = computed(
+ 				label: t("AppFooter.links.accessibility"),
+ 			},
  			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
 +			news: { href: { path: "/news" }, label: t("AppFooter.links.news") },
  		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
@@ -135,7 +135,7 @@ index 19f0de4..24c0d5a 100644
  	NUXT_PUBLIC_APP_IMPRINT_SERVICE_BASE_URL: `http://localhost:${String(standInPort)}`,
  	NUXT_PUBLIC_APP_MATOMO_BASE_URL: `http://localhost:${String(standInPort)}`,
 diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
-index 2bab34d..c02673d 100644
+index 63844e2..08b221b 100644
 --- a/e2e/lib/pages.ts
 +++ b/e2e/lib/pages.ts
 @@ -3,6 +3,8 @@
@@ -145,8 +145,8 @@ index 2bab34d..c02673d 100644
 +	news: { pathname: "/news" },
 +	"news-entry": { pathname: "/news/welcome" },
  	index: { pathname: "" },
+ 	accessibility: { pathname: "/accessibility" },
  	imprint: { pathname: "/imprint" },
- };
 diff --git a/e2e/lib/stand-in-server.ts b/e2e/lib/stand-in-server.ts
 index 9ab5068..2c28da8 100644
 --- a/e2e/lib/stand-in-server.ts

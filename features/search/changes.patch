@@ -21,7 +21,7 @@ index 5fe8299..7010ea3 100644
  # end-to-end tests
  # =================================================================================================
 diff --git a/app/components/app-header.vue b/app/components/app-header.vue
-index c3f65b3..946a892 100644
+index b9a805a..3af8ea4 100644
 --- a/app/components/app-header.vue
 +++ b/app/components/app-header.vue
 @@ -20,6 +20,7 @@ const links = computed(
@@ -89,12 +89,12 @@ index 19f0de4..5b74f49 100644
 +	TYPESENSE_INDEX_API_KEY: "local-development",
  });
 diff --git a/e2e/lib/pages.ts b/e2e/lib/pages.ts
-index 2bab34d..ce18772 100644
+index 63844e2..6a25056 100644
 --- a/e2e/lib/pages.ts
 +++ b/e2e/lib/pages.ts
-@@ -5,4 +5,5 @@
- export const pages: Record<string, { pathname: string; search?: string }> = {
+@@ -6,4 +6,5 @@ export const pages: Record<string, { pathname: string; search?: string }> = {
  	index: { pathname: "" },
+ 	accessibility: { pathname: "/accessibility" },
  	imprint: { pathname: "/imprint" },
 +	search: { pathname: "/search", search: "?q=bridge" },
  };

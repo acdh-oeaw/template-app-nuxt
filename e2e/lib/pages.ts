@@ -4,5 +4,6 @@
  */
 export const pages: Record<string, { pathname: string; search?: string }> = {
 	index: { pathname: "" },
+	accessibility: { pathname: "/accessibility" },
 	imprint: { pathname: "/imprint" },
 };

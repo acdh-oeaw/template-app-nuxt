@@ -1,13 +1,45 @@
 {
+	"AccessibilityPage": {
+		"feedback": {
+			"text": "If you cannot access something on this website, please write to us. Tell us the address of the page, and describe the problem.",
+			"title": "Feedback and contact"
+		},
+		"introduction": "We want everyone to be able to use this website, including people with disabilities. We publish this statement voluntarily.",
+		"limitations": {
+			"text": "Automated tests only find some of the possible problems. The website has not been audited, or tested by people who use assistive technologies, such as screen readers, so there may be barriers we do not know about. Websites and documents of others, which we link to, may not be accessible.",
+			"title": "Known limitations"
+		},
+		"measures": {
+			"display": "The layout adapts to small screens, and there is a light and a dark color scheme.",
+			"skip-link": "A link at the beginning of each page leads directly to the main content.",
+			"structure": "Pages have a title, declare their language, and use headings and landmarks, so that they can be navigated with a screen reader.",
+			"tests": "Automated tests with axe check the pages in light and dark mode, and on narrow screens, whenever the code of the website changes.",
+			"title": "What we do"
+		},
+		"meta": {
+			"title": "Accessibility statement"
+		},
+		"review": {
+			"text": "This statement is based on a self-assessment, and was last reviewed on {date}.",
+			"title": "How this statement was prepared"
+		},
+		"status": {
+			"text": "We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.1 at level AA. This website is partially compliant with them.",
+			"title": "Compliance status"
+		},
+		"title": "Accessibility statement"
+	},
 	"AppFooter": {
 		"copyright": "© {year} ACDH",
 		"links": {
+			"accessibility": "Accessibility",
 			"imprint": "Imprint"
 		},
 		"navigation-secondary": "Secondary"
 	},
 	"AppHeader": {
 		"links": {
+			"accessibility": "Accessibility",
 			"home": "Home",
 			"imprint": "Imprint",
 			"info": "Info",

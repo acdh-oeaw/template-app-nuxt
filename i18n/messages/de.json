@@ -1,13 +1,45 @@
 {
+	"AccessibilityPage": {
+		"feedback": {
+			"text": "Wenn Sie auf etwas auf dieser Website nicht zugreifen können, schreiben Sie uns bitte. Nennen Sie uns die Adresse der Seite, und beschreiben Sie das Problem.",
+			"title": "Feedback und Kontakt"
+		},
+		"introduction": "Wir möchten, dass alle Menschen diese Website nutzen können, auch Menschen mit Behinderungen. Diese Erklärung veröffentlichen wir freiwillig.",
+		"limitations": {
+			"text": "Automatische Tests finden nur einen Teil der möglichen Probleme. Die Website wurde weder durch ein Audit geprüft noch von Menschen getestet, die assistive Technologien wie Screenreader verwenden. Daher kann es Barrieren geben, von denen wir nichts wissen. Websites und Dokumente anderer, auf die wir verlinken, sind möglicherweise nicht barrierefrei.",
+			"title": "Bekannte Einschränkungen"
+		},
+		"measures": {
+			"display": "Das Layout passt sich an kleine Bildschirme an, und es gibt ein helles und ein dunkles Farbschema.",
+			"skip-link": "Ein Link am Anfang jeder Seite führt direkt zum Hauptinhalt.",
+			"structure": "Seiten haben einen Titel, geben ihre Sprache an und verwenden Überschriften und Landmarks, sodass man mit einem Screenreader in ihnen navigieren kann.",
+			"tests": "Automatische Tests mit axe prüfen die Seiten im hellen und dunklen Modus und auf schmalen Bildschirmen, wenn sich der Code der Website ändert.",
+			"title": "Was wir tun"
+		},
+		"meta": {
+			"title": "Erklärung zur Barrierefreiheit"
+		},
+		"review": {
+			"text": "Diese Erklärung beruht auf einer Selbstbewertung und wurde zuletzt am {date} überprüft.",
+			"title": "Erstellung dieser Erklärung"
+		},
+		"status": {
+			"text": "Unser Ziel ist, die Web Content Accessibility Guidelines (WCAG) 2.1 auf Stufe AA zu erfüllen. Diese Website erfüllt sie teilweise.",
+			"title": "Stand der Vereinbarkeit"
+		},
+		"title": "Erklärung zur Barrierefreiheit"
+	},
 	"AppFooter": {
 		"copyright": "© {year} ACDH",
 		"links": {
+			"accessibility": "Barrierefreiheit",
 			"imprint": "Impressum"
 		},
 		"navigation-secondary": "Sekundärnavigation"
 	},
 	"AppHeader": {
 		"links": {
+			"accessibility": "Barrierefreiheit",
 			"home": "Startseite",
 			"imprint": "Impressum",
 			"info": "Info",

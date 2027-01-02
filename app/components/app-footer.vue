@@ -15,6 +15,10 @@ const year = new Date().getFullYear();
 const links = computed(
 	() =>
 		({
+			accessibility: {
+				href: { path: "/accessibility" },
+				label: t("AppFooter.links.accessibility"),
+			},
 			imprint: { href: { path: "/imprint" }, label: t("AppFooter.links.imprint") },
 		}) satisfies Record<string, { href: NuxtLinkProps["href"]; label: string }>,
 );
