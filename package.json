@@ -13,6 +13,7 @@
 		"build:static": "nuxt generate --dotenv ./.env.local",
 		"clean": "nuxt cleanup",
 		"dev": "nuxt dev --dotenv ./.env.local",
+		"env:sync": "node ./scripts/env-sync.ts",
 		"feature": "node ./scripts/features.ts",
 		"format:check": "oxfmt --check",
 		"format:fix": "oxfmt --write",

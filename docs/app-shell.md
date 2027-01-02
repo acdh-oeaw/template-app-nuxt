@@ -107,6 +107,9 @@ the footer next to the name of the profile's owner, and added to the JSON-LD met
 - `project`, for profiles of the project itself. It is empty in the template.
 - `publisher`, for profiles of the publisher, whose name is `DefaultLayout.meta.publisher` in the messages.
 
+A link to an RSS feed has the kind `rss`, and is not added to the metadata. For a feed of the app, set its path without the
+locale, like `/rss.xml`.
+
 Labels are in the messages as well. Icons are from the installed
 [Lucide](https://icon-sets.iconify.design/lucide/) and
 [Simple Icons](https://icon-sets.iconify.design/simple-icons/) collections.

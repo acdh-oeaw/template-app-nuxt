@@ -1,7 +1,7 @@
 import { assert, createUrl } from "@acdh-oeaw/lib";
 
 import { locales } from "#/app/config/i18n.config.ts";
-import { socialMediaLinks } from "#/app/config/social-media.config.ts";
+import { getProfileUrls, socialMediaLinks } from "#/app/config/social-media.config.ts";
 import { serializeJsonLd } from "#/app/utils/serialize-json-ld.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
@@ -125,11 +125,11 @@ test.describe("metadata", () => {
 					description: i18n.t("DefaultLayout.meta.description"),
 					url: String(createUrl({ baseUrl, pathname: `/${locale}` })),
 					inLanguage: locale,
-					sameAs: socialMediaLinks.project.map(({ href }) => href),
+					sameAs: getProfileUrls(socialMediaLinks.project),
 					publisher: {
 						"@type": "Organization",
 						name: i18n.t("DefaultLayout.meta.publisher"),
-						sameAs: socialMediaLinks.publisher.map(({ href }) => href),
+						sameAs: getProfileUrls(socialMediaLinks.publisher),
 					},
 				}),
 			);

@@ -233,7 +233,7 @@ test.describe("app", () => {
 			for (const { href, kind } of links) {
 				await expect(
 					list.getByRole("link", { name: i18n.t(`SocialMediaLinks.links.${kind}`) }),
-				).toHaveAttribute("href", href);
+				).toHaveAttribute("href", href.startsWith("/") ? `/${defaultLocale}${href}` : href);
 			}
 		}
 	});

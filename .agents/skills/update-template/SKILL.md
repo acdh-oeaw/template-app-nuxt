@@ -72,8 +72,9 @@ app one by one, instead of merging everything.
 7. Set `commit` in `config/template.json` to the fetched hash, even when commits were skipped, so that
    the next update starts there. Commit it, and list the skipped commits with their reasons in the
    commit message.
-8. Run `pnpm install`, `pnpm run format:check`, `pnpm run lint:check`, `pnpm run styles:check`,
-   `pnpm run types:check`, `pnpm test`, and `pnpm run test:e2e:docker`. If visual tests fail because of
+8. Run `node ./scripts/env-sync.ts`, which adds new variables to `.env.local`. This comes first, because installing
+   dependencies fails without required variables. Ask for values which are missing. Then run `pnpm install`,
+   `pnpm run format:check`, `pnpm run lint:check`, `pnpm run styles:check`, `pnpm run types:check`, `pnpm test`, and `pnpm run test:e2e:docker`. If visual tests fail because of
    intended changes, regenerate the snapshots with the
    [documented workflow](../../../docs/testing.md#visual-tests), and review them.
 

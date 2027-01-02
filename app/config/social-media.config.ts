@@ -5,11 +5,13 @@ export const socialMediaIcons = {
 	instagram: "simple-icons:instagram",
 	linkedin: "simple-icons:linkedin",
 	mastodon: "simple-icons:mastodon",
+	rss: "lucide:rss",
 	website: "lucide:globe",
 	youtube: "simple-icons:youtube",
 } as const;
 
 interface SocialMediaLink {
+	/** Url, or a path in the app without the locale, like `/rss.xml`. */
 	href: string;
 	kind: keyof typeof socialMediaIcons;
 }
@@ -20,7 +22,7 @@ interface SocialMediaLinks {
 	publisher: Array<SocialMediaLink>;
 }
 
-/** Shown in the footer, and added to the json-ld metadata as `sameAs`. */
+/** Shown in the footer, and added to the json-ld metadata as `sameAs`, except feeds. */
 export const socialMediaLinks: SocialMediaLinks = {
 	project: [],
 	publisher: [
@@ -33,3 +35,8 @@ export const socialMediaLinks: SocialMediaLinks = {
 		{ kind: "youtube", href: "https://www.youtube.com/@acdh-oeaw" },
 	],
 };
+
+/** Without feeds, which don't identify who publishes them. */
+export function getProfileUrls(links: Array<SocialMediaLink>): Array<string> {
+	return links.filter(({ kind }) => kind !== "rss").map(({ href }) => href);
+}

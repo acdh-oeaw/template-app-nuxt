@@ -1,0 +1,22 @@
+{
+	"description": "Side panel for the navigation on small screens, which covers the page, instead of the menu which moves the page down.",
+	"steps": [
+		"Look at the open panel on a small screen, in light and dark mode, because there are no screenshots of it.",
+		"When nothing else uses the `Collapsible` components in `app/components/ui/`, remove them and their interfaces."
+	],
+	"dependencies": [],
+	"devDependencies": [],
+	"scripts": {},
+	"messages": {
+		"de": {
+			"AppHeader": {
+				"close-menu": "Menü schließen"
+			}
+		},
+		"en": {
+			"AppHeader": {
+				"close-menu": "Close menu"
+			}
+		}
+	}
+}
