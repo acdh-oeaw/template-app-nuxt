@@ -65,10 +65,6 @@ export default defineNuxtConfig({
 	},
 	experimental: {
 		inlineRouteRules: true,
-		staticRoutes: true,
-	},
-	future: {
-		compatibilityVersion: 5,
 	},
 	i18n: {
 		baseUrl: site.baseUrl,

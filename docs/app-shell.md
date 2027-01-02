@@ -3,7 +3,7 @@
 The [default layout](../app/layouts/default.vue) renders the skip link, the header and the footer around each
 page, and sets the default metadata. Pages render their own `<MainContent>`, which is the target of the skip
 link. For pages which need a different shell, add another
-[layout](https://nuxt.com/docs/4.x/directory-structure/app/layouts).
+[layout](https://nuxt.com/docs/5.x/directory-structure/app/layouts).
 
 The header shows the logo and `DefaultLayout.meta.title` from the messages. The logo has a version for
 [light](../public/assets/images/logo-light.svg) and for [dark](../public/assets/images/logo-dark.svg) mode. The

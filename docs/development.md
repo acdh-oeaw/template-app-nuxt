@@ -58,7 +58,7 @@ Each ACDH deployment environment gets its own build. Supply the settings above i
 `.env.local`, in the build environment, or as a Docker build secret. The
 [Valibot schema](../config/environment.ts) validates them when Nuxt loads its configuration.
 App code reads the public values through `useAppConfig()`.
-[Nuxt App Config](https://nuxt.com/docs/4.x/directory-structure/app/app-config)
+[Nuxt App Config](https://nuxt.com/docs/5.x/directory-structure/app/app-config)
 
 > [!IMPORTANT]
 >
@@ -81,7 +81,7 @@ and the Docker build.
 Declare a required schema for each required runtime setting. Nuxt checks required values,
 types, and enums at startup. If a setting also needs a refinement such as a nonempty token,
 reuse its Valibot schema to validate the resolved value in a server startup plugin.
-[Nuxt Runtime Config validation](https://nuxt.com/docs/4.x/guide/going-further/runtime-config#validating-with-a-schema)
+[Nuxt Runtime Config validation](https://nuxt.com/docs/5.x/guide/going-further/runtime-config#validating-with-a-schema)
 
 ## Local services
 
