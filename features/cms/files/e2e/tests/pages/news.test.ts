@@ -1,3 +1,5 @@
+import type { Page } from "@playwright/test";
+
 import { locales } from "#/app/config/i18n.config.ts";
 import { expect, test } from "#/e2e/lib/test.ts";
 
@@ -78,6 +80,14 @@ test.describe("rss feed", () => {
 	});
 });
 
+/**
+ * Leaving a page while it loads scripts can abort them. Nuxt then reloads the page, which cancels
+ * the navigation.
+ */
+async function waitForHydration(page: Page) {
+	await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false);
+}
+
 test.describe("cms", () => {
 	test("should only show drafts to editors", async ({ browser, page }, testInfo) => {
 		/** Browsers run at the same time, with the same content. */
@@ -85,6 +95,7 @@ test.describe("cms", () => {
 
 		await page.goto("/admin/collections/news/new");
 		await expect(page).toHaveURL(/\/admin\/login/);
+		await waitForHydration(page);
 		await page.getByRole("main").getByText("GitHub").click();
 		await expect(page).toHaveURL("/admin/collections/news/new");
 
@@ -94,6 +105,7 @@ test.describe("cms", () => {
 		await page.keyboard.type("01122026");
 		await page.getByRole("button", { name: "Save draft" }).click();
 		await expect(page).toHaveURL(new RegExp(`/admin/collections/news/entries/${id}`));
+		await waitForHydration(page);
 
 		await page.goto(`/en/news/${id}?preview`);
 		await expect(page.getByRole("heading", { level: 1 })).toHaveText(id);
